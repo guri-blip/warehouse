@@ -83,7 +83,7 @@ function render() {
   app.innerHTML = `<div class="top"><div><div class="t1">생산 찍기</div><div class="t2">${ymd(Date.now())}</div></div><div class="t2" style="text-align:right">${S.q.length ? `<b style="color:#b45309">저장 기다림 ${S.q.length}개${S.net ? '<br>인터넷 확인' : ''}</b>` : '<b style="color:#15803d">모두 저장됨</b>'}</div></div>
   <div class="main">
     <div class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr))">${S.workers.map(w => `<button class="opt ${S.who === w ? 'on' : ''}" data-a="worker" data-v="${esc(w)}" style="font-size:18px">${esc(w)}</button>`).join('')}<button class="opt" data-a="name" style="font-size:17px;border-style:dashed">이름 쓰기</button></div>
-    <div class="toast ${S.toast ? S.toast.k : ''}">${esc(S.toast ? S.toast.t : S.who ? '완성된 박스의 QR을 찍으세요' : '먼저 이름을 누르세요')}</div>
+    <div class="toast ${S.toast ? S.toast.k : ''}">${esc(S.toast ? S.toast.t : S.who ? '완성된 박스의 QR을 찍으세요' : '먼저 위에서 하나를 누르세요')}</div>
     <div class="row" style="justify-content:space-between;align-items:flex-end"><span class="h">오늘 생산</span><span style="font-size:48px;font-weight:900;line-height:1">${L.length}<span style="font-size:20px;font-weight:700"> 박스</span></span></div>
     <div class="row note" style="justify-content:flex-end;margin-top:-6px">약 ${qty.toLocaleString()}개</div>
     <div style="display:flex;flex-direction:column;gap:4px">${Object.entries(sum).map(([k, n]) => { const [se, w] = k.split('|'); return `<div class="row s-${esc(se)}" style="font-size:20px;font-weight:700"><span class="dot"></span><span style="flex:1">${esc(se)} ${esc(w)}</span><b>${n}박스</b></div>`; }).join('') || '<span class="note">아직 찍은 박스가 없어요</span>'}</div>

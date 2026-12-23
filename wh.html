@@ -54,7 +54,7 @@ input{font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);bord
 .hk{display:flex;align-items:center;gap:8px;border-radius:10px;padding:6px 8px;border:2px solid var(--line);background:#fafafa;width:100%}
 .hk .nm{font-weight:800;font-size:16px;text-align:left;white-space:nowrap;flex:none;min-width:2em}
 .hk .hrow{flex:1}
-.door{text-align:center;font-weight:800;color:var(--mute);border-top:4px solid #9ca3af;padding-top:4px;font-size:16px}
+.door{display:block;width:100%;max-width:420px;margin:4px auto 0}.door text{font:800 17px 'Noto Sans KR',system-ui,sans-serif;fill:var(--ink,#111827)}
 .side{font-size:14px;color:var(--mute);text-align:center}
 .wm{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,7fr);gap:14px}
 .wm .blk{display:flex;flex-direction:column;gap:5px}
@@ -256,7 +256,13 @@ SCR.home=()=>`
  </div>
 `;
 
-/* 도면: 출입문이 아래 */
+/* 도면: 출입문이 아래. 벽 사이로 문이 안쪽으로 열려 있고 사람이 들어오는 그림 */
+const DOOR = `<svg class="door" viewBox="0 0 340 78" role="img" aria-label="출입문. 여기서 들어와서 보는 방향">
+<path d="M0 24H122M218 24H340" stroke="#6b7280" stroke-width="8"/>
+<path d="M122 24L134 2H143L131 28ZM218 24L206 2H197L209 28Z" fill="#b45309"/>
+<path d="M170 2L190 23H178V36H162V23H150Z" fill="#1f63b0"/>
+<circle cx="170" cy="47" r="7" fill="#111827"/><path d="M156 78V68a10 10 0 0 1 10-10h8a10 10 0 0 1 10 10V78Z" fill="#111827"/>
+<text x="112" y="58" text-anchor="end">출입문</text><text x="228" y="58">들어오는 곳</text></svg>`;
 function fillCls(wh,r,p){const W=WH[wh];let n=0;for(let t=1;t<=W.tiers;t++)if(boxes(full(wh,code(r,p,t))).length)n++;return n?'f'+Math.max(1,Math.round(n/W.tiers*3)):''}
 function vstrip(wh,r){let h='';for(let p=1;p<=WH[wh].racks[r];p++)h+=`<i class="${fillCls(wh,r,p)}"></i>`;return `<div class="vcol">${h}</div>`}
 function hstrip(wh,r,from=1,to){to=to||WH[wh].racks[r];let h='';for(let p=from;p<=to;p++)h+=`<i class="${fillCls(wh,r,p)}"></i>`;return `<div class="hrow">${h}</div>`}
@@ -268,14 +274,14 @@ function mapPochon(wh){
  const low=wh=='포천A'?[['AA',12]]:[['BB',14]];
  return `<div class="map"><div class="racks">${rk}${side}</div>
   ${low.map(([r,n])=>parts(n).map((pp,i)=>`<button class="hk" data-a="rack" data-v="${r}" data-p="${i}"><span class="nm">${r}${pad2(pp[0])}–${pad2(pp[1])}</span>${hstrip(wh,r,pp[0],pp[1])}</button>`).join('')).join('')}
-  <div class="door">출입문 (여기서 들어와서 보는 방향)</div></div>`;
+  ${DOOR}</div>`;
 }
 function mapWolmun(){
  const wh='월문';
  const L=['I','H','G','F','E','|','D','C','B','A'],R=['Q','P','O','N','M','|','L','K','J'];
  const strip=r=>r=='|'?'<div class="gap"></div>':`<button class="hk" data-a="rack" data-v="${r}"><span class="nm">${r}</span><div style="flex:1;display:flex"><div style="flex:${WH[wh].racks[r]}">${hstrip(wh,r)}</div><div style="flex:${(r>='J'?7:10)-WH[wh].racks[r]}"></div></div></button>`;
  return `<div class="map"><div class="wm"><div class="blk">${L.map(strip).join('')}</div><div class="blk">${R.map(strip).join('')}<p class="side">→ 화장실·사무실 쪽</p></div></div>
-  <div class="door">출입문 (여기서 들어와서 보는 방향)</div><p class="side">바닥에 파렛트를 2단으로 쌓아요 · 번호는 왼쪽부터 1</p></div>`;
+  ${DOOR}<p class="side">바닥에 파렛트를 2단으로 쌓아요 · 번호는 왼쪽부터 1</p></div>`;
 }
 const GUIDE={in:'넣을 열을 누르세요',out:'뺄 열을 누르세요',move:'옮길 박스가 있는 열을 누르세요',fix:'고칠 열을 누르세요',init:'등록할 열을 누르세요'};
 SCR.map=()=>{
