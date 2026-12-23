@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>창고관리</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<style>body{margin:0;background:#f3f4f6;color:#111827;font:600 18px/1.4 "Noto Sans KR",system-ui,sans-serif}main{max-width:480px;margin:0 auto;padding:22px 16px;display:grid;gap:12px}h1{font-size:26px;margin:0}
+a{display:block;background:#fff;border:2px solid #e5e7eb;border-radius:18px;padding:20px;text-decoration:none;color:inherit;font-size:25px;font-weight:800}a small{display:block;font-size:16px;font-weight:600;color:#6b7280}a.p{background:#1f4fd6;border-color:#1f4fd6;color:#fff}a.p small{color:#dbe4ff}p{color:#6b7280}</style></head>
+<body><main><h1>창고관리</h1>
+<a class="p" href="wh.html">창고 입출고<small>입고 · 출고 · 자리 옮기기 · 처음 재고 등록</small></a>
+<a href="prod.html">생산 찍기<small>완성된 박스의 QR 찍기</small></a>
+<a href="label.html">박스 라벨 인쇄<small>QR이 든 라벨 (컴퓨터에서)</small></a>
+<a href="dash.html">대시보드<small>재고와 오늘 챙길 것</small></a><p id="m"></p></main>
+<script src="config.js"></script><script src="common.js"></script>
+<script>if(W.KEY)document.querySelectorAll('a').forEach(a=>a.href+='#k='+W.KEY);else document.getElementById('m').textContent='받은 링크로 다시 들어와 주세요.';</script></body></html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구리 물류 대시보드</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eceef1,#14171b);--card:light-dark(#fff,#1e2227);--ink:light-dark(#1b1f24,#eef0f2);--sub:light-dark(#5b616a,#a9b0b8);--line:light-dark(#e3e6ea,#30353c);--soft:light-dark(#f5f6f8,#262a30);
+--acc:#1f63b0;--in:#1f63b0;--out:light-dark(#e0701f,#f08a3c);--good:light-dark(#15803d,#3fb56b);--warn:light-dark(#b45309,#f0a040);--bad:light-dark(#c0262d,#f06a6a);
+--fill:light-dark(#1f63b0,#4b8ad6);--empty:light-dark(#fdf1d6,#3a3324)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:500 16px/1.5 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+header{background:var(--card);border-bottom:5px solid var(--acc)}
+.hd{max-width:1240px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+h1{margin:0;font-size:26px;font-weight:900;line-height:1.1}
+.tag{font-size:13px;font-weight:700;color:#7a4b00;background:#fff3d6;border-radius:999px;padding:3px 10px}
+.upd{font-size:14px;color:var(--sub)}
+.seg{display:inline-flex;background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:2px;margin-left:auto}
+.seg button{min-height:40px;padding:6px 16px;border-radius:9px;font-weight:700;color:var(--sub)}
+.seg button.on{background:var(--acc);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 48px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border-radius:16px;padding:18px 20px}
+h2{margin:0 0 2px;font-size:20px;font-weight:900}
+.d{margin:0 0 12px;font-size:14px;color:var(--sub)}
+/* 오늘 챙길 것 */
+#todo{padding:20px 22px}
+#todo h2{font-size:24px}
+.todo{display:flex;flex-direction:column}
+.it{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px}
+.bad .ic{background:var(--bad)}.warn .ic{background:var(--warn)}.ok .ic{background:var(--good)}
+.it .t{font-size:18px;font-weight:900;line-height:1.35}
+.it .s{font-size:15px;color:var(--sub);margin-top:2px}
+.it a{align-self:center;font-size:15px;font-weight:700;color:var(--acc);text-decoration:none;white-space:nowrap;padding:8px 4px}
+.it a:hover{text-decoration:underline}
+/* 숫자 */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tile{background:var(--card);border-radius:16px;padding:14px 16px}
+.tile .k{font-size:14px;font-weight:700;color:var(--sub)}
+.tile .v{font-size:34px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:16px;font-weight:700;color:var(--sub);margin-left:3px}
+.tile .s{font-size:13px;color:var(--sub)}
+.tile.warn .v{color:var(--warn)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:16px}
+/* 도면 */
+.wh{margin-top:6px}
+.wh h3{margin:10px 0 6px;font-size:16px;font-weight:900}
+.wh h3 span{font-weight:500;color:var(--sub);font-size:14px;margin-left:6px}
+.blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.blk{border-radius:8px;overflow:hidden;background:var(--empty);border:1px solid var(--line);height:64px;position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+.blk i{display:block;background:var(--fill)}
+.blk b{position:absolute;inset:4px 0 auto;text-align:center;font-size:14px;font-weight:900;color:var(--ink);text-shadow:0 0 3px var(--card)}
+.blk em{position:absolute;inset:auto 0 3px;text-align:center;font-size:12px;font-style:normal;font-weight:700;color:#fff}
+.blk.full{outline:2px solid var(--warn);outline-offset:1px}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:10px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:14px;height:14px;border-radius:3px;display:inline-block}
+/* 날짜별 */
+.days{display:flex;flex-direction:column;gap:2px}
+.dr{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr) 54px;align-items:center;gap:8px;font-variant-numeric:tabular-nums;padding:5px 0;border-top:1px solid var(--line)}
+.dr.hd2{border:0;font-size:13px;color:var(--sub);font-weight:700}
+.dr .dt{font-size:14px;color:var(--sub)}
+.dr .dt.today{color:var(--ink);font-weight:900}
+.bw{display:flex;align-items:center;gap:6px}
+.bw i{display:block;height:14px;border-radius:0 4px 4px 0;min-width:2px}
+.bw b{font-size:14px}
+.in i{background:var(--in)}.out i{background:var(--out)}
+.dr .p{text-align:right;font-weight:700}
+/* 표 */
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--sub);font-weight:700;background:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 9px}
+.pill.in{background:light-dark(#e3eefa,#1d3350);color:var(--in)}
+.pill.out{background:light-dark(#fdeadb,#43301f);color:var(--out)}
+.late{color:var(--bad);font-weight:900}
+.soon{color:var(--warn);font-weight:900}
+details.card summary{cursor:pointer;font-size:20px;font-weight:900;list-style:none;display:flex;align-items:center;gap:10px;min-height:32px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::before{content:'▸';color:var(--sub);font-size:16px}
+details[open].card summary::before{content:'▾'}
+details.card summary span{font-size:14px;font-weight:500;color:var(--sub)}
+td.z{color:var(--sub);opacity:.5}
+.foot{font-size:13px;color:var(--sub)}
+@media(max-width:600px){h1{font-size:22px}.seg{margin-left:0}.it{grid-template-columns:30px minmax(0,1fr)}.it a{grid-column:2;padding:2px 0}.ic{width:30px;height:30px}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--sub)}.stack td:empty{display:none}
+.dr{grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) 36px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="hd"><h1>구리 물류 · 오늘</h1><span class="upd" id="upd"></span><div class="seg" role="group" aria-label="창고" id="whSeg"></div></div></header>
+<main>
+  <section class="card" id="todo"><h2 id="todoH">오늘 챙길 것</h2><p class="d">숫자가 어긋나거나 손이 가야 하는 곳만 나옵니다. 출고 때 안 찍힌 QR, 박스 수 고친 기록도 여기 나와요. 문제가 없으면 초록 한 줄만 보여요.</p><div class="todo" id="todoL"></div></section>
+  <div class="tiles" id="tiles"></div>
+  <div class="grid2">
+    <section class="card" id="map"><h2>블록별 칸 사용률</h2><p class="d">파랑이 찬 만큼, 노랑이 빈 만큼입니다. 90% 넘은 블록은 테두리가 진해요.</p><div id="mapB"></div></section>
+    <section class="card" id="flow"><h2>최근 7일 입고 · 출고 · 생산</h2><p class="d">박스 수. 출고는 어디로 보냈든 모두 더한 값입니다.</p><div class="days" id="days"></div></section>
+  </div>
+  <div class="grid2">
+    <section class="card" id="aging"><h2>오래 묵은 재고</h2><p class="d">입고한 지 90일 넘은 칸, 오래된 순서</p><div class="scroll" id="agingT"></div></section>
+    <section class="card" id="expiry"><h2>유통기한 임박 (기업기증)</h2><p class="d">30일 안에 기한이 지나거나 이미 지난 박스</p><div class="scroll" id="expT"></div></section>
+  </div>
+  <section class="card" id="recent"><h2>최근 기록</h2><p class="d">누가 어디에 넣고 뺐는지, 최근 10줄</p><div class="scroll" id="recT"></div></section>
+  <details class="card" id="ledger"><summary>수불부 <span>날짜·창고별 전일 재고 + 입고 − 출고 ± 조정 = 당일 재고</span></summary><div class="scroll" style="margin-top:12px" id="ledT"></div></details>
+  <p class="foot">구글 시트에 저장된 기록을 읽어 와요. 2분마다 새로 불러와요.</p>
+</main>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+{
+/* ---------- 시트에서 읽은 것 ---------- */
+const DAY = 864e5, WD = '일월화수목금토';
+let TODAY, D = null, EV = [], REC = [], CHECK = [], FIXES = [], AGING = [], EXP = [], LABEL_LEFT = 0, FIRST = null, STOCK = {}, blockFill = {}, BLK, CAP;
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+const at = t => new Date(t + 'T00:00:00');
+const ago = n => new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() - n);
+const SL = b => b[2];
+function take(r) {
+  D = r; const n = new Date(r.now); TODAY = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  BLK = { 포천: [...'ABCDEFGHIJKLMN'].map(c => ['A동', c, 30]).concat([['A동', 'AA', 36]], [...'OPQRSTUVWXYZ'].map(c => ['B동', c, 30]), [['B동', 'BB', r.bb * 3], ['B동', 'ZZ', 48]]), 월문: [...'ABCDEFGHIJKLMNOPQ'].map((c, i) => ['', c, (i < 9 ? 10 : i < 15 ? 4 : 7) * 2]) };
+  CAP = Object.fromEntries(Object.keys(BLK).map(w => [w, BLK[w].reduce((a, b) => a + b[2], 0)]));
+  EV = r.moves.map(m => ({ d: at(m[0]), wh: m[1], type: m[2], dest: m[3], b: m[4], g: m[5] }));
+  const live = r.log.filter(e => !e.undone);
+  FIRST = live.length ? new Date(Math.min(...live.map(e => e.t))) : null; if (EV.length) FIRST = new Date(Math.min(+FIRST || Infinity, ...EV.map(e => +e.d)));
+  REC = live; const week = Date.now() - 7 * DAY;
+  CHECK = live.filter(e => e.check && e.t > week).map(e => ({ wh: e.wh, at: e.checkCell, who: e.who, d: new Date(e.t) }));
+  FIXES = live.filter(e => e.type == '박스 수 고치기' && e.t > week).map(e => ({ wh: e.wh, text: e.text, why: e.reason, who: e.who, d: new Date(e.t) }));
+  LABEL_LEFT = r.issued - r.produced;
+  STOCK = { 포천: 0, 월문: 0 }; const used = {}; AGING = []; EXP = [];
+  for (const c in r.inv) { const wh = c.slice(0, 2), blk = c.split('-')[1].replace(/\d+$/, ''), gs = r.inv[c]; const n = gs.reduce((a, g) => a + g.n, 0); STOCK[wh] += n; used[wh + blk] = (used[wh + blk] || 0) + 1;
+    gs.forEach(g => { const name = g.o == '기업' ? '기업기증' + (g.co ? ` (${g.co})` : '') : g.s + ' ' + (g.k == '의류혼합' ? '의류 혼합' : g.k);
+      if (g.d) { const days = Math.round((TODAY - at(g.d)) / DAY); if (days > 90) AGING.push({ at: c, wh, name, b: g.n, d: at(g.d), days }); }
+      if (g.x && (at(g.x) - TODAY) / DAY <= 30) EXP.push({ co: g.co || '업체 모름', b: g.n, at: c, wh, exp: at(g.x) }); }); }
+  AGING.sort((a, b) => b.days - a.days); EXP.sort((a, b) => a.exp - b.exp);
+  for (const wh in BLK) blockFill[wh] = BLK[wh].map(b => ({ b, c: used[wh + b[1]] || 0 }));
+}
+const cellsUsed = wh => blockFill[wh].reduce((a, x) => a + x.c, 0);
+
+/* ---------- 계산 ---------- */
+const S = { wh: '전체' };
+try { S.wh = localStorage.getItem('dash-wh') || '전체'; } catch (e) {}
+const nf = n => n.toLocaleString('ko-KR');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const whs = () => S.wh === '전체' ? ['포천', '월문'] : [S.wh];
+const same = (a, b) => ymd(a) === ymd(b);
+const stockAt = (wh, d) => STOCK[wh] - EV.filter(e => e.wh === wh && e.d.getTime() > d.getTime()).reduce((a, e) => a + e.g, 0);
+const prodOn = d => D.prod[ymd(d)] || 0;
+const sumDay = (type, d, f = () => true) => EV.filter(e => e.type === type && same(e.d, d) && whs().includes(e.wh) && f(e)).reduce((a, e) => a + e.b, 0);
+const last7 = () => Array.from({ length: 7 }, (_, i) => ago(6 - i)).filter(d => d.getDay() !== 0);
+
+/* ---------- 그리기 ---------- */
+function seg() {
+  document.getElementById('whSeg').innerHTML = ['전체', '포천', '월문'].map(w => `<button data-wh="${w}" class="${S.wh === w ? 'on' : ''}" aria-pressed="${S.wh === w}">${w}</button>`).join('');
+}
+function todo() {
+  const out = [];
+  if (!FIRST) out.push({ lv: 'warn', t: '아직 창고 기록이 없어요', s: '입출고 화면의 "처음 재고 등록"으로 지금 있는 재고를 넣으면 여기 숫자가 채워져요.', a: ['', ''] });
+  const sum = (type, wh, d, f = () => true) => EV.filter(e => e.type === type && e.wh === wh && same(e.d, d) && f(e)).reduce((a, e) => a + e.b, 0);
+  // 1) 월문→포천으로 보낸 박스보다 포천 입고(그날+다음 날)가 적은 날
+  if (whs().includes('포천')) last7().forEach(d => { if (same(d, TODAY)) return; const o = sum('출고', '월문', d, e => e.dest === '포천'), i = sum('입고', '포천', d) + sum('입고', '포천', new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1));
+    if (o > i) out.push({ lv: 'bad', t: `${md(d)}(${WD[d.getDay()]}) 월문에서 포천으로 ${o}박스 보냈는데, 다음 날까지 포천 입고는 ${i}박스`, s: '포천에서 입고를 안 찍었을 수 있어요. 포천 담당자에게 확인해 주세요.', a: ['#recent', '기록 보기'] }); });
+  // 2) 평일인데 기록이 하나도 없는 창고
+  last7().forEach(d => { if (!FIRST || same(d, TODAY) || d < new Date(FIRST.getFullYear(), FIRST.getMonth(), FIRST.getDate()) || d.getDay() === 6) return; whs().forEach(wh => { if (!EV.some(e => e.wh === wh && same(e.d, d))) out.push({ lv: 'warn', t: `${md(d)}(${WD[d.getDay()]}) ${wh} 입출고 기록이 하나도 없어요`, s: '실제로 일이 없던 날인지, 적는 걸 잊은 날인지 확인해 주세요.', a: ['#ledger', '수불부 보기'] }); }); });
+  // 3) 안 찍힌 QR, 박스 수 고침, 라벨 부족
+  CHECK.filter(x => whs().includes(x.wh)).forEach(x => out.push({ lv: 'bad', t: `${x.at} 칸에서 QR 박스가 안 찍히고 나갔어요 (확인 필요)`, s: `${md(x.d)} ${x.who} · 실제로 나갔는지, 칸에 남았는지 확인해 주세요.`, a: ['#recent', '기록 보기'] }));
+  FIXES.filter(x => whs().includes(x.wh)).forEach(x => out.push({ lv: 'warn', t: `박스 수를 고쳤어요: ${x.text}`, s: `${md(x.d)} ${x.who} · 이유: ${x.why}`, a: ['#recent', '기록 보기'] }));
+  if (LABEL_LEFT < 200) out.push({ lv: 'warn', t: D.issued ? `안 쓴 라벨이 ${nf(LABEL_LEFT)}장 남았어요` : '아직 인쇄한 라벨이 없어요', s: '라벨 인쇄 화면에서 미리 뽑아 두세요.', a: ['', ''] });
+  // 4) 칸이 거의 찬 블록
+  whs().forEach(wh => { const full = blockFill[wh].filter(x => x.c / SL(x.b) >= 0.9); if (full.length) out.push({ lv: 'warn', t: `${wh} ${full.map(x => x.b[1] + '블록').join(', ')}이 90% 넘게 찼어요`, s: '새 입고는 다른 블록으로 안내해 주세요.', a: ['#map', '도면 보기'] }); });
+  // 5) 유통기한
+  const ex = EXP.filter(x => whs().includes(x.wh)); const past = ex.filter(x => x.exp < TODAY);
+  if (ex.length) out.push({ lv: past.length ? 'bad' : 'warn', t: past.length ? `유통기한이 지난 기증 박스 ${past.reduce((a, x) => a + x.b, 0)}박스, 곧 지나는 것 ${ex.length - past.length}건` : `30일 안에 유통기한이 지나는 기증 박스 ${ex.length}건`, s: '먼저 출고하거나 폐기를 정해 주세요.', a: ['#expiry', '목록 보기'] });
+  // 6) 오래 묵은 재고
+  const ag = AGING.filter(x => whs().includes(x.wh)); if (ag.length) out.push({ lv: 'warn', t: `입고한 지 90일 넘은 칸 ${ag.length}곳`, s: `가장 오래된 곳: ${ag[0].at} (${ag[0].name}, ${ag[0].days}일)`, a: ['#aging', '목록 보기'] });
+  const order = { bad: 0, warn: 1 }; out.sort((a, b) => order[a.lv] - order[b.lv]);
+  document.getElementById('todoH').textContent = out.length ? `오늘 챙길 것 ${out.length}가지` : '오늘 챙길 것';
+  document.getElementById('todoL').innerHTML = out.length ? out.map(x => `<div class="it ${x.lv}"><b class="ic" aria-hidden="true">!</b><div><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s)}</div></div>${x.a[0] ? `<a href="${x.a[0]}">${x.a[1]} →</a>` : '<span></span>'}</div>`).join('')
+    : `<div class="it ok"><b class="ic" aria-hidden="true">✓</b><div><div class="t">맞지 않는 곳이 없어요</div><div class="s">입고·출고·생산 기록이 서로 맞습니다.</div></div><span></span></div>`;
+}
+function tiles() {
+  const box = wh => { const b = stockAt(wh, TODAY), c = cellsUsed(wh); return `<div class="tile"><div class="k">${wh} 재고</div><div class="v">${nf(b)}<small>박스</small></div><div class="s">칸 ${Math.round(c / CAP[wh] * 100)}% 사용 · 빈 칸 ${nf(CAP[wh] - c)}</div></div>`; };
+  const t = (k, v, u, s, cls = '') => `<div class="tile ${cls}"><div class="k">${k}</div><div class="v">${nf(v)}<small>${u}</small></div><div class="s">${s}</div></div>`;
+  const y = ago(TODAY.getDay() === 1 ? 2 : 1);
+  const tin = sumDay('입고', TODAY), tout = sumDay('출고', TODAY), tp = prodOn(TODAY);
+  const yin = sumDay('입고', y), yout = sumDay('출고', y), yp = prodOn(y);
+  document.getElementById('tiles').innerHTML = whs().map(box).join('') + t('오늘 입고', tin, '박스', `어제 ${nf(yin)}`) + t('오늘 출고', tout, '박스', `어제 ${nf(yout)}`) + t('오늘 생산', tp, '박스', `어제 ${nf(yp)}`) + t('안 쓴 라벨', LABEL_LEFT, '장', '200장 아래면 주황', LABEL_LEFT < 200 ? 'warn' : '');
+}
+function map() {
+  document.getElementById('mapB').innerHTML = whs().map(wh => { const used = blockFill[wh].reduce((a, x) => a + x.c, 0);
+    const groups = wh === '포천' ? ['A동', 'B동'] : [''];
+    return groups.map(g => `<div class="wh"><h3>${wh}${g ? ' ' + g : ''}<span>${g ? '' : `칸 ${nf(used)} / ${nf(CAP[wh])}`}</span></h3><div class="blocks">${blockFill[wh].filter(x => x.b[0] === g).map(x => { const p = Math.round(x.c / SL(x.b) * 100); return `<div class="blk ${p >= 90 ? 'full' : ''}" title="${wh} ${x.b[1]}블록 ${x.c}/${SL(x.b)}칸"><b>${x.b[1]}</b><i style="height:${p}%"></i><em>${p >= 25 ? p + '%' : ''}</em></div>`; }).join('')}</div></div>`).join(''); }).join('') +
+    `<div class="key"><span><i style="background:var(--fill)"></i>찬 칸</span><span><i style="background:var(--empty);border:1px solid var(--line)"></i>빈 칸</span><span><i style="outline:2px solid var(--warn)"></i>90% 넘음</span></div>`;
+}
+function days() {
+  const ds = last7(), rows = ds.map(d => ({ d, i: sumDay('입고', d), o: sumDay('출고', d), p: prodOn(d) }));
+  const max = Math.max(...rows.flatMap(r => [r.i, r.o]), 1);
+  document.getElementById('days').innerHTML = `<div class="dr hd2"><span>날짜</span><span>입고</span><span>출고</span><span style="text-align:right">생산</span></div>` +
+    rows.slice().reverse().map(r => `<div class="dr"><span class="dt ${same(r.d, TODAY) ? 'today' : ''}">${same(r.d, TODAY) ? '오늘' : `${md(r.d)} ${WD[r.d.getDay()]}`}</span><span class="bw in"><i style="width:${r.i / max * 80}%"></i><b>${r.i}</b></span><span class="bw out"><i style="width:${r.o / max * 80}%"></i><b>${r.o}</b></span><span class="p">${r.p}</span></div>`).join('');
+}
+function tables() {
+  const ag = AGING.filter(x => whs().includes(x.wh));
+  document.getElementById('agingT').innerHTML = ag.length ? `<table class="stack"><thead><tr><th>칸</th><th>내용</th><th class="n">박스</th><th class="n">입고</th></tr></thead><tbody>${ag.map(x => `<tr><td><b>${esc(x.at)}</b></td><td>${esc(x.name)}</td><td class="n">${x.b}</td><td class="n">${md(x.d)} · <b>${x.days}일</b></td></tr>`).join('')}</tbody></table>` : '<p class="d">없어요.</p>';
+  const ex = EXP.filter(x => whs().includes(x.wh));
+  document.getElementById('expT').innerHTML = ex.length ? `<table class="stack"><thead><tr><th>업체</th><th>칸</th><th class="n">박스</th><th class="n">유통기한</th></tr></thead><tbody>${ex.map(x => { const dd = Math.round((x.exp - TODAY) / DAY); return `<tr><td>${esc(x.co)}</td><td>${esc(x.at)}</td><td class="n">${x.b}</td><td class="n ${dd < 0 ? 'late' : 'soon'}">${md(x.exp)} · ${dd < 0 ? `${-dd}일 지남` : `${dd}일 남음`}</td></tr>`; }).join('')}</tbody></table>` : '<p class="d">없어요.</p>';
+  const rec = REC.filter(e => whs().includes(e.wh)).slice(0, 10), hm = t => { const d = new Date(t); return `${same(d, TODAY) ? '오늘' : md(d)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  document.getElementById('recT').innerHTML = rec.length ? `<table class="stack"><thead><tr><th>언제</th><th>구분</th><th>내용</th><th>누가</th></tr></thead><tbody>${rec.map(e => `<tr><td>${hm(e.t)}</td><td><span class="pill ${e.type === '출고' ? 'out' : 'in'}">${esc(e.type)}</span></td><td>${esc(e.text)}${e.dest ? ` → ${esc(e.dest)}` : ''}</td><td>${esc(e.who)}</td></tr>`).join('')}</tbody></table>` : '<p class="d">없어요.</p>';
+  const rows = []; last7().reverse().forEach(d => whs().forEach(wh => { const f = e => e.wh === wh; const prev = stockAt(wh, new Date(d.getTime() - DAY));
+    const i = EV.filter(e => e.type === '입고' && f(e) && same(e.d, d)).reduce((a, e) => a + e.b, 0), o = EV.filter(e => e.type === '출고' && f(e) && same(e.d, d)).reduce((a, e) => a + e.b, 0);
+    const g = EV.filter(e => e.type === '출고' && f(e) && same(e.d, d) && e.dest === '구리 작업장').reduce((a, e) => a + e.b, 0); rows.push({ d, wh, prev, i, o, g, other: o - g, now: stockAt(wh, d) }); }));
+  const td = v => v ? `<td class="n">${nf(v)}</td>` : '<td class="n z">0</td>';
+  document.getElementById('ledT').innerHTML = `<table class="stack"><thead><tr><th>날짜</th><th>창고</th><th class="n">전일 재고</th><th class="n">입고</th><th class="n">출고</th><th class="n">→ 작업장</th><th class="n">→ 다른 창고·기타</th><th class="n">조정</th><th class="n">당일 재고</th></tr></thead><tbody>${rows.map(r => `<tr><td>${md(r.d)} (${WD[r.d.getDay()]})</td><td>${r.wh}</td>${td(r.prev)}${td(r.i)}${td(r.o)}${td(r.g)}${td(r.other)}${td(r.now - r.prev - r.i + r.o)}<td class="n"><b>${nf(r.now)}</b></td></tr>`).join('')}</tbody></table>`;
+}
+function render() {
+  if (!D) return; seg(); todo(); tiles(); map(); days(); tables();
+  const n = new Date(D.now); document.getElementById('upd').textContent = `${md(TODAY)}(${WD[TODAY.getDay()]}) ${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')} 기준`;
+}
+async function refresh() {
+  const r = await W.api('dash'); if (r.ok) { take(r); render(); } else { document.getElementById('upd').textContent = r.msg + (D ? ' · 예전 숫자예요' : ''); if (!D) document.getElementById('todoL').innerHTML = `<div class="it bad"><b class="ic" aria-hidden="true">!</b><div><div class="t">${esc(r.msg)}</div></div><span></span></div>`; }
+}
+document.getElementById('whSeg').addEventListener('click', e => { const b = e.target.closest('button[data-wh]'); if (!b) return; S.wh = b.dataset.wh; try { localStorage.setItem('dash-wh', S.wh); } catch (er) {} render(); });
+document.getElementById('upd').textContent = '불러오는 중…'; refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+}
+</script>
+</body>
+</html>

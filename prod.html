@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생산 QR 찍기</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1b1f24;--sub:#555b64;--line:#e2e5e9;--panel:#f4f5f7;--mode:#3f4a5a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#eceef1}
+body{color:var(--ink);font:500 20px/1.4 'Noto Sans KR',system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#app{height:100%;max-width:480px;margin:0 auto;background:#fff;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.top{background:#fff;border-bottom:5px solid var(--mode);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.t1{font-size:22px;font-weight:900;color:var(--mode)}.t2{font-size:18px;color:var(--sub)}
+.main{flex:1;display:flex;flex-direction:column;padding:12px 16px 0;gap:10px;overflow-y:auto}
+.bar{flex:none;border-top:2px solid #e3e5e9;padding:12px 16px 16px;display:flex;gap:8px}
+.opt{height:56px;border-radius:14px;border:2px solid #d0d4da;background:#fff;font-size:20px;font-weight:700}
+.opt.on{background:var(--mode);border-color:var(--mode);color:#fff;font-weight:900}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.row{display:flex;gap:8px;align-items:center}
+.h{font-size:22px;font-weight:900}.note{font-size:17px;color:var(--sub)}
+.toast{border-radius:14px;padding:10px 14px;font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px;min-height:56px;background:var(--panel)}
+.toast.bad{background:#fff5f5;color:#991b1b;border:3px solid #b91c1c;font-weight:900}
+.toast.bad::before{content:'!';flex:none;width:30px;height:30px;border-radius:50%;background:#b91c1c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900}
+.s-봄{--sc:#e58fb0}.s-여름{--sc:#4fa873}.s-가을{--sc:#e39a4f}.s-겨울{--sc:#5f86dc}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--sc);flex:none}
+.item{border:2px solid var(--line);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.list{display:flex;flex-direction:column;gap:6px;padding-bottom:10px}
+.sheet{position:absolute;inset:0;background:rgba(17,20,24,.45);display:flex;align-items:flex-end;z-index:5}
+.sheet>div{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 16px 20px;display:flex;flex-direction:column;gap:10px}
+.go:disabled,.opt:disabled{opacity:.4}
+.go{height:64px;border-radius:16px;background:var(--mode);color:#fff;font-size:24px;font-weight:900}
+</style>
+</head>
+<body>
+<div id="app"><div style="padding:24px">생산 QR 찍기 화면을 여는 중…</div></div>
+<script src="config.js"></script><script src="jsQR.js"></script><script src="common.js"></script>
+<script>
+{
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0'), hm = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const ymd = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const J = (k, d) => { try { return JSON.parse(W.store.get(k)) || d; } catch (e) { return d; } };
+const app = document.getElementById('app');
+const S = { who: W.store.get('prod-who') || '', list: [], done: new Set(), labels: [], workers: [], qty: {}, q: J('prod-queue', []), toast: null, sheet: '', del: '', ready: false, err: '', net: false };
+// 찍은 것은 먼저 휴대폰에 적어 두고, 시트에 저장되면 지워요 (인터넷이 끊겨도 안 없어짐)
+const keep = () => W.store.set('prod-queue', JSON.stringify(S.q));
+const labelOf = q => { const n = W.num(q); return S.labels.find(l => n >= l.a && n <= l.b); };
+const nameOf = l => { const c = l.k == '의류혼합' || l.k == '외투' ? '의류' : '비의류'; return { s: l.s, c, k: l.k == '의류혼합' ? '혼합' : l.k }; };
+const qtyOf = x => S.qty[['개인', x.s, x.c, x.k].join('|')] || 0;
+function apply(r) { S.list = r.today; S.done = new Set(r.done); S.labels = r.labels; S.workers = r.workers; S.qty = r.qty; S.ready = true; S.err = ''; if (S.who && !S.workers.includes(S.who)) S.who = ''; }
+let sending = false, loading = false;
+async function load() { if (loading) return; loading = true; const r = await W.api('prod'); loading = false; if (r.ok) { if (!sending) apply(r); } else if (!S.ready) S.err = r.msg, S.bad = r.badKey; render(); push(); }
+async function push() {
+  if (sending || !S.q.length || !S.ready) return; sending = true; const items = S.q.slice(0, 100), r = await W.api('prodSave', { items }); sending = false;
+  if (r.ok) {
+    S.net = false; const res = Object.fromEntries(r.res.map(x => [x.rid, x])), no = r.res.filter(x => !x.ok); S.q = S.q.filter(x => !res[x.rid]); keep(); apply(r);
+    if (no.length) { W.beep(false); S.toast = { k: 'bad', t: no[0].msg + (no.length > 1 ? ` 외 ${no.length - 1}건` : '') }; }
+    render(); if (S.q.length) push();
+  } else { S.net = true; render(); setTimeout(push, 8000); }
+}
+function scan(q) {
+  const l = labelOf(q); let r;
+  if (!l) r = { ok: false, msg: `라벨 발행 기록에 없는 번호예요 (${q})` };
+  else if (S.done.has(W.num(q)) || S.q.some(x => x.q == q)) { const w = S.list.find(x => x.q == q); r = { ok: false, msg: w ? `이미 찍었어요 (${hm(w.t)})` : '이미 찍은 박스예요' }; }
+  else { const n = nameOf(l); S.q.push({ rid: W.uid(), q, who: S.who, t: Date.now() }); keep(); r = { ok: true, msg: `${n.s} ${n.c} ${n.k} 1박스` }; push(); }
+  S.toast = { k: r.ok ? 'ok' : 'bad', t: r.msg }; render(); return r;
+}
+function today() {
+  const d = ymd(Date.now()), have = new Set(S.list.map(x => x.q));
+  return S.list.map(x => ({ ...x, n: x.n || qtyOf(x) })).concat(S.q.filter(x => ymd(x.t) == d && !have.has(x.q)).map(x => { const n = nameOf(labelOf(x.q) || { s: '', k: '' }); return { ...x, ...n, n: qtyOf(n), wait: 1 }; }));
+}
+function render() {
+  if (!S.ready) { app.innerHTML = `<div class="top"><div class="t1">생산 찍기</div></div><div class="main">${S.err ? `<div class="toast bad">${esc(S.err)}</div>${S.bad ? '' : '<button class="go" data-a="reload">다시 불러오기</button>'}` : '<p class="note">불러오는 중…</p>'}</div>`; return; }
+  const L = today(), sum = {}; L.forEach(r => { const k = `${r.s}|${r.c} ${r.k}`; sum[k] = (sum[k] || 0) + 1; });
+  const qty = L.reduce((a, r) => a + r.n, 0);
+  app.innerHTML = `<div class="top"><div><div class="t1">생산 찍기</div><div class="t2">${ymd(Date.now())}</div></div><div class="t2" style="text-align:right">${S.q.length ? `<b style="color:#b45309">저장 기다림 ${S.q.length}개${S.net ? '<br>인터넷 확인' : ''}</b>` : '<b style="color:#15803d">모두 저장됨</b>'}</div></div>
+  <div class="main">
+    <div class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr))">${S.workers.map(w => `<button class="opt ${S.who === w ? 'on' : ''}" data-a="worker" data-v="${esc(w)}" style="font-size:18px">${esc(w)}</button>`).join('')}<button class="opt" data-a="name" style="font-size:17px;border-style:dashed">이름 쓰기</button></div>
+    <div class="toast ${S.toast ? S.toast.k : ''}">${esc(S.toast ? S.toast.t : S.who ? '완성된 박스의 QR을 찍으세요' : '먼저 이름을 누르세요')}</div>
+    <div class="row" style="justify-content:space-between;align-items:flex-end"><span class="h">오늘 생산</span><span style="font-size:48px;font-weight:900;line-height:1">${L.length}<span style="font-size:20px;font-weight:700"> 박스</span></span></div>
+    <div class="row note" style="justify-content:flex-end;margin-top:-6px">약 ${qty.toLocaleString()}개</div>
+    <div style="display:flex;flex-direction:column;gap:4px">${Object.entries(sum).map(([k, n]) => { const [se, w] = k.split('|'); return `<div class="row s-${esc(se)}" style="font-size:20px;font-weight:700"><span class="dot"></span><span style="flex:1">${esc(se)} ${esc(w)}</span><b>${n}박스</b></div>`; }).join('') || '<span class="note">아직 찍은 박스가 없어요</span>'}</div>
+    <div class="row" style="justify-content:space-between;margin-top:6px"><span class="h" style="font-size:20px">찍은 기록</span><span class="note">잘못 찍었으면 눌러서 빼기</span></div>
+    <div class="list">${L.slice().reverse().map(r => `<button class="item s-${esc(r.s)}" data-a="del" data-v="${esc(r.q)}"><span class="dot"></span><span style="flex:1;font-size:19px;font-weight:700">${esc(r.s)} ${esc(r.c)} ${esc(r.k)}<br><span class="note" style="font-size:15px">${esc(r.q)} · ${esc(r.who)}${r.wait ? ' · 저장 기다림' : ''}</span></span><span style="font-size:19px;font-weight:900">${hm(r.t)}</span></button>`).join('')}</div>
+  </div>
+  <div class="bar"><button class="go" data-a="cam" style="flex:2" ${S.who ? '' : 'disabled'}>QR 찍기</button><button class="opt" data-a="num" style="flex:1;height:64px;font-size:18px" ${S.who ? '' : 'disabled'}>번호 치기</button></div>
+  ${S.sheet === 'del' ? `<div class="sheet"><div><span style="font-size:26px;font-weight:900">이 박스를 생산 기록에서 뺄까요?</span><span class="note">${esc(S.del)}</span><button class="go" data-a="delyes" style="background:#991b1b">빼기</button><button class="opt" data-a="close">그대로 두기</button></div></div>` : ''}
+  ${S.sheet === 'name' ? `<div class="sheet"><div><span class="h">이름 쓰기</span><input id="nm" autocomplete="off" style="font:inherit;font-size:22px;padding:12px;border:2px solid #d0d4da;border-radius:12px"><button class="go" data-a="nameok">확인</button><button class="opt" data-a="close">닫기</button></div></div>` : ''}`;
+}
+const A = {
+  reload: () => { S.err = ''; load(); },
+  worker: v => { S.who = v; W.store.set('prod-who', v); S.toast = null; },
+  name: () => { S.sheet = 'name'; setTimeout(() => document.getElementById('nm')?.focus(), 50); },
+  nameok: async () => { const v = document.getElementById('nm').value.trim(); if (!v) return; const r = await W.api('worker', { name: v, screen: '생산' }); if (r.ok) { S.workers = r.workers; A.worker(v); S.sheet = ''; } else S.toast = { k: 'bad', t: r.msg }; render(); },
+  cam: () => { let n = 0; W.scan({ title: () => n ? `이번에 ${n}박스 찍었어요` : '완성된 박스의 QR을 찍으세요', on: q => { const r = scan(q); if (r.ok) n++; return r; } }); },
+  num: () => { W.keypad(q => W.beep(scan(q).ok)); },
+  del: v => { S.sheet = 'del'; S.del = v; },
+  delyes: async () => {
+    S.sheet = ''; const i = S.q.findIndex(x => x.q == S.del);
+    if (i >= 0 && !sending) { S.q.splice(i, 1); keep(); S.toast = { k: '', t: '생산 기록에서 뺐어요' }; return; }
+    if (i >= 0) { S.toast = { k: 'bad', t: '저장하는 중이에요. 잠시 뒤 다시 눌러 주세요' }; return; }
+    S.toast = { k: '', t: '빼는 중이에요…' }; const r = await W.api('prodDel', { q: S.del }); if (r.ok) apply(r); S.toast = r.ok ? { k: '', t: '생산 기록에서 뺐어요' } : { k: 'bad', t: r.msg }; render();
+  },
+  close: () => { S.sheet = ''; }
+};
+app.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; A[el.dataset.a](el.dataset.v); if (el.dataset.a != 'nameok') render(); if (el.dataset.a == 'name') document.getElementById('nm')?.focus(); });
+addEventListener('online', push); document.addEventListener('visibilitychange', () => { if (!document.hidden && S.sheet == '') load(); });
+render(); load();
+}
+</script>
+</body>
+</html>
