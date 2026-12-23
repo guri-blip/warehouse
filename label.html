@@ -2389,7 +2389,9 @@ const kindOf = () => S.cat === '의류' ? (S.season === '겨울' ? S.kind : '혼
 const kinds = () => S.cat === '의류' ? (S.season === '겨울' ? ['혼합', '외투'] : ['혼합']) : KINDS[S.season];
 const sheets = () => S.paper === 'A4' ? Math.ceil(S.count / 2) : S.count;
 const btnTxt = () => S.busy ? '번호를 받는 중이에요…' : `라벨 ${S.count}개 인쇄 (${S.paper} ${sheets()}장)`;
-const can = () => S.ready && !S.busy && !S.ask && S.count > 0 && S.who;
+const can = () => S.ready && !S.busy && S.count > 0 && S.who;
+// 방금 전 발행 한 건만, 한 시간 안에만 되돌릴 수 있어요
+const undoable = () => S.ask && S.last === S.ask.to && Date.now() - S.ask.t < 36e5;
 function fix() { if (!kinds().includes(S.kind)) S.kind = kinds()[0]; }
 
 function qrSvg(text) {
@@ -2442,10 +2444,8 @@ function render() {
     <div><span class="lbl">용지</span><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${B('paper', 'A5', 'A5 한 장에 1개')}${B('paper', 'A4', 'A4 한 장에 2개')}</div>${S.paper === 'A4' && S.count % 2 ? `<div class="row" style="margin-top:8px;align-items:center"><span class="note" style="flex:1">개수가 홀수라서 마지막 종이의 오른쪽 반은 비어요</span><button class="opt" data-add="1" style="flex:none;padding:0 14px;font-size:17px">${S.count + 1}개로</button></div>` : ''}</div>
     <div><span class="lbl">누가 인쇄하나요</span><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${S.workers.map(v => B('who', v)).join('')}<button class="opt" id="addwho" style="border-style:dashed;font-size:17px">이름 쓰기</button></div>${S.naming ? '<div class="row" style="margin-top:8px"><input id="nm" class="field" placeholder="이름" autocomplete="off"><button class="opt" id="nmok" style="flex:none;width:90px">확인</button></div>' : ''}</div>
     ${S.msg ? `<div class="msg ${S.msg.k}">${esc(S.msg.t)}</div>` : ''}
-    ${S.ask ? `<div class="msg ok" id="ask"><b>${code(S.ask.from)} ~ ${code(S.ask.to)}</b><br>라벨이 종이로 잘 나왔나요?</div>
-    <button class="go" id="askok" ${S.busy ? 'disabled' : ''}>네, 잘 나왔어요</button>
-    <button class="opt" id="again" ${S.busy ? 'disabled' : ''}>같은 번호로 다시 인쇄</button>
-    <button class="opt" id="back" ${S.busy ? 'disabled' : ''}>${S.busy ? '되돌리는 중이에요…' : '인쇄 안 했어요 → 번호 되돌리기'}</button>` : `<button class="go" id="print" ${can() ? '' : 'disabled'}>${btnTxt()}</button>`}`;
+    <button class="go" id="print" ${can() ? '' : 'disabled'}>${btnTxt()}</button>
+    ${undoable() ? `<button class="opt" id="back" ${S.busy ? 'disabled' : ''} style="height:auto;min-height:54px;padding:8px">인쇄 안 했어요 → 번호 되돌리기<br><span class="note">${S.ask.from === S.ask.to ? '방금 받은 ' + code(S.ask.to) : `방금 받은 ${code(S.ask.from)} ~ ${code(S.ask.to)}`}</span></button>` : ''}`;
   document.getElementById('sum').innerHTML = `이번 번호 <b>${code(from)} ~ ${code(to)}</b> (라벨 ${S.count}개 · ${S.paper} 종이 ${sheets()}장) · 박스당 약 ${q || '?'}개<br><span class="note">${S.ready ? (S.last ? `지금까지 발행한 마지막 번호: ${code(S.last)}` : '아직 발행한 라벨이 없어서 1번부터 시작해요') : '시트에서 번호를 불러오는 중…'}</span>`;
   document.getElementById('sheet').innerHTML = label(from, { ...S, kind: k });
   document.getElementById('hist').innerHTML = `<span class="lbl">발행 기록</span>${S.hist.length ? `<div class="scroll"><table><thead><tr><th>일시</th><th>번호</th><th>내용</th><th>개수</th></tr></thead><tbody>${S.hist.map(h => `<tr><td>${now(h.t)}</td><td>${esc(h.a)} ~ ${esc(h.b)}</td><td>${esc(h.what)}</td><td>${h.n}</td></tr>`).join('')}</tbody></table></div>` : '<span class="note">아직 발행한 라벨이 없어요</span>'}`;
@@ -2458,8 +2458,6 @@ document.addEventListener('click', async e => {
   if (b.dataset.k) { const k = b.dataset.k, v = b.dataset.v; S[k] = k === 'count' ? Number(v) : v; S.msg = null; return render(); }
   if (b.id === 'addwho') { S.naming = !S.naming; render(); return document.getElementById('nm')?.focus(); }
   if (b.id === 'nmok') { const v = document.getElementById('nm').value.trim(); if (!v) return; const r = await W.api('worker', { name: v, screen: '라벨' }); if (r.ok) { S.workers = r.workers; S.who = v; S.naming = false; S.msg = null; } else S.msg = { k: 'bad', t: r.msg }; return render(); }
-  if (b.id === 'askok') { S.ask = null; S.msg = null; return render(); }
-  if (b.id === 'again') return openPrint();
   if (b.id === 'back') {
     S.busy = true; S.msg = null; render();
     const r = await W.api('unissue', { rid: S.ask.rid }); S.busy = false;
@@ -2473,7 +2471,7 @@ document.addEventListener('click', async e => {
     S.busy = true; S.msg = null; render();
     const r = await W.api('issue', { ...o, rid: pend.rid }); S.busy = false;
     if (!r.ok) { S.msg = { k: 'bad', t: r.msg + ' · 인쇄하지 않았어요. 다시 눌러도 번호는 겹치지 않아요.' }; return render(); }
-    S.ask = { rid: pend.rid, from: r.from, to: r.to, o }; pend = null; apply(r); render(); openPrint();
+    S.ask = { rid: pend.rid, from: r.from, to: r.to, o, t: Date.now() }; pend = null; apply(r); render(); openPrint();
   }
 });
 let pend = null;
