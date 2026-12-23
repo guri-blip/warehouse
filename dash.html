@@ -57,12 +57,23 @@ h2{margin:0 0 2px;font-size:20px;font-weight:900}
 .wh{margin-top:6px}
 .wh h3{margin:10px 0 6px;font-size:16px;font-weight:900}
 .wh h3 span{font-weight:500;color:var(--sub);font-size:14px;margin-left:6px}
-.blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
-.blk{border-radius:8px;overflow:hidden;background:var(--empty);border:1px solid var(--line);height:64px;position:relative;display:flex;flex-direction:column;justify-content:flex-end}
-.blk i{display:block;background:var(--fill)}
-.blk b{position:absolute;inset:4px 0 auto;text-align:center;font-size:14px;font-weight:900;color:var(--ink);text-shadow:0 0 3px var(--card)}
-.blk em{position:absolute;inset:auto 0 3px;text-align:center;font-size:12px;font-style:normal;font-weight:700;color:#fff}
-.blk.full{outline:2px solid var(--warn);outline-offset:1px}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:20px 28px}
+.wh{margin:0;display:flex;flex-direction:column;min-width:0}
+.plan{flex:1;display:flex;flex-direction:column;gap:7px;max-width:460px;width:100%}
+.racks{display:flex;gap:7px;justify-content:space-between;align-items:stretch;flex:1;min-height:230px}
+.rk,.hk{border:2px solid var(--line);border-radius:9px;background:#fafafa}
+.rk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 3px;flex:2 1 0;max-width:62px}.rk.one{flex:1.15 1 0}
+.rk b,.hk b{font-size:14px;font-weight:900;white-space:nowrap;line-height:1.2}
+.cols{display:flex;gap:2px;flex:1;width:100%;justify-content:center}
+.vc{display:flex;flex-direction:column;gap:2px;flex:1;max-width:18px}
+.vc i,.hr i{display:block;flex:1;border-radius:2px;background:var(--empty);border:1px solid #ecd9a8}
+.vc i.f1,.hr i.f1{background:#9dbbe0;border-color:#9dbbe0}.vc i.f2,.hr i.f2{background:#5b8fcf;border-color:#5b8fcf}.vc i.f3,.hr i.f3{background:var(--fill);border-color:var(--fill)}
+.hk{display:flex;align-items:center;gap:8px;padding:5px 8px}.hk b{min-width:1.3em}.hr{display:flex;gap:2px;height:16px;flex:1}
+.wm{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,7fr);gap:14px;flex:1}.wm>div{display:flex;flex-direction:column;gap:5px}.wm .hk{flex:1;max-height:44px}.wm .gap{height:12px}
+.full{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.vc.full{box-shadow:none;outline:2.5px solid var(--warn);outline-offset:1px;border-radius:3px}
+.note{font-size:13px;color:var(--sub);text-align:center;margin:0}
+.door{display:block;width:100%;max-width:330px;margin:4px auto 0}.door text{font:800 17px 'Noto Sans KR',system-ui,sans-serif;fill:#111827}
 .key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:10px}
 .key span{display:inline-flex;align-items:center;gap:6px}
 .key i{width:14px;height:14px;border-radius:3px;display:inline-block}
@@ -106,8 +117,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <main>
   <section class="card" id="todo"><h2 id="todoH">오늘 챙길 것</h2><p class="d">숫자가 어긋나거나 손이 가야 하는 곳만 나옵니다. 출고 때 안 찍힌 QR, 박스 수 고친 기록도 여기 나와요. 문제가 없으면 초록 한 줄만 보여요.</p><div class="todo" id="todoL"></div></section>
   <div class="tiles" id="tiles"></div>
+  <section class="card" id="map"><h2>창고 도면</h2><p class="d">출입문에서 들어가며 본 모습이에요. 입출고 화면과 같은 배치예요.</p><div id="mapB"></div></section>
   <div class="grid2">
-    <section class="card" id="map"><h2>블록별 칸 사용률</h2><p class="d">파랑이 찬 만큼, 노랑이 빈 만큼입니다. 90% 넘은 블록은 테두리가 진해요.</p><div id="mapB"></div></section>
     <section class="card" id="flow"><h2>최근 7일 입고 · 출고 · 생산</h2><p class="d">박스 수. 출고는 어디로 보냈든 모두 더한 값입니다.</p><div class="days" id="days"></div></section>
   </div>
   <div class="grid2">
@@ -199,11 +210,26 @@ function tiles() {
   const yin = sumDay('입고', y), yout = sumDay('출고', y), yp = prodOn(y);
   document.getElementById('tiles').innerHTML = whs().map(box).join('') + t('오늘 입고', tin, '박스', `어제 ${nf(yin)}`) + t('오늘 출고', tout, '박스', `어제 ${nf(yout)}`) + t('오늘 생산', tp, '박스', `어제 ${nf(yp)}`) + t('안 쓴 라벨', LABEL_LEFT, '장', '200장 아래면 주황', LABEL_LEFT < 200 ? 'warn' : '');
 }
+/* 도면 배치와 출입문 그림은 wh.html과 같아요. 한쪽을 바꾸면 다른 쪽도 바꿔 주세요 */
+const DOOR = `<svg class="door" viewBox="0 0 340 78" role="img" aria-label="출입문. 여기서 들어와서 보는 방향">
+<path d="M0 24H122M218 24H340" stroke="#6b7280" stroke-width="8"/>
+<path d="M122 24L134 2H143L131 28ZM218 24L206 2H197L209 28Z" fill="#b45309"/>
+<path d="M170 2L190 23H178V36H162V23H150Z" fill="#1f63b0"/>
+<circle cx="170" cy="47" r="7" fill="#111827"/><path d="M156 78V68a10 10 0 0 1 10-10h8a10 10 0 0 1 10 10V78Z" fill="#111827"/>
+<text x="112" y="58" text-anchor="end">출입문</text><text x="228" y="58">들어오는 곳</text></svg>`;
+const PAIRS = { A: [['A'], ['B', 'C'], ['D', 'E'], ['F', 'G'], ['H', 'I'], ['J', 'K'], ['L', 'M'], ['N']], B: [['O'], ['P', 'Q'], ['R', 'S'], ['T', 'U'], ['V', 'W'], ['X', 'Y'], ['Z']] };
 function map() {
-  document.getElementById('mapB').innerHTML = whs().map(wh => { const used = blockFill[wh].reduce((a, x) => a + x.c, 0);
-    const groups = wh === '포천' ? ['A동', 'B동'] : [''];
-    return groups.map(g => `<div class="wh"><h3>${wh}${g ? ' ' + g : ''}<span>${g ? '' : `칸 ${nf(used)} / ${nf(CAP[wh])}`}</span></h3><div class="blocks">${blockFill[wh].filter(x => x.b[0] === g).map(x => { const p = Math.round(x.c / SL(x.b) * 100); return `<div class="blk ${p >= 90 ? 'full' : ''}" title="${wh} ${x.b[1]}블록 ${x.c}/${SL(x.b)}칸"><b>${x.b[1]}</b><i style="height:${p}%"></i><em>${p >= 25 ? p + '%' : ''}</em></div>`; }).join('')}</div></div>`).join(''); }).join('') +
-    `<div class="key"><span><i style="background:var(--fill)"></i>찬 칸</span><span><i style="background:var(--empty);border:1px solid var(--line)"></i>빈 칸</span><span><i style="outline:2px solid var(--warn)"></i>90% 넘음</span></div>`;
+  const p2 = n => String(n).padStart(2, '0');
+  const info = (wh, r) => { const x = blockFill[wh].find(x => x.b[1] === r); return { c: x.c, n: SL(x.b), hot: x.c / SL(x.b) >= 0.9 }; };
+  const strip = (at, tiers, a, b) => Array.from({ length: b - a + 1 }, (_, i) => { let n = 0; for (let t = 1; t <= tiers; t++) if (D.inv[`${at}${p2(a + i)}-${t}`]) n++; return `<i class="${n ? 'f' + Math.max(1, Math.round(n / tiers * 3)) : ''}"></i>`; }).join('');
+  const tip = (wh, rs) => `title="${rs.map(r => { const x = info(wh, r); return `${r}열 ${x.c}/${x.n}칸`; }).join(', ')}"`, hot = (wh, rs) => rs.some(r => info(wh, r).hot) ? ' full' : '';
+  const head = (name, bs) => { const c = bs.reduce((a, x) => a + x.c, 0), n = bs.reduce((a, x) => a + SL(x.b), 0); return `<h3>${name}<span>찬 칸 ${nf(c)} / ${nf(n)} (${Math.round(c / n * 100)}%)</span></h3>`; };
+  const pochon = g => { const at = r => `포천${g}-${r}`, low = g === 'A' ? 'AA' : 'BB', n = SL(blockFill.포천.find(x => x.b[1] === low).b) / 3, half = Math.ceil(n / 2);
+    return `<div class="wh">${head(`포천 ${g}동`, blockFill.포천.filter(x => x.b[0] === g + '동'))}<div class="plan"><div class="racks">${PAIRS[g].map(rs => `<div class="rk${rs.length < 2 ? ' one' : ''}" ${tip('포천', rs)}><b>${rs.join('·')}</b><div class="cols">${rs.map(r => `<div class="vc${hot('포천', [r])}">${strip(at(r), 3, 1, 10)}</div>`).join('')}</div></div>`).join('')}${g === 'B' ? `<div class="rk${hot('포천', ['ZZ'])}" ${tip('포천', ['ZZ'])}><b>ZZ</b><div class="cols"><div class="vc">${strip(at('ZZ'), 3, 1, 8)}</div><div class="vc">${strip(at('ZZ'), 3, 9, 16)}</div></div></div>` : ''}</div>${[[1, half], [half + 1, n]].map(([a, b]) => `<div class="hk${hot('포천', [low])}" ${tip('포천', [low])}><b>${low}${p2(a)}–${p2(b)}</b><div class="hr">${strip(at(low), 3, a, b)}</div></div>`).join('')}${DOOR}</div></div>`; };
+  const wolmun = () => { const col = (rs, max) => rs.map(r => { if (r === '|') return '<div class="gap"></div>'; const n = info('월문', r).n / 2; return `<div class="hk${hot('월문', [r])}" ${tip('월문', [r])}><b>${r}</b><div class="hr" style="flex:${n}">${strip('월문-' + r, 2, 1, n)}</div>${n < max ? `<div style="flex:${max - n}"></div>` : ''}</div>`; }).join('');
+    return `<div class="wh">${head('월문', blockFill.월문)}<div class="plan"><div class="wm"><div>${col([...'IHGFE|DCBA'], 10)}</div><div>${col([...'QPONM|LKJ'], 7)}<p class="note">→ 화장실·사무실 쪽</p></div></div>${DOOR}</div></div>`; };
+  document.getElementById('mapB').innerHTML = `<div class="maps">${whs().map(wh => wh === '포천' ? pochon('A') + pochon('B') : wolmun()).join('')}</div>` +
+    `<div class="key"><span><i style="background:var(--empty);border:1px solid #ecd9a8"></i>빈 자리</span><span><i style="background:#9dbbe0"></i><i style="background:#5b8fcf"></i>일부 단만 참</span><span><i style="background:var(--fill)"></i>모든 단이 참</span><span><i style="outline:2px solid var(--warn)"></i>90% 넘게 찬 열</span></div>`;
 }
 function days() {
   const ds = last7(), rows = ds.map(d => ({ d, i: sumDay('입고', d), o: sumDay('출고', d), p: prodOn(d) }));
