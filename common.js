@@ -10,6 +10,9 @@
   const KEY = m ? m[1] : store.get('wh-key') || '';
   if (KEY && !m) history.replaceState(null, '', '#k=' + KEY); // 홈 화면에 추가해도 열리도록
 
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const APP = navigator.standalone || matchMedia('(display-mode: standalone)').matches; // 홈 화면 아이콘으로 열었을 때
+
   async function api(op, body = {}) {
     if (!KEY) return { ok: false, badKey: true, msg: '받은 링크로 다시 들어와 주세요' };
     const c = new AbortController(), t = setTimeout(() => c.abort(), 40000);
@@ -104,7 +107,7 @@
     }
     function noCam(e) { // 카메라 화면이 안 열리면 사진으로 찍어요
       if ($('.no')) return; const d = document.createElement('div'); d.className = 'no';
-      d.innerHTML = `<div>${e && e.name == 'NotAllowedError' ? '카메라가 막혀 있어요.<br>주소창 왼쪽 단추 → 카메라 → 허용' : '카메라 화면을 열 수 없어요.'}</div><label>사진으로 찍기<input type="file" accept="image/*" capture="environment"></label>`;
+      d.innerHTML = `<div>${e && e.name == 'NotAllowedError' ? '카메라가 막혀 있어요.<br>' + (APP ? '휴대폰 설정에서 이 앱의 카메라를 허용해 주세요' : '주소창 왼쪽 단추 → 카메라 → 허용') : '카메라 화면을 열 수 없어요.'}</div><label>사진으로 찍기<input type="file" accept="image/*" capture="environment"></label>`;
       $('.vw').append(d);
       d.querySelector('input').addEventListener('change', async ev => {
         const f = ev.target.files[0]; if (!f) return; ev.target.value = '';

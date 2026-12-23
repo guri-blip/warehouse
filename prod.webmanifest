@@ -1,0 +1,38 @@
+{
+ "id": "/warehouse/prod",
+ "name": "생산 QR 찍기",
+ "short_name": "생산 찍기",
+ "lang": "ko",
+ "start_url": "prod.html",
+ "scope": "prod.html",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f3f4f6",
+ "theme_color": "#f3f4f6",
+ "icons": [
+  {
+   "src": "icons/prod-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/prod-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/prod-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/prod-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
