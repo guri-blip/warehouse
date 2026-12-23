@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>구리 물류 대시보드</title>
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark"><!-- 색은 늘 밝게 직접 정해 두었어요. "dark도 지원"이라고 알려야 휴대폰이 색을 멋대로 뒤집지 않아요 -->
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
+html{color-scheme:light dark;background:#f3f4f6;color:#111827}input,select,textarea{background:#fff;color:#111827}
 :root{color-scheme:light dark;
---bg:light-dark(#eceef1,#14171b);--card:light-dark(#fff,#1e2227);--ink:light-dark(#1b1f24,#eef0f2);--sub:light-dark(#5b616a,#a9b0b8);--line:light-dark(#e3e6ea,#30353c);--soft:light-dark(#f5f6f8,#262a30);
---acc:#1f63b0;--in:#1f63b0;--out:light-dark(#e0701f,#f08a3c);--good:light-dark(#15803d,#3fb56b);--warn:light-dark(#b45309,#f0a040);--bad:light-dark(#c0262d,#f06a6a);
---fill:light-dark(#1f63b0,#4b8ad6);--empty:light-dark(#fdf1d6,#3a3324)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--bg:#eceef1;--card:#fff;--ink:#1b1f24;--sub:#5b616a;--line:#e3e6ea;--soft:#f5f6f8;
+--acc:#1f63b0;--in:#1f63b0;--out:#e0701f;--good:#15803d;--warn:#b45309;--bad:#c0262d;
+--fill:#1f63b0;--empty:#fdf1d6}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg)}
 body{color:var(--ink);font:500 16px/1.5 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
@@ -83,8 +84,8 @@ th{font-size:13px;color:var(--sub);font-weight:700;background:var(--soft)}
 td.n,th.n{text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}
 .pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 9px}
-.pill.in{background:light-dark(#e3eefa,#1d3350);color:var(--in)}
-.pill.out{background:light-dark(#fdeadb,#43301f);color:var(--out)}
+.pill.in{background:#e3eefa;color:var(--in)}
+.pill.out{background:#fdeadb;color:var(--out)}
 .late{color:var(--bad);font-weight:900}
 .soon{color:var(--warn);font-weight:900}
 details.card summary{cursor:pointer;font-size:20px;font-weight:900;list-style:none;display:flex;align-items:center;gap:10px;min-height:32px}

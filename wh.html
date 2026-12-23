@@ -5,16 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>창고 입출고</title>
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark"><!-- 색은 늘 밝게 직접 정해 두었어요. "dark도 지원"이라고 알려야 휴대폰이 색을 멋대로 뒤집지 않아요 -->
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f3f4f6;--card:#fff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;
+html{color-scheme:light dark;background:#f3f4f6;color:#111827}input,select,textarea{background:#fff;color:#111827}
+:root{color-scheme:light dark;--bg:#f3f4f6;--card:#fff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;
 --in:#1f4fd6;--out:#c2410c;--mv:#374151;--fix:#15803d;--init:#0f766e;--ac:#1f4fd6;
 --pbox:#1f63b0;--empty:#fdf3dc;--emptyb:#d9b46a;--up:#2f6fc4;--beam:rgba(194,65,12,.28)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.4 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-#app{max-width:480px;margin:0 auto;min-height:100vh;padding:10px 12px 18px;display:flex;flex-direction:column;gap:10px}
+#app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:10px 12px 18px;display:flex;flex-direction:column;gap:10px}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 input{font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);border-radius:12px;width:100%}
@@ -113,7 +115,7 @@ input{font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);bord
 .log .line{font-size:16px}
 /* sheet */
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:9}
-.sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px 14px 20px;display:flex;flex-direction:column;gap:12px;max-height:92vh;overflow:auto}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px 14px 20px;display:flex;flex-direction:column;gap:12px;max-height:92vh;max-height:92dvh;overflow:auto}
 .sheet h3{margin:0;font-size:22px}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pad button{min-height:62px;border-radius:12px;background:#f3f4f6;font-size:28px;font-weight:800}
@@ -122,6 +124,19 @@ input{font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);bord
 .toast.bad{background:#b91c1c}
 .palette{position:sticky;bottom:0;background:var(--bg);padding-top:6px;display:flex;flex-direction:column;gap:6px}
 .palette .chips button{min-height:46px;font-size:17px;padding:0 11px}
+/* 주소표시줄이 있는 실제 높이에 맞추기: 도면·정면도·파렛트가 남은 높이만큼만 차지해요 */
+.s-map #app,.s-rack #app,.s-fill #app{height:100dvh}
+.s-map .map,.s-map .racks,.s-map .wm,.s-map .wm .blk{flex:1 1 auto;min-height:0}.s-map .racks{max-height:420px}.s-map .rk{min-height:150px}
+.s-map .top,.s-map .guide,.s-rack .top,.s-rack .guide,.s-fill .top{flex:none}
+.wm .hk{flex:1 1 0;min-height:28px;max-height:56px;padding-block:2px}.wm .gap{flex:none}.wm .hrow{height:14px}.wm .blk .side{margin:0;flex:none}
+.wm .blk:last-child .side{flex:1 1 0;max-height:56px;display:flex;align-items:center;justify-content:center}
+.s-rack .rack{flex:1 1 auto;min-height:0;max-height:340px;display:flex;flex-direction:column}.s-rack .tier{flex:1 1 0;min-height:0}.s-rack .cell{min-height:46px}.s-rack .nums{flex:none}.s-rack .grow{flex:0 1 auto}
+.s-fill .pal{flex:1 1 auto;min-height:0;max-height:330px;grid-template-rows:repeat(3,minmax(0,1fr))}.s-fill .box{min-height:58px}
+p{margin:0}.map{padding-bottom:8px}
+@media(max-height:760px){#app{padding:6px 10px 8px;gap:7px}.top{min-height:42px}.back{min-height:42px}.guide{padding:6px 10px;font-size:18px}.map{gap:6px;padding:8px}.wm .gap{height:6px}.door{max-width:290px;margin-top:0}
+.map>.side,.s-map .hint{display:none}.btn{min-height:52px}.btn.sm,.lnk{min-height:44px}.card{padding:8px 12px}.line{padding:5px 0}.stp button{width:48px;height:48px}.box .o{font-size:32px}.box.f{font-size:17px}.warn{padding:8px 12px}
+.palette{gap:5px;padding-top:0}.palette .chips{gap:5px;flex-wrap:nowrap}.palette .chips button{min-height:42px;flex:1 1 auto;padding:0 6px}}
+@media(max-height:640px){.guide{font-size:17px;line-height:1.25}.big button{min-height:112px}.two .btn{min-height:60px}.s-map .rk{min-height:120px}.hk{padding:3px 8px}.s-rack .cell{min-height:38px}.s-rack .cell .n{font-size:11px}.dest button{min-height:46px}}
 @media(prefers-reduced-motion:no-preference){.box.next{animation:p 1.2s infinite}@keyframes p{50%{border-color:#93b4f5}}}
 </style>
 </head>
@@ -229,7 +244,7 @@ function topbar(title,sub,back='home'){
 }
 function render(){
  acc();
- const f=SCR[S.scr]||SCR.home;$app.innerHTML=f();save();if((S.scr=='home'||(S.scr=='map'&&!S.job))&&Date.now()-at>20000){at=Date.now();refresh()}
+ document.body.className='s-'+S.scr;const f=SCR[S.scr]||SCR.home;$app.innerHTML=f();save();if((S.scr=='home'||(S.scr=='map'&&!S.job))&&Date.now()-at>20000){at=Date.now();refresh()}
 }
 const SCR={};
 

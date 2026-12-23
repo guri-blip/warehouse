@@ -5,17 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>생산 QR 찍기</title>
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark"><!-- 색은 늘 밝게 직접 정해 두었어요. "dark도 지원"이라고 알려야 휴대폰이 색을 멋대로 뒤집지 않아요 -->
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#1b1f24;--sub:#555b64;--line:#e2e5e9;--panel:#f4f5f7;--mode:#3f4a5a}
+html{color-scheme:light dark;background:#f3f4f6;color:#111827}input,select,textarea{background:#fff;color:#111827}
+:root{color-scheme:light dark;--ink:#1b1f24;--sub:#555b64;--line:#e2e5e9;--panel:#f4f5f7;--mode:#3f4a5a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:#eceef1}
 body{color:var(--ink);font:500 20px/1.4 'Noto Sans KR',system-ui,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
-#app{height:100%;max-width:480px;margin:0 auto;background:#fff;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#app{height:100vh;height:100dvh;max-width:480px;margin:0 auto;background:#fff;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .top{background:#fff;border-bottom:5px solid var(--mode);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
 .t1{font-size:22px;font-weight:900;color:var(--mode)}.t2{font-size:18px;color:var(--sub)}
 .main{flex:1;display:flex;flex-direction:column;padding:12px 16px 0;gap:10px;overflow-y:auto}
@@ -36,6 +38,7 @@ button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 .sheet>div{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 16px 20px;display:flex;flex-direction:column;gap:10px}
 .go:disabled,.opt:disabled{opacity:.4}
 .go{height:64px;border-radius:16px;background:var(--mode);color:#fff;font-size:24px;font-weight:900}
+@media(max-height:700px){.top{padding:7px 14px}.main{padding:8px 14px 0;gap:7px}.opt{height:50px}.toast{min-height:48px;padding:7px 12px}.bar{padding:8px 14px 10px}.go{height:58px}}
 </style>
 </head>
 <body>
