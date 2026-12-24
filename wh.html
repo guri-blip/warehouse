@@ -61,7 +61,7 @@ input{font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);bord
 .rk{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:10px;padding:6px 4px;border:2px solid var(--line);background:#fafafa;min-height:250px}
 .rk .nm{font-weight:800;font-size:17px;white-space:nowrap}
 .rk .cols{display:flex;gap:2px;flex:1}
-.rk.two{flex:2 1 0;min-width:0;flex-direction:row;align-items:stretch;gap:0;padding:0;border-width:1.5px;overflow:hidden}.rk.two.one{flex:1 1 0}.zz{flex:2 1 0;min-width:0}.rc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 1px;border:0;background:none}.rc+.rc{border-left:1.5px solid var(--line)}.rc .vcol{flex:1;width:100%;max-width:24px}.rc:active{background:#dbeafe}.zz .rc .nm{font-size:13px;line-height:22px}
+.rk.two{flex:2 1 0;min-width:0;flex-direction:row;align-items:stretch;gap:0;padding:0;border-width:1.5px;overflow:hidden}.rk.two.one{flex:1 1 0}.rc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 1px;border:0;background:none}.rc+.rc{border-left:1.5px solid var(--line)}.rc .vcol{flex:1;width:100%;max-width:24px}.rc:active{background:#dbeafe}.rk.two .nm{line-height:24px}.zw .rc+.rc .nm,.zw .one .nm{font-size:14px}
 .vcol{display:flex;flex-direction:column;gap:2px;width:16px}
 .vcol i,.hrow i{display:block;flex:1;border-radius:2px;background:var(--empty);border:1px solid #ecd9a8}
 .vcol i,.hrow i{font:800 11px/1 system-ui,sans-serif;color:#6b4a00;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}.vcol i.f2,.vcol i.f3,.hrow i.f2,.hrow i.f3{color:#fff}
@@ -74,7 +74,7 @@ input{font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);bord
 .side{font-size:14px;color:var(--mute);text-align:center}
 .wm{display:grid;grid-template-columns:minmax(0,10fr) 34px minmax(0,7fr);gap:6px}
 .aisle{border-inline:2px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:15px;font-weight:700}.aisle span{writing-mode:vertical-rl;letter-spacing:6px}
-.zz{display:flex;flex-direction:column;gap:5px}.zz .rk{flex:8 1 0}.wc{flex:2.4 1 0;border-radius:8px;background:#e5e7eb;color:#374151;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.zw{position:relative;flex:3 1 12px;min-width:0;display:flex;gap:12px}.zw s{flex:2 1 6px}.wc{position:absolute;right:1.5px;left:calc((100% - 12px)/3 + 1.5px);top:36px;height:calc((100% - 62px)/5 + 2px);pointer-events:none;border-radius:4px;background:#e5e7eb;color:#374151;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .wm .blk{display:flex;flex-direction:column;gap:5px}
 .wm .gap{height:10px}
 /* rack front */
@@ -142,7 +142,7 @@ input{font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);bord
 .palette .chips button{min-height:46px;font-size:17px;padding:0 11px}
 /* 주소표시줄이 있는 실제 높이에 맞추기: 도면·정면도·파렛트가 남은 높이만큼만 차지해요 */
 .s-map #app,.s-rack #app,.s-fill #app{height:100dvh}
-.s-map .map,.s-map .racks,.s-map .wm,.s-map .wm .blk{flex:1 1 auto;min-height:0}.s-map .racks{max-height:420px}.s-map .rk{min-height:150px}.s-map .zz .rk{min-height:0}
+.s-map .map,.s-map .racks,.s-map .wm,.s-map .wm .blk{flex:1 1 auto;min-height:0}.s-map .racks{max-height:420px}.s-map .rk{min-height:150px}
 .s-map .top,.s-map .guide,.s-rack .top,.s-rack .guide,.s-fill .top{flex:none}
 .wm .hk{flex:1 1 0;min-height:28px;max-height:56px;padding-block:2px}.wm .gap{flex:none}.wm .hrow{height:14px}.wm .blk .side{margin:0;flex:none;font-size:13px;white-space:nowrap}
 .wm .blk:last-child .side{flex:1 1 0;max-height:56px;display:flex;align-items:center;justify-content:center}
@@ -152,7 +152,7 @@ p{margin:0}.map{padding-bottom:8px}
 @media(max-height:760px){#app{padding:6px 10px 8px;gap:7px}.top{min-height:42px}.back{min-height:42px}.guide{padding:6px 10px;font-size:18px}.map{gap:6px;padding:8px}.wm .gap{height:6px}.door{max-width:290px;margin-top:0}
 .map>.side,.s-map .hint{display:none}.btn{min-height:52px}.btn.sm,.lnk{min-height:44px}.card{padding:8px 12px}.line{padding:5px 0}.stp button{width:48px;height:48px}.box .o{font-size:32px}.box.f{font-size:17px}.warn{padding:8px 12px}
 .palette{gap:5px;padding-top:0}.palette .chips{gap:5px;flex-wrap:nowrap}.palette .chips button{min-height:42px;flex:1 1 auto;padding:0 6px}}
-@media(max-height:640px){.place{padding:2px 12px;font-size:14px}.place b{font-size:23px}.guide{font-size:17px;line-height:1.25}.big button{min-height:112px}.two .btn{min-height:60px}.s-map .racks>.rk{min-height:120px}.hk{padding:3px 8px}.s-rack .cell{min-height:38px}.s-rack .cell .n{font-size:11px}.dest button{min-height:46px}}
+@media(max-height:640px){.place{padding:2px 12px;font-size:14px}.place b{font-size:23px}.guide{font-size:17px;line-height:1.25}.big button{min-height:112px}.two .btn{min-height:60px}.s-map .rk{min-height:120px}.hk{padding:3px 8px}.s-rack .cell{min-height:38px}.s-rack .cell .n{font-size:11px}.dest button{min-height:46px}}
 @media(prefers-reduced-motion:no-preference){.box.next{animation:p 1.2s infinite}@keyframes p{50%{border-color:#93b4f5}}}
 </style>
 </head>
@@ -164,13 +164,14 @@ p{margin:0}.map{padding-bottom:8px}
 {
 /* ---------- 기준 ---------- */
 const PAIRS_A=[['A'],['B','C'],['D','E'],['F','G'],['H','I'],['J','K'],['L','M'],['N']];
-const PAIRS_B=[['O'],['P','Q'],['R','S'],['T','U'],['V','W'],['X','Y'],['Z']];
+const PAIRS_B=[['O'],['P','Q'],['R','S'],['T','U'],['V','W'],['X','Y']];
 const WH={
  '포천A':{name:'포천 A동',tiers:3,racks:{...Object.fromEntries('ABCDEFGHIJKLMN'.split('').map(c=>[c,10])),AA:12}},
  '포천B':{name:'포천 B동',tiers:3,racks:{...Object.fromEntries('OPQRSTUVWXYZ'.split('').map(c=>[c,10])),ZZ:16,BB:14}},
  '월문':{name:'월문',tiers:2,floor:true,racks:{A:10,B:10,C:10,D:10,E:10,F:10,G:10,H:10,I:10,J:4,K:4,L:4,M:4,N:4,O:4,P:7,Q:7}}
 };
-const BACK={};[...PAIRS_A,...PAIRS_B].forEach(p=>{if(p.length==2){BACK[p[0]]=p[1];BACK[p[1]]=p[0]}});
+const BACK={};[...PAIRS_A,...PAIRS_B].forEach(p=>{if(p.length==2){BACK[p[0]]=p[1];BACK[p[1]]=p[0]}});BACK.Z='ZZ';
+const backOf=v=>v.r=='ZZ'?v.p?'':'Z':BACK[v.r];
 const SEASONS=['봄','여름','가을','겨울'];
 const KINDS={봄:['의류혼합','잡화','신발'],여름:['의류혼합','잡화','신발','스카프'],가을:['의류혼합','잡화','신발','스카프'],겨울:['의류혼합','외투','잡화','신발','목도리']};
 const QTY={봄:{의류혼합:120},여름:{의류혼합:150},가을:{의류혼합:80},겨울:{의류혼합:60,외투:30}};
@@ -316,7 +317,9 @@ function mapPochon(wh){
  const pairs=wh=='포천A'?PAIRS_A:PAIRS_B;
  const rk=pairs.map(p=>`<div class="rk two${p.length<2?' one':''}">${p.map(c=>`<button class="rc" data-a="rack" data-v="${c}" aria-label="${c}열"><span class="nm">${c}</span>${vstrip(wh,c)}</button>`).join('')}</div>`).join('');
  let side='';
- if(wh=='포천B')side=`<div class="zz"><div class="wc">화장실</div><div class="rk two">${parts(16).map(([a,b],i)=>`<button class="rc" data-a="rack" data-v="ZZ" data-p="${i}" aria-label="ZZ열 ${a}–${b}"><span class="nm">ZZ</span>${vstrip(wh,'ZZ',a,b)}</button>`).join('')}</div></div>`;
+ if(wh=='포천B'){ // Z와 ZZ01–08은 등을 맞댄 렉, 통로 건너 벽 쪽이 ZZ09–16. 화장실이 위 두 칸을 차지해서 ZZ는 8칸이고, 높이는 Z03–Z10과 나란해요
+  const col=(r,i,from,to)=>`<button class="rc" data-a="rack" data-v="${r}" data-p="${i}" aria-label="${r}열 ${from}–${to}"><span class="nm">${r}</span><div class="vcol">${r=='ZZ'?'<s></s>':''}${strip(wh,r,from,to,oneDown(r,from))}</div></button>`;
+  side=`<div class="zw"><div class="rk two">${col('Z',0,1,10)}${col('ZZ',0,1,8)}</div><div class="rk two one">${col('ZZ',1,9,16)}</div><div class="wc">화장실</div></div>`}
  const r=wh=='포천A'?'AA':'BB';
  return `<div class="map"><div class="racks">${rk}${side}</div>
   <div class="low">${parts(WH[wh].racks[r]).map((pp,i)=>`<button class="hk" data-a="rack" data-v="${r}" data-p="${i}"><span class="nm">${r}${pad2(pp[0])}–${pad2(pp[1])}</span>${hstrip(wh,r,pp[0],pp[1])}</button>`).reverse().join('')}</div>
@@ -366,7 +369,7 @@ function cellHTML(fc,opt){
 function rackTitle(){
  const v=S.view,{from,to}=viewCells(),n=WH[v.wh].racks[v.r];
  const nm=n>10?`${v.r}${pad2(from)}–${pad2(to)}`:`${v.r}열`;
- return {nm,back:BACK[v.r]};
+ return {nm,back:backOf(v)};
 }
 SCR.rack=()=>{
  const v=S.view,{nm,back}=rackTitle(),[mn]=MODES[S.mode];
@@ -596,7 +599,7 @@ const A={
  wh(v){S.wh=v;render()},
  mode(v){S.mode=v;S.job=null;S.sel=[];go('map')},
  rack(v,el){startRack(v,el.dataset.p)},
- flip(){const b=BACK[S.view.r];if(S.mode=='init'){startRack(b);return}S.view.r=b;render()},
+ flip(){const b=backOf(S.view);if(S.mode=='init'){startRack(b);return}S.view.r=b;S.view.p=0;render()},
  page(){const p=S.view.p?0:1;if(S.mode=='init'){startRack(S.view.r,p);return}S.view.p=p;render()},
  scanIn(){const n=()=>CAP-room(cur()),fin=()=>S.job.list.slice(S.job.i).every(x=>room(x)<=0);W.scan({title:()=>fin()?'다 찍었어요':`${place(cur().cell).at} · ${n()+1}번 (${POS[n()]})`,on:scanNew,full:fin})},
  cellTab(v){S.job.i=+v;render()},
