@@ -57,13 +57,15 @@ input{font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);bord
 .fl{flex:1;font-weight:700;font-size:16px}.big2 button{flex:1}
 /* map */
 .map{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.racks{display:flex;gap:10px;justify-content:center;align-items:stretch}
+.racks{display:flex;gap:4px;justify-content:center;align-items:stretch}
 .rk{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:10px;padding:6px 4px;border:2px solid var(--line);background:#fafafa;min-height:250px}
 .rk .nm{font-weight:800;font-size:17px;white-space:nowrap}
 .rk .cols{display:flex;gap:2px;flex:1}
+.rk.two{flex:2 1 0;min-width:0;flex-direction:row;align-items:stretch;gap:0;padding:0;border-width:1.5px;overflow:hidden}.rk.two.one{flex:1 1 0}.zz{flex:2 1 0;min-width:0}.rc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 1px;border:0;background:none}.rc+.rc{border-left:1.5px solid var(--line)}.rc .vcol{flex:1;width:100%;max-width:24px}.rc:active{background:#dbeafe}.zz .rc .nm{font-size:13px;line-height:22px}
 .vcol{display:flex;flex-direction:column;gap:2px;width:16px}
 .vcol i,.hrow i{display:block;flex:1;border-radius:2px;background:var(--empty);border:1px solid #ecd9a8}
-.hrow{display:flex;gap:2px;height:16px}
+.vcol i,.hrow i{font:800 11px/1 system-ui,sans-serif;color:#6b4a00;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}.vcol i.f2,.vcol i.f3,.hrow i.f2,.hrow i.f3{color:#fff}
+.hrow{display:flex;gap:2px;height:16px}.low{display:flex;gap:6px;flex:none}.low .hk{flex-direction:column;gap:3px;flex:1}.low .hrow{width:100%;flex:none;height:18px}
 .vcol i.f1,.hrow i.f1{background:#9dbbe0;border-color:#9dbbe0}.vcol i.f2,.hrow i.f2{background:#5b8fcf;border-color:#5b8fcf}.vcol i.f3,.hrow i.f3{background:var(--pbox);border-color:var(--pbox)}
 .hk{display:flex;align-items:center;gap:8px;border-radius:10px;padding:6px 8px;border:2px solid var(--line);background:#fafafa;width:100%}
 .hk .nm{font-weight:800;font-size:16px;text-align:left;white-space:nowrap;flex:none;min-width:2em}
@@ -305,16 +307,19 @@ const DOOR = `<svg class="door" viewBox="0 0 340 78" role="img" aria-label="출�
 <circle cx="170" cy="47" r="7" fill="#111827"/><path d="M156 78V68a10 10 0 0 1 10-10h8a10 10 0 0 1 10 10V78Z" fill="#111827"/>
 <text x="112" y="58" text-anchor="end">출입문</text><text x="228" y="58">들어오는 곳</text></svg>`;
 function fillCls(wh,r,p){const W=WH[wh];let n=0;for(let t=1;t<=W.tiers;t++)if(boxes(full(wh,code(r,p,t))).length)n++;return n?'f'+Math.max(1,Math.round(n/W.tiers*3)):''}
-function vstrip(wh,r){let h='';for(let p=1;p<=WH[wh].racks[r];p++)h+=`<i class="${fillCls(wh,r,p)}"></i>`;return `<div class="vcol">${h}</div>`}
-function hstrip(wh,r,from=1,to){to=to||WH[wh].racks[r];let h='';for(let p=from;p<=to;p++)h+=`<i class="${fillCls(wh,r,p)}"></i>`;return `<div class="hrow">${h}</div>`}
+/* 칸 번호는 렉을 통로에서 정면으로 볼 때 왼쪽이 1번(포천). 그래서 도면에서 오른쪽 통로를 보는 열(A·C·E…, O·Q…, ZZ01–08)은 1번이 아래, 왼쪽 통로를 보는 열(B·D…, ZZ09–16)은 위, 출입문 벽의 AA·BB는 오른쪽. dash.html도 같아요 */
+const oneDown=(r,from=1)=>r=='ZZ'?from<9:r.length>1||r.charCodeAt(0)%2==1;
+function strip(wh,r,from,to,rev){const L=[];for(let p=from;p<=to;p++)L.push(`<i class="${fillCls(wh,r,p)}">${p==from?p:''}</i>`);return (rev?L.reverse():L).join('')}
+const vstrip=(wh,r,from=1,to=WH[wh].racks[r])=>`<div class="vcol">${strip(wh,r,from,to,oneDown(r,from))}</div>`;
+const hstrip=(wh,r,from=1,to=WH[wh].racks[r])=>`<div class="hrow">${strip(wh,r,from,to,wh!='월문'&&oneDown(r))}</div>`;
 function mapPochon(wh){
  const pairs=wh=='포천A'?PAIRS_A:PAIRS_B;
- const rk=pairs.map(p=>`<button class="rk" data-a="rack" data-v="${p[0]}"><span class="nm">${p.join('·')}</span><div class="cols">${p.map(c=>vstrip(wh,c)).join('')}</div></button>`).join('');
+ const rk=pairs.map(p=>`<div class="rk two${p.length<2?' one':''}">${p.map(c=>`<button class="rc" data-a="rack" data-v="${c}" aria-label="${c}열"><span class="nm">${c}</span>${vstrip(wh,c)}</button>`).join('')}</div>`).join('');
  let side='';
- if(wh=='포천B')side=`<div class="zz"><div class="wc">화장실</div><button class="rk" data-a="rack" data-v="ZZ" data-p="0"><span class="nm">ZZ</span><div class="cols">${(()=>{let a='',b='';for(let p=1;p<=8;p++)a+=`<i class="${fillCls(wh,'ZZ',p)}"></i>`;for(let p=9;p<=16;p++)b+=`<i class="${fillCls(wh,'ZZ',p)}"></i>`;return `<div class="vcol">${a}</div><div class="vcol">${b}</div>`})()}</div></button></div>`;
- const low=wh=='포천A'?[['AA',12]]:[['BB',14]];
+ if(wh=='포천B')side=`<div class="zz"><div class="wc">화장실</div><div class="rk two">${parts(16).map(([a,b],i)=>`<button class="rc" data-a="rack" data-v="ZZ" data-p="${i}" aria-label="ZZ열 ${a}–${b}"><span class="nm">ZZ</span>${vstrip(wh,'ZZ',a,b)}</button>`).join('')}</div></div>`;
+ const r=wh=='포천A'?'AA':'BB';
  return `<div class="map"><div class="racks">${rk}${side}</div>
-  ${low.map(([r,n])=>parts(n).map((pp,i)=>`<button class="hk" data-a="rack" data-v="${r}" data-p="${i}"><span class="nm">${r}${pad2(pp[0])}–${pad2(pp[1])}</span>${hstrip(wh,r,pp[0],pp[1])}</button>`).join('')).join('')}
+  <div class="low">${parts(WH[wh].racks[r]).map((pp,i)=>`<button class="hk" data-a="rack" data-v="${r}" data-p="${i}"><span class="nm">${r}${pad2(pp[0])}–${pad2(pp[1])}</span>${hstrip(wh,r,pp[0],pp[1])}</button>`).reverse().join('')}</div>
   ${DOOR}</div>`;
 }
 function mapWolmun(){
