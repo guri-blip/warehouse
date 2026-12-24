@@ -119,6 +119,7 @@ const A = {
 };
 app.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; A[el.dataset.a](el.dataset.v); if (el.dataset.a != 'nameok') render(); if (el.dataset.a == 'name') document.getElementById('nm')?.focus(); });
 addEventListener('online', push); document.addEventListener('visibilitychange', () => { if (!document.hidden && S.sheet == '') load(); });
+W.backKey({ depth: () => S.sheet ? 1 : 0, step: () => { if (!S.sheet) return false; S.sheet = ''; render(); return true; }, last: () => { S.toast = { k: '', t: '뒤로가기를 한 번 더 누르면 닫혀요' }; render(); } });
 render(); load();
 }
 </script>

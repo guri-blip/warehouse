@@ -123,7 +123,7 @@
       if (x.dataset.x == 'light') { lamp = !lamp; stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: lamp }] }).catch(() => {}); x.textContent = lamp ? '불 끄기' : '불 켜기'; }
     });
     (async () => { try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} loop(); })();
-    head(); open();
+    el.end = end; head(); open();
     return { end };
   }
 
@@ -138,6 +138,24 @@
     show(); document.body.append(el);
   }
 
+  /* 휴대폰 뒤로가기 키: 앱을 닫지 않고 앞 화면으로 가요.
+     depth(): 첫 화면에서 몇 단계 들어왔는지, step(): 한 단계 뒤로 (첫 화면이면 false), last(): 첫 화면에서 눌렀을 때 안내.
+     브라우저는 손으로 누른 뒤에 쌓은 기록만 뒤로가기로 인정해서, 누를 때마다 넉넉히 쌓아 둬요 */
+  function backKey({ depth, step, last }) {
+    const at = () => (history.state && history.state.wd) || 0, over = () => document.querySelectorAll('.np,.scn').length;
+    let skip = false;
+    document.addEventListener('click', () => setTimeout(() => { if (skip) return; for (let i = at() + 1, n = depth() + over() + 4; i <= n; i++) history.pushState({ wd: i }, ''); }));
+    addEventListener('popstate', () => {
+      if (skip) { skip = false; return; }
+      const np = document.querySelector('.np'), cam = document.querySelector('.scn');
+      if (np) return np.remove();
+      if (cam) return cam.end();
+      if (step()) return;
+      if (at()) { skip = true; history.go(-at()); } // 다음 뒤로가기에서 닫히게
+      last();
+    });
+  }
+
   const kindIn = (c, k) => c == '의류' && k == '혼합' ? '의류혼합' : k;
-  window.W = { api, uid, beep, wake, scan, keypad, store, KEY, kindIn, num: q => +String(q).slice(1), code: n => 'G' + String(n).padStart(7, '0') };
+  window.W = { api, uid, beep, wake, scan, keypad, backKey, store, KEY, kindIn, num: q => +String(q).slice(1), code: n => 'G' + String(n).padStart(7, '0') };
 })();

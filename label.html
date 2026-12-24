@@ -57,6 +57,10 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1}
 .L .big{font-size:19cqw;font-weight:900}
 .L .mid{font-size:14cqw;font-weight:900}
 .L .sm{font-size:6cqw;font-weight:700;align-self:flex-end;margin-bottom:5cqw}
+.L .co{grid-column:1/3;grid-row:4/7;background:#000;display:grid;grid-template-columns:43% minmax(0,1fr);grid-template-rows:minmax(0,17fr) minmax(0,17fr) minmax(0,20fr);gap:.45cqw}
+.L .co .who{grid-row:1/3;font-size:15cqw;font-weight:900}
+.L .co .big{font-size:14cqw}
+.L .co .w{font-size:3.8cqw;font-weight:700;align-items:flex-start;justify-content:flex-start;padding:1.8cqw} /* 이름은 왼쪽 위에 작게, 나머지는 매직으로 쓸 자리 */
 .L .memo{grid-column:1/3;font-size:4.2cqw;font-weight:700;align-items:flex-start;justify-content:flex-start;padding:2cqw}
 </style>
 </head>
@@ -2387,14 +2391,15 @@ function load() { try { const t = JSON.parse(W.store.get(KEY)); if (t) return Ob
 function save() { W.store.set(KEY, JSON.stringify(Object.fromEntries(KEEP.map(k => [k, S[k]])))); }
 function apply(r) { S.last = r.last; S.hist = r.hist; S.workers = r.workers; S.qty = r.qty; S.ready = true; if (!S.workers.includes(S.who)) S.who = S.workers.length == 1 ? S.workers[0] : ''; }
 async function refresh() { const r = await W.api('label'); if (r.ok) { apply(r); if (S.msg && S.msg.load) S.msg = null; } else S.msg = { k: 'bad', t: r.msg, load: 1 }; render(); }
-const kindOf = () => S.cat === '의류' ? (S.season === '겨울' ? S.kind : '혼합') : S.kind;
-const kinds = () => S.cat === '의류' ? (S.season === '겨울' ? ['혼합', '외투'] : ['혼합']) : KINDS[S.season];
+const corp = () => S.src === '기업'; // 종류와 수량은 라벨에 손으로 써서 '혼합'으로만 저장해요
+const kindOf = () => corp() ? '혼합' : S.cat === '의류' ? (S.season === '겨울' ? S.kind : '혼합') : S.kind;
+const kinds = () => corp() ? ['혼합'] : S.cat === '의류' ? (S.season === '겨울' ? ['혼합', '외투'] : ['혼합']) : KINDS[S.season];
 const sheets = () => S.paper === 'A4' ? Math.ceil(S.count / 2) : S.count;
 const btnTxt = () => S.busy ? '번호를 받는 중이에요…' : `라벨 ${S.count}개 인쇄 (${S.paper} ${sheets()}장)`;
 const can = () => S.ready && !S.busy && S.count > 0 && S.who;
 // 방금 전 발행 한 건만, 한 시간 안에만 되돌릴 수 있어요
 const undoable = () => S.ask && S.last === S.ask.to && Date.now() - S.ask.t < 36e5;
-function fix() { if (!kinds().includes(S.kind)) S.kind = kinds()[0]; }
+function fix() { if (!corp() && !kinds().includes(S.kind)) S.kind = kinds()[0]; }
 
 function qrSvg(text) {
   const q = qrcode(0, 'M'); q.addData(text); q.make();
@@ -2405,15 +2410,16 @@ function qrSvg(text) {
 function label(n, o) {
   const yr = new Date().getFullYear();
   const cat = o.cat === '비의류' ? `<span class="big">비</span><span class="sm">의류</span>` : `<span class="mid">의류</span>`;
+  const low = o.src === '기업' ? `<div class="co"><div class="c who">기업</div><div class="c">${cat}</div><div class="c w">기업명</div><div class="c w">종류</div><div class="c w">수량</div></div>` : `<div class="c src">${esc(o.src)}</div>
+    <div class="c">${cat}</div>
+    <div class="c"><span class="mid">${esc(o.kind)}</span></div>
+    <div class="c memo">메모</div>`;
   return `<div class="L"><div class="g">
     <div class="c t">굿윌스토어 구리점</div>
     <div class="c qc">${qrSvg(code(n))}<div class="no">${code(n)}</div></div>
     <div class="c d">${yr}.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.</div>
     <div class="c"><span class="big">${esc(o.season)}</span></div>
-    <div class="c src">${esc(o.src)}</div>
-    <div class="c">${cat}</div>
-    <div class="c"><span class="mid">${esc(o.kind)}</span></div>
-    <div class="c memo">메모</div>
+    ${low}
   </div></div>`;
 }
 function printFile(from, to, o) {
@@ -2439,16 +2445,16 @@ function render() {
   const B = (key, v, label) => `<button class="opt ${S[key] === v ? 'on' : ''}" data-k="${key}" data-v="${esc(v)}">${esc(label || v)}</button>`;
   document.getElementById('form').innerHTML = `
     <div><span class="lbl">기증</span><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${B('src', '개인')}${B('src', '기업')}</div></div>
-    <div><span class="lbl">계절</span><div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr))">${['봄', '여름', '가을', '겨울'].map(v => B('season', v)).join('')}</div></div>
     <div><span class="lbl">구분</span><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${B('cat', '의류')}${B('cat', '비의류')}</div></div>
-    <div><span class="lbl">종류</span><div class="opts" style="grid-template-columns:repeat(${kinds().length},minmax(0,1fr))">${kinds().map(v => B('kind', v)).join('')}</div>${S.cat === '의류' && S.season !== '겨울' ? '<span class="note">봄·여름·가을 의류는 혼합으로 정해져 있어요</span>' : ''}</div>
+    <div><span class="lbl">계절</span><div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr))">${['봄', '여름', '가을', '겨울'].map(v => B('season', v)).join('')}</div></div>
+    ${corp() ? '<div class="note">기업명, 종류, 수량은 라벨에 매직으로 쓰는 칸으로 나와요</div>' : `<div><span class="lbl">종류</span><div class="opts" style="grid-template-columns:repeat(${kinds().length},minmax(0,1fr))">${kinds().map(v => B('kind', v)).join('')}</div>${S.cat === '의류' && S.season !== '겨울' ? '<span class="note">봄·여름·가을 의류는 혼합으로 정해져 있어요</span>' : ''}</div>`}
     <div><label class="lbl" for="cnt">라벨 개수 (= QR 개수)</label><div class="row" style="flex-wrap:wrap"><input id="cnt" class="field" inputmode="numeric" value="${S.count}" style="flex:1 1 100%">${[10, 20, 50].map(n => `<button class="opt" data-add="${n}" style="flex:1">+${n}</button>`).join('')}<button class="opt" data-add="0" style="flex:1;font-size:17px">0으로</button></div></div>
     <div><span class="lbl">용지</span><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${B('paper', 'A5', 'A5 한 장에 1개')}${B('paper', 'A4', 'A4 한 장에 2개')}</div>${S.paper === 'A4' && S.count % 2 ? `<div class="row" style="margin-top:8px;align-items:center"><span class="note" style="flex:1">개수가 홀수라서 마지막 종이의 오른쪽 반은 비어요</span><button class="opt" data-add="1" style="flex:none;padding:0 14px;font-size:17px">${S.count + 1}개로</button></div>` : ''}</div>
     <div><span class="lbl">누가 인쇄하나요</span><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${S.workers.map(v => B('who', v)).join('')}<button class="opt" id="addwho" style="border-style:dashed;font-size:17px">이름 쓰기</button></div>${S.naming ? '<div class="row" style="margin-top:8px"><input id="nm" class="field" placeholder="이름" autocomplete="off"><button class="opt" id="nmok" style="flex:none;width:90px">확인</button></div>' : ''}</div>
     ${S.msg ? `<div class="msg ${S.msg.k}">${esc(S.msg.t)}</div>` : ''}
     <button class="go" id="print" ${can() ? '' : 'disabled'}>${btnTxt()}</button>
     ${undoable() ? `<button class="opt" id="back" ${S.busy ? 'disabled' : ''} style="height:auto;min-height:54px;padding:8px">인쇄 안 했어요 → 번호 되돌리기<br><span class="note">${S.ask.from === S.ask.to ? '방금 받은 ' + code(S.ask.to) : `방금 받은 ${code(S.ask.from)} ~ ${code(S.ask.to)}`}</span></button>` : ''}`;
-  document.getElementById('sum').innerHTML = `이번 번호 <b>${code(from)} ~ ${code(to)}</b> (라벨 ${S.count}개 · ${S.paper} 종이 ${sheets()}장) · 박스당 약 ${q || '?'}개<br><span class="note">${S.ready ? (S.last ? `지금까지 발행한 마지막 번호: ${code(S.last)}` : '아직 발행한 라벨이 없어서 1번부터 시작해요') : '시트에서 번호를 불러오는 중…'}</span>`;
+  document.getElementById('sum').innerHTML = `이번 번호 <b>${code(from)} ~ ${code(to)}</b> (라벨 ${S.count}개 · ${S.paper} 종이 ${sheets()}장)${corp() ? '' : ` · 박스당 약 ${q || '?'}개`}<br><span class="note">${S.ready ? (S.last ? `지금까지 발행한 마지막 번호: ${code(S.last)}` : '아직 발행한 라벨이 없어서 1번부터 시작해요') : '시트에서 번호를 불러오는 중…'}</span>`;
   document.getElementById('sheet').innerHTML = label(from, { ...S, kind: k });
   document.getElementById('hist').innerHTML = `<span class="lbl">발행 기록</span>${S.hist.length ? `<div class="scroll"><table><thead><tr><th>일시</th><th>번호</th><th>내용</th><th>개수</th></tr></thead><tbody>${S.hist.map(h => `<tr><td>${now(h.t)}</td><td>${esc(h.a)} ~ ${esc(h.b)}</td><td>${esc(h.what)}</td><td>${h.n}</td></tr>`).join('')}</tbody></table></div>` : '<span class="note">아직 발행한 라벨이 없어요</span>'}`;
   save();
