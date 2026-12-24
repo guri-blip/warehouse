@@ -154,7 +154,13 @@ p{margin:0}.map{padding-bottom:8px}
 .palette{gap:5px;padding-top:0}.palette .chips{gap:5px;flex-wrap:nowrap}.palette .chips button{min-height:42px;flex:1 1 auto;padding:0 6px}}
 @media(max-height:640px){.place{padding:2px 12px;font-size:14px}.place b{font-size:23px}.guide{font-size:17px;line-height:1.25}.big button{min-height:112px}.two .btn{min-height:60px}.s-map .rk{min-height:120px}.hk{padding:3px 8px}.s-rack .cell{min-height:38px}.s-rack .cell .n{font-size:11px}.dest button{min-height:46px}}
 @media(prefers-reduced-motion:no-preference){.box.next{animation:p 1.2s infinite}@keyframes p{50%{border-color:#93b4f5}}}
-</style>
+.vcol i,.hrow i,.vcol i[class],.hrow i[class]{border:0;border-radius:0;color:#1f2937;font-weight:700}.vcol,.hrow{border-radius:4px;overflow:hidden}.wm .hk{border-color:transparent;background:none}.wm .hrow{min-height:26px;gap:1.5px}
+.mh{display:flex;flex-direction:row;gap:5px;align-items:stretch;padding:8px 8px 8px 5px;max-height:600px}.dl{flex:0 0 58px;display:flex;flex-direction:column;gap:4px}.dl i{flex:1;width:8px;background:#6b7280;border-radius:2px;margin-left:48px}.dl svg{flex:none;width:58px;height:172px}.dl text{font:900 16px 'Noto Sans KR',system-ui,sans-serif;fill:#fff}
+.lw{flex:0 0 28px;display:flex;flex-direction:column;gap:10px}.vz{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;border:0;background:none}.vz .vcol{flex:1;width:100%;min-height:0}.vz .nm{font-size:14px;font-weight:800;line-height:16px}
+.rows{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:7px}.pr{flex:2 1 2px;min-height:0;display:flex;flex-direction:column;gap:2px}.pr:has(>:only-child){flex:1 1 0}.zr{position:relative;flex:3 1 9px;min-height:0;display:flex;flex-direction:column;gap:7px}
+.hz{flex:1 1 0;min-height:0;display:flex;align-items:stretch;gap:3px;padding:0;border:0;background:none;width:100%}.hz .nm{flex:0 0 21px;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center}.zr .hz[data-v=ZZ] .nm{font-size:14px}.hz .hrow{flex:1;height:auto;min-width:0}.hz .hrow i{font-size:12px}.hrow s{flex:2 1 2px}.hz:active,.vz:active{opacity:.6}
+.wcr{position:absolute;right:0;bottom:0;top:calc((100% - 9px)/3 + 2px);width:calc((100% - 24px - 18px)/5 + 2px);background:#e5e7eb;border-radius:4px;color:#374151;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.mh i{color:#475569;font-weight:600}.mh .hrow i{font-size:11px}.mh .hrow i.e,.mh .vcol i.e{color:#0b1220;font-weight:900;font-size:14px;letter-spacing:-.5px}</style>
 </head>
 <body>
 <div id="app"><p class="hint">불러오는 중…</p></div>
@@ -307,23 +313,22 @@ const DOOR = `<svg class="door" viewBox="0 0 340 78" role="img" aria-label="출�
 <path d="M170 2L190 23H178V36H162V23H150Z" fill="#1f63b0"/>
 <circle cx="170" cy="47" r="7" fill="#111827"/><path d="M156 78V68a10 10 0 0 1 10-10h8a10 10 0 0 1 10 10V78Z" fill="#111827"/>
 <text x="112" y="58" text-anchor="end">출입문</text><text x="228" y="58">들어오는 곳</text></svg>`;
-function fillCls(wh,r,p){const W=WH[wh];let n=0;for(let t=1;t<=W.tiers;t++)if(boxes(full(wh,code(r,p,t))).length)n++;return n?'f'+Math.max(1,Math.round(n/W.tiers*3)):''}
 /* 칸 번호는 렉을 통로에서 정면으로 볼 때 왼쪽이 1번(포천). 그래서 도면에서 오른쪽 통로를 보는 열(A·C·E…, O·Q…, ZZ01–08)은 1번이 아래, 왼쪽 통로를 보는 열(B·D…, ZZ09–16)은 위, 출입문 벽의 AA·BB는 오른쪽. dash.html도 같아요 */
 const oneDown=(r,from=1)=>r=='ZZ'?from<9:r.length>1||r.charCodeAt(0)%2==1;
-function strip(wh,r,from,to,rev){const L=[];for(let p=from;p<=to;p++)L.push(`<i class="${fillCls(wh,r,p)}">${p}</i>`);return (rev?L.reverse():L).join('')}
+/* 칸 안의 색: 통로 쪽이 1단이고, 2단만 살짝 다른 농도예요(dash.html과 같게). dir는 1단에서 3단으로 가는 방향 */
+function tierBg(wh,r,p,dir){const n=WH[wh].tiers,a=[];for(let t=1;t<=n;t++){const m=t==2,c=boxes(full(wh,code(r,p,t))).length?m?'#adcbf0':'#82ade2':m?'#f7e8c8':'#fcf3e0';a.push(`${c} ${(t-1)/n*100}% ${t/n*100}%`)}return `linear-gradient(to ${dir},${a.join(',')})`}
+// 현장 열 표지가 시작·끝 칸에 붙어서, 포천은 그 번호만 01·10처럼 크게
+const isEnd=(wh,p,a,b)=>wh!='월문'&&(p==a||p==b),END=(...x)=>isEnd(...x)?'e':'',NUM=(wh,p,a,b)=>isEnd(wh,p,a,b)?pad2(p):p;
+function strip(wh,r,from,to,rev,to2='top'){const L=[];for(let p=from;p<=to;p++)L.push(`<i class="${END(wh,p,from,to)}" style="background:${tierBg(wh,r,p,to2)}">${NUM(wh,p,from,to)}</i>`);return (rev?L.reverse():L).join('')}
 const vstrip=(wh,r,from=1,to=WH[wh].racks[r])=>`<div class="vcol">${strip(wh,r,from,to,oneDown(r,from))}</div>`;
 const hstrip=(wh,r,from=1,to=WH[wh].racks[r])=>`<div class="hrow">${strip(wh,r,from,to,wh!='월문'&&oneDown(r))}</div>`;
+/* 포천 도면은 휴대폰에 맞게 오른쪽으로 90도 돌렸어요: 출입문이 왼쪽, A(O)열이 맨 위. 1번은 돌리기 전 아래쪽이면 왼쪽, 위쪽이면 오른쪽 */
+const DOORL=`<i></i><svg viewBox="0 0 58 172" role="img" aria-label="출입문. 왼쪽에서 들어와서 보는 방향"><rect x="0" y="4" width="58" height="26" rx="6" fill="#b45309"/><text x="29" y="23" text-anchor="middle">출입문</text><rect x="5" y="36" width="48" height="80" rx="2" fill="#7c3a06"/><rect x="10" y="41" width="38" height="75" fill="#fff7e6"/><path d="M10 41L21 48V122L10 116Z" fill="#d97706"/><path d="M48 41L37 48V122L48 116Z" fill="#d97706"/><circle cx="18.500" cy="84" r="1.800" fill="#fff"/><circle cx="39.500" cy="84" r="1.800" fill="#fff"/><circle cx="29" cy="68" r="6" fill="#111827"/><path d="M22 108V86a7 7 0 0 1 14 0V108Z" fill="#111827"/><path d="M57 146L36 126V138H3V154H36V166Z" fill="#1f63b0"/></svg><i></i>`;
 function mapPochon(wh){
- const pairs=wh=='포천A'?PAIRS_A:PAIRS_B;
- const rk=pairs.map(p=>`<div class="rk two${p.length<2?' one':''}">${p.map(c=>`<button class="rc" data-a="rack" data-v="${c}" aria-label="${c}열"><span class="nm">${c}</span>${vstrip(wh,c)}</button>`).join('')}</div>`).join('');
- let side='';
- if(wh=='포천B'){ // Z와 ZZ01–08은 등을 맞댄 렉, 통로 건너 벽 쪽이 ZZ09–16. 화장실이 위 두 칸을 차지해서 ZZ는 8칸이고, 높이는 Z03–Z10과 나란해요
-  const col=(r,i,from,to)=>`<button class="rc" data-a="rack" data-v="${r}" data-p="${i}" aria-label="${r}열 ${from}–${to}"><span class="nm">${r}</span><div class="vcol">${r=='ZZ'?'<s></s>':''}${strip(wh,r,from,to,oneDown(r,from))}</div></button>`;
-  side=`<div class="zw"><div class="rk two">${col('Z',0,1,10)}${col('ZZ',0,1,8)}</div><div class="rk two one">${col('ZZ',1,9,16)}</div><div class="wc">화장실</div></div>`}
- const r=wh=='포천A'?'AA':'BB';
- return `<div class="map"><div class="racks">${rk}${side}</div>
-  <div class="low">${parts(WH[wh].racks[r]).map((pp,i)=>`<button class="hk" data-a="rack" data-v="${r}" data-p="${i}"><span class="nm">${r}${pad2(pp[0])}–${pad2(pp[1])}</span>${hstrip(wh,r,pp[0],pp[1])}</button>`).reverse().join('')}</div>
-  ${DOOR}</div>`;
+ const row=(r,i=0,from=1,to=10)=>{const d=oneDown(r,from);return `<button class="hz" data-a="rack" data-v="${r}" data-p="${i}" aria-label="${r}열 ${from}–${to}"><span class="nm">${r}</span><div class="hrow">${strip(wh,r,from,to,!d,d?'top':'bottom')}${r=='ZZ'?'<s></s>':''}</div></button>`};
+ const g=a=>`<div class="pr">${a.join('')}</div>`,low=wh=='포천A'?'AA':'BB';
+ const rows=(wh=='포천A'?PAIRS_A:PAIRS_B).map(p=>g(p.map(r=>row(r)))).join('')+(wh=='포천B'?`<div class="zr">${g([row('Z'),row('ZZ',0,1,8)])}${g([row('ZZ',1,9,16)])}<div class="wcr">화장실</div></div>`:'');
+ return `<div class="map mh"><div class="dl">${DOORL}</div><div class="lw">${parts(WH[wh].racks[low]).map(([a,b],i)=>`<button class="vz" data-a="rack" data-v="${low}" data-p="${i}" aria-label="${low}열 ${a}–${b}"><span class="nm">${low}</span><div class="vcol">${strip(wh,low,a,b,true,'left')}</div></button>`).reverse().join('')}</div><div class="rows">${rows}</div></div>`;
 }
 function mapWolmun(){
  const wh='월문';

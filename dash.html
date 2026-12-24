@@ -60,19 +60,18 @@ h2{margin:0 0 2px;font-size:20px;font-weight:900}
 .maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:20px 28px}
 .wh{margin:0;display:flex;flex-direction:column;min-width:0}
 .plan{flex:1;display:flex;flex-direction:column;gap:7px;max-width:460px;width:100%}
-.racks{display:flex;gap:7px;justify-content:space-between;align-items:stretch;flex:1;min-height:230px}
-.rk,.hk{border:2px solid var(--line);border-radius:9px;background:#fafafa}
-.rk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 3px;flex:2 1 0;max-width:62px}.rk.one{flex:1.15 1 0}
-.rk b,.hk b{font-size:14px;font-weight:900;white-space:nowrap;line-height:1.2}
-.cols{display:flex;gap:2px;flex:1;width:100%;justify-content:center}
-.vc{display:flex;flex-direction:column;gap:2px;flex:1;max-width:18px}
-.vc i,.hr i{display:block;flex:1;border-radius:2px;background:var(--empty);border:1px solid #ecd9a8}
-.vc i,.hr i{font:800 10px/1 system-ui,sans-serif;color:#6b4a00;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}.vc i.f2,.vc i.f3,.hr i.f2,.hr i.f3{color:#fff}.low{display:flex;gap:6px}.low .hk{flex:1;flex-direction:column;gap:3px}.low .hr{width:100%;flex:none}
-.vc i.f1,.hr i.f1{background:#9dbbe0;border-color:#9dbbe0}.vc i.f2,.hr i.f2{background:#5b8fcf;border-color:#5b8fcf}.vc i.f3,.hr i.f3{background:var(--fill);border-color:var(--fill)}
-.hk{display:flex;align-items:center;gap:8px;padding:5px 8px}.hk b{min-width:1.3em}.hr{display:flex;gap:2px;height:16px;flex:1}.wm .hr i{font-size:9px;letter-spacing:-.6px}
+.hk,.hz,.vz{cursor:pointer;color:inherit;border-radius:6px}
+.hr,.vc{display:flex;gap:2px;border-radius:4px;overflow:hidden}.hr{height:22px;flex:1;min-width:0}.vc{flex-direction:column;flex:1;min-height:0;width:100%}
+.hr>*,.vc>*{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;font:600 11px/1 system-ui,sans-serif;color:#334155;text-decoration:none}
+.mh{display:flex;gap:7px;align-items:stretch;flex:1}.mh .e{font-weight:900;font-size:14px;letter-spacing:-.5px;color:#0b1220}
+.dl{flex:0 0 58px;display:flex;flex-direction:column;gap:4px}.dl i{flex:1;width:8px;background:#6b7280;border-radius:2px;margin-left:48px}.dl svg{flex:none;width:58px;height:172px}.dl text{font:900 16px 'Noto Sans KR',system-ui,sans-serif;fill:#fff}
+.lw{flex:0 0 28px;display:flex;flex-direction:column;gap:10px}.vz{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px}.vz b{font-size:14px;font-weight:900;line-height:16px;width:100%;text-align:center}.vz b.full{padding:0}
+.rows{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px}.pr,.zr{display:flex;flex-direction:column;gap:2px}.zr{position:relative;gap:8px}
+.hz{display:flex;align-items:center;gap:3px}.hz>b{flex:0 0 21px;text-align:center;font-size:16px;font-weight:900;line-height:1}.zr .hz[data-row$=ZZ]>b{font-size:14px}.hr s{flex:2 1 2px}
+.wc{position:absolute;right:0;bottom:0;top:calc((100% - 10px)/3 + 2px);width:calc((100% - 42px)/5 + 2px);background:#e5e7eb;border-radius:4px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--sub);pointer-events:none}
+.hk{display:flex;align-items:center;gap:8px;padding:5px 8px}.hk b{min-width:1.3em}.hk b{font-size:15px;font-weight:900;line-height:1.2}
 .wm{display:grid;grid-template-columns:minmax(0,10fr) 28px minmax(0,7fr);gap:5px;flex:1}.wm>div:not(.aisle){display:flex;flex-direction:column;gap:5px}.wm .hk{flex:1;max-height:44px}.wm .gap{height:12px}
-.full{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
-.vc.full{box-shadow:none;outline:2.5px solid var(--warn);outline-offset:1px;border-radius:3px}
+b.full{background:var(--warn);color:#fff;border-radius:5px;padding-block:3px;text-align:center}
 .note{font-size:13px;color:var(--sub);text-align:center;margin:0}
 .door{display:block;width:100%;max-width:330px;margin:4px auto 0}.door text{font:800 17px 'Noto Sans KR',system-ui,sans-serif;fill:#111827}
 .key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:10px}
@@ -123,15 +122,11 @@ td.z{color:var(--sub);opacity:.5}
 .lb{font-size:14px;font-weight:700;color:var(--sub);margin:0}
 input,select{font:inherit;padding:9px 12px;border:1.5px solid #c9ced6;border-radius:11px;max-width:100%}
 .avg{max-width:1240px;margin:0 auto;padding:0 16px 12px;display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;align-items:baseline}.avg .h{font-weight:900}.avg div{display:flex;flex-wrap:wrap;gap:2px 12px}.avg em{font-style:normal;font-weight:700;color:var(--acc)}.avg span b{font-weight:900}
-.zw{--p:5px;--g:2px;position:relative;display:flex;gap:12px;flex:3.15 1 30px}.racks .rk b{line-height:18px}.zw s{flex:2 1 calc(4px + var(--g))}.wc{position:absolute;right:4px;left:calc((100% - 12px)/3 + 2px);top:calc(24px + var(--p));height:calc((100% - 26px - 2*var(--p) - 9*var(--g))/5 + var(--g));pointer-events:none;border:1.5px solid #9aa1ab;border-radius:6px;background:#e9ecf0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--sub);text-align:center;line-height:1.1;overflow:hidden}
 .aisle{display:grid;place-items:center;writing-mode:vertical-rl;letter-spacing:.5em;font-size:14px;font-weight:700;color:var(--sub);background:#f0f2f4;border-radius:8px}
 /* 큰 도면 */
 .big .maps{grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:28px 36px}.big .plan{max-width:none}
-.big .racks{min-height:400px;gap:8px}.big .rk{max-width:none}.big .vc{max-width:none;gap:3px}.big .rk .cols{gap:6px}.big .zw{--g:3px;gap:16px}.big .zw s{flex-basis:var(--g)}
-.big u em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 12px/1 system-ui,sans-serif;color:#111827;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}.big u{position:relative;flex:1;display:flex;gap:1px;text-decoration:none}.big .hr{height:34px;gap:3px}.big .hr u{flex-direction:column-reverse}
-.big .wm .hk{max-height:58px}.big .rk b,.big .hk b{font-size:16px}
-.rk,.hk{cursor:pointer;color:inherit}.rk:hover,.hk:hover{border-color:var(--acc);background:#eef4fb}
-.vc i.no,.hr i.no{background:#d3d7dd;border-color:#d3d7dd}
+.big .hr{height:34px}.big .hk b,.big .hz>b{font-size:17px}.big .wm .hk{max-height:58px}.big .lw{flex-basis:36px}.big .hr>*,.big .vc>*{font-size:13px}.big .mh .e{font-size:16px}
+.hk:hover,.hz:hover,.vz:hover{background:#e3edf9}
 /* 분류·계절 표 */
 .mx td,.mx th{text-align:right}.mx td{vertical-align:middle}.mx td:first-child,.mx th:first-child{text-align:left;font-weight:700}
 .mx button{width:100%;text-align:right;padding:5px 8px;border-radius:8px;line-height:1.25}.mx button:hover{background:#eef4fb}.mx button.on{background:var(--acc);color:#fff}.mx button.on small{color:#fff}
@@ -163,7 +158,7 @@ tr.un td{color:var(--sub);text-decoration:line-through}tr.un td:last-child{text-
 .er{background:#fdecec;color:#8f1c22;border-radius:10px;padding:9px 12px;font-weight:700;margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;border-radius:12px;padding:12px 20px;font-weight:700;z-index:30;max-width:92vw}
 @media(max-width:700px){.nav{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(6,1fr)}.nav button{padding:4px 2px;font-size:15px;grid-column:span 2}.nav button:nth-child(n+4){grid-column:span 3}
-.big .racks{min-height:330px;gap:3px}.big .rk{padding:4px 1px}.big .zw{--p:4px;gap:8px}.maps .zw{gap:8px}.maps .zw .wc{font-size:10px;left:calc((100% - 8px)/3 + 1px);right:2px}.racks{gap:4px}.maps .rk{padding-inline:2px;border-width:1.5px}.wm .hk{padding-inline:4px;gap:4px}.wm .hr{gap:1px}.wm .hr i{font-size:8px}.wm .hk b{min-width:1em}.big .rk .cols{gap:2px}.big .rk b{font-size:11px}.big u{gap:0}.big .rk i{border-width:0;border-radius:0;outline:.5px solid #fff}.big .wm{gap:5px}
+.mh{gap:4px}.wm .hk{padding-inline:4px;gap:4px}.wm .hr{gap:1px}.wm .hr i{font-size:9px;letter-spacing:-.6px}.wm .hk b{min-width:1em}.big .hr{height:28px}.big .lw{flex-basis:28px}.big .mh .e,.mh .e{font-size:13px}.big .mh i{font-size:11px}.big .mh i.e{font-size:13px}.wc{font-size:10px}.big .wm{gap:5px}
 .cat3{gap:6px}.cat3 button{padding:8px}.cat3 .k{font-size:15px}.cat3 .v{font-size:22px}.cat3 .v small{display:block;margin:0;font-size:13px}.res th:last-child,.res td:last-child{display:none}.hist td{padding:6px 4px}.cat3 .s{font-size:12px}
 .kb{grid-template-columns:6em minmax(0,1fr) 8em;gap:6px}.mask{padding:0}.dlg{border-radius:0;min-height:100%;padding:12px 10px 24px}.dlg.sm{min-height:0;margin:auto 10px;border-radius:16px}.dh h2{font-size:20px;width:100%}
 .tier>b{width:24px;font-size:12px}.bays,.bay{border-width:2px}.bay{gap:1px;padding:0 1px}.cl{min-height:66px;font-size:11px;border-radius:5px;line-height:1.15;letter-spacing:-.5px}.cl em{font-size:11px}.nos{padding-left:26px;font-size:11px}.mx b{font-size:16px}.mx td,.mx th{padding:5px 1px}.mx button{padding:4px 2px}}
@@ -181,7 +176,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div data-tab="today">
   <section class="card" id="todo"><h2 id="todoH">오늘 챙길 것</h2><p class="d">숫자가 어긋나거나 손이 가야 하는 곳만 나옵니다. 출고 때 안 찍힌 QR, 박스 수 고친 기록도 여기 나와요. 문제가 없으면 초록 한 줄만 보여요.</p><div class="todo" id="todoL"></div></section>
   <div class="tiles" id="tiles"></div>
-  <section class="card" id="map"><h2>창고 도면</h2><p class="d">출입문에서 들어가며 본 모습이에요. 열을 누르면 정면 배치도가 나와요.</p><div id="mapB"></div></section>
+  <section class="card" id="map"><h2>창고 도면</h2><p class="d">포천은 출입문이 왼쪽, 월문은 아래쪽이에요. 열을 누르면 정면 배치도가 나와요.</p><div id="mapB"></div></section>
   <div class="grid2">
     <section class="card" id="flow"><h2>최근 7일 입고 · 출고 · 생산</h2><p class="d">박스 수. 출고는 어디로 보냈든 모두 더한 값입니다.</p><div class="days" id="days"></div></section>
     <section class="card" id="mix"><h2>지금 있는 재고</h2><p class="d">계절과 분류별 박스 수, 아래는 대략의 수량. 숫자를 누르면 어느 칸에 있는지 나와요.</p><div id="mixT"></div></section>
@@ -292,29 +287,32 @@ const DOOR = `<svg class="door" viewBox="0 0 340 78" role="img" aria-label="출�
 <path d="M170 2L190 23H178V36H162V23H150Z" fill="#1f63b0"/>
 <circle cx="170" cy="47" r="7" fill="#111827"/><path d="M156 78V68a10 10 0 0 1 10-10h8a10 10 0 0 1 10 10V78Z" fill="#111827"/>
 <text x="112" y="58" text-anchor="end">출입문</text><text x="228" y="58">들어오는 곳</text></svg>`;
+/* 포천 도면은 오른쪽으로 90도 돌려서 출입문이 왼쪽이에요 */
+const DOORL = `<i></i><svg viewBox="0 0 58 172" role="img" aria-label="출입문. 왼쪽에서 들어와서 보는 방향"><rect x="0" y="4" width="58" height="26" rx="6" fill="#b45309"/><text x="29" y="23" text-anchor="middle">출입문</text><rect x="5" y="36" width="48" height="80" rx="2" fill="#7c3a06"/><rect x="10" y="41" width="38" height="75" fill="#fff7e6"/><path d="M10 41L21 48V122L10 116Z" fill="#d97706"/><path d="M48 41L37 48V122L48 116Z" fill="#d97706"/><circle cx="18.500" cy="84" r="1.800" fill="#fff"/><circle cx="39.500" cy="84" r="1.800" fill="#fff"/><circle cx="29" cy="68" r="6" fill="#111827"/><path d="M22 108V86a7 7 0 0 1 14 0V108Z" fill="#111827"/><path d="M57 146L36 126V138H3V154H36V166Z" fill="#1f63b0"/></svg><i></i>`;
 const PAIRS = { A: [['A'], ['B', 'C'], ['D', 'E'], ['F', 'G'], ['H', 'I'], ['J', 'K'], ['L', 'M'], ['N']], B: [['O'], ['P', 'Q'], ['R', 'S'], ['T', 'U'], ['V', 'W'], ['X', 'Y']] };
 const p2 = n => String(n).padStart(2, '0');
 /* 도면. big이면 칸 하나를 단별로 나눠 그려요 */
 function planHTML(wh, big) {
   const info = (wh, r) => { const x = blockFill[wh].find(x => x.b[1] === r); return { c: x.c, n: SL(x.b), hot: x.c / SL(x.b) >= 0.9 }; };
-  const lv = n => 'f' + Math.max(1, Math.min(3, Math.round(n * 3)));
-  /* 칸 번호는 렉을 정면으로 볼 때 왼쪽이 1번(포천). rev면 도면에서 1번이 아래(세로 열)나 오른쪽(AA·BB)이에요 */
-  const down = r => r.length > 1 || r.charCodeAt(0) % 2 === 1;
-  const strip = (at, tiers, a, b, rev) => { const L = Array.from({ length: b - a + 1 }, (_, i) => {
-    const c = t => `${at}${p2(a + i)}-${t}`, T = Array.from({ length: tiers }, (_, t) => t + 1);
-    if (big) return `<u data-c="${c(1)}"><em>${a + i}</em>${T.map(t => { const g = D.inv[c(t)]; return `<i data-c="${c(t)}" title="${c(t)} · ${esc(g ? brief(g) : '빈칸')}" class="${g ? (g.some(hit) ? lv(boxN(g) / 6) : 'no') : ''}"></i>`; }).join('')}</u>`;
-    const n = T.filter(t => D.inv[c(t)]).length; return `<i class="${n ? lv(n / tiers) : ''}">${a + i}</i>`; }); return (rev ? L.reverse() : L).join(''); };
-  const tip = (wh, rs) => `title="${rs.map(r => { const x = info(wh, r); return `${r}열 ${x.c}/${x.n}칸`; }).join(', ')}"`, hot = (wh, rs) => rs.some(r => info(wh, r).hot) ? ' full' : '';
+  /* 칸 번호는 렉을 정면으로 볼 때 왼쪽이 1번(포천). down이면 돌린 도면에서 1번이 왼쪽이고 통로(1단)가 아래쪽이에요 */
+  const down = r => r.charCodeAt(0) % 2 === 1;
+  /* 칸 안의 색은 통로 쪽이 1단. 2단만 살짝 다른 농도예요. dir는 1단에서 3단으로 가는 방향 */
+  const strip = (at, tiers, a, b, rev, dir = 'top') => { const L = Array.from({ length: b - a + 1 }, (_, i) => {
+    const p = a + i, c = t => `${at}${p2(p)}-${t}`, T = Array.from({ length: tiers }, (_, t) => t + 1), end = tiers > 2 && (p === a || p === b);
+    const bg = T.map(t => { const g = D.inv[c(t)], m = t === 2; return `${g ? big && !g.some(hit) ? m ? '#dfe2e7' : '#d0d4da' : m ? '#adcbf0' : '#82ade2' : m ? '#f7e8c8' : '#fcf3e0'} ${(t - 1) / tiers * 100}% ${t / tiers * 100}%`; });
+    return `<i data-c="${c(T.find(t => D.inv[c(t)]) || 1)}" title="${T.map(t => `${t}단 ${esc(D.inv[c(t)] ? brief(D.inv[c(t)]) : '빈칸')}`).reverse().join('\n')}" class="${end ? 'e' : ''}" style="background:linear-gradient(to ${dir},${bg})">${end ? p2(p) : p}</i>`; }); return (rev ? L.reverse() : L).join(''); };
+  const tip = (wh, rs) => `title="${rs.map(r => { const x = info(wh, r); return `${r}열 ${x.c}/${x.n}칸`; }).join(', ')}"`, hot = (wh, rs) => rs.some(r => info(wh, r).hot) ? 'full' : '';
   const go = (at, r) => `role="button" tabindex="0" aria-label="${r}열 정면 배치도" data-row="${at}|${r}"`;
   const head = (name, bs) => { const c = bs.reduce((a, x) => a + x.c, 0), n = bs.reduce((a, x) => a + SL(x.b), 0); return `<h3>${name}<span>찬 칸 ${nf(c)} / ${nf(n)} (${Math.round(c / n * 100)}%)</span></h3>`; };
-  const pochon = g => { const wa = '포천' + g, at = r => `${wa}-${r}`, low = g === 'A' ? 'AA' : 'BB', n = SL(blockFill.포천.find(x => x.b[1] === low).b) / 3, half = Math.ceil(n / 2);
-    return `<div class="wh">${head(`포천 ${g}동`, blockFill.포천.filter(x => x.b[0] === g + '동'))}<div class="plan"><div class="racks">${PAIRS[g].map(rs => `<div class="rk${rs.length < 2 ? ' one' : ''}" ${go(wa, rs[0])} ${tip('포천', rs)}><b>${rs.map(r => `<span data-row="${wa}|${r}">${r}</span>`).join('·')}</b><div class="cols">${rs.map(r => `<div class="vc${hot('포천', [r])}" data-row="${wa}|${r}">${strip(at(r), 3, 1, 10, down(r))}</div>`).join('')}</div></div>`).join('')}${g === 'B' ? `<div class="zw"><div class="rk" ${go(wa, 'Z')} ${tip('포천', ['Z', 'ZZ'])}><b><span data-row="${wa}|Z">Z</span>·<span data-row="${wa}|ZZ">ZZ</span></b><div class="cols"><div class="vc${hot('포천', ['Z'])}" data-row="${wa}|Z">${strip(at('Z'), 3, 1, 10)}</div><div class="vc${hot('포천', ['ZZ'])}" data-row="${wa}|ZZ"><s></s>${strip(at('ZZ'), 3, 1, 8, true)}</div></div></div><div class="rk one" ${go(wa, 'ZZ')} ${tip('포천', ['ZZ'])}><b>ZZ</b><div class="cols"><div class="vc${hot('포천', ['ZZ'])}" data-row="${wa}|ZZ"><s></s>${strip(at('ZZ'), 3, 9, 16)}</div></div></div><div class="wc">화장실</div></div>` : ''}</div><div class="low">${[[half + 1, n], [1, half]].map(([a, b]) => `<div class="hk${hot('포천', [low])}" ${go(wa, low)} ${tip('포천', [low])}><b>${low}${p2(a)}–${p2(b)}</b><div class="hr">${strip(at(low), 3, a, b, true)}</div></div>`).join('')}</div>${DOOR}</div></div>`; };
-  const wolmun = () => { const col = (rs, max) => rs.map(r => { if (r === '|') return '<div class="gap"></div>'; const n = info('월문', r).n / 2; return `<div class="hk${hot('월문', [r])}" ${go('월문', r)} ${tip('월문', [r])}><b>${r}</b><div class="hr" style="flex:${n}">${strip('월문-' + r, 2, 1, n)}</div>${n < max ? `<div style="flex:${max - n}"></div>` : ''}</div>`; }).join('');
+  const pochon = g => { const wa = '포천' + g, low = g === 'A' ? 'AA' : 'BB', n = SL(blockFill.포천.find(x => x.b[1] === low).b) / 3, half = Math.ceil(n / 2);
+    const row = (r, a = 1, b = 10, d = down(r)) => `<div class="hz" ${go(wa, r)} ${tip('포천', [r])}><b class="${hot('포천', [r])}">${r}</b><div class="hr">${strip(`${wa}-${r}`, 3, a, b, !d, d ? 'top' : 'bottom')}${r === 'ZZ' ? '<s></s>' : ''}</div></div>`;
+    const pr = L => `<div class="pr">${L.join('')}</div>`;
+    return `<div class="wh">${head(`포천 ${g}동`, blockFill.포천.filter(x => x.b[0] === g + '동'))}<div class="plan"><div class="mh"><div class="dl">${DOORL}</div><div class="lw">${[[half + 1, n], [1, half]].map(([a, b]) => `<div class="vz" ${go(wa, low)} ${tip('포천', [low])}><b class="${hot('포천', [low])}">${low}</b><div class="vc">${strip(`${wa}-${low}`, 3, a, b, true, 'left')}</div></div>`).join('')}</div><div class="rows">${PAIRS[g].map(rs => pr(rs.map(r => row(r)))).join('')}${g === 'B' ? `<div class="zr">${pr([row('Z'), row('ZZ', 1, 8, true)])}${pr([row('ZZ', 9, 16, false)])}<div class="wc">화장실</div></div>` : ''}</div></div></div></div>`; };
+  const wolmun = () => { const col = (rs, max) => rs.map(r => { if (r === '|') return '<div class="gap"></div>'; const n = info('월문', r).n / 2; return `<div class="hk" ${go('월문', r)} ${tip('월문', [r])}><b class="${hot('월문', [r])}">${r}</b><div class="hr" style="flex:${n}">${strip('월문-' + r, 2, 1, n)}</div>${n < max ? `<div style="flex:${max - n}"></div>` : ''}</div>`; }).join('');
     return `<div class="wh">${head('월문', blockFill.월문)}<div class="plan"><div class="wm"><div>${col([...'IHGFE|DCBA'], 10)}</div><div class="aisle">통로</div><div>${col([...'QPONM|LKJ'], 7)}<p class="note">→ 화장실·사무실 쪽</p></div></div>${DOOR}</div></div>`; };
   const any = S.cat || S.season || S.kind, i = (c, x = '') => `<i style="background:${c};${x}"></i>`;
-  return `<div class="maps">${(wh === '전체' ? ['포천', '월문'] : [wh]).map(w => w === '포천' ? pochon('A') + pochon('B') : wolmun()).join('')}</div><div class="key"><span>${i('var(--empty)', 'border:1px solid #ecd9a8')}빈 자리</span>` +
-    (big ? `<span>${i('#9dbbe0')}${i('#5b8fcf')}${i('var(--fill)')}박스가 많을수록 진해요</span>${any ? `<span>${i('#d3d7dd')}다른 물건</span>` : ''}<span>한 자리의 작은 네모는 ${wh === '월문' ? '아래가 1단, 위가 2단' : '세로 열은 왼쪽부터, 가로 열은 아래부터 1·2·3단'}이에요</span>`
-      : `<span>${i('#9dbbe0')}${i('#5b8fcf')}일부 단만 참</span><span>${i('var(--fill)')}모든 단이 참</span>`) + `<span><i style="outline:2px solid var(--warn)"></i>90% 넘게 찬 열</span></div>`;
+  const tone = (a, b, t) => `<span>${i(`linear-gradient(to top,${a} 33.3%,${b} 33.3% 66.6%,${a} 66.6%)`)}${t}</span>`;
+  return `<div class="maps">${(wh === '전체' ? ['포천', '월문'] : [wh]).map(w => w === '포천' ? pochon('A') + pochon('B') : wolmun()).join('')}</div><div class="key">${tone('#fcf3e0', '#f7e8c8', '빈 단')}${tone('#82ade2', '#adcbf0', '찬 단')}${big && any ? tone('#d0d4da', '#dfe2e7', '다른 물건') : ''}<span>${wh === '월문' ? '아래가 1단, 위가 2단' : '통로에 가까운 쪽부터 1·2·3단' + (wh === '전체' ? '(월문은 아래가 1단)' : '')}이에요</span><span><i style="background:var(--warn)"></i>90% 넘게 찬 열</span></div>`;
 }
 function map() { document.getElementById('mapB').innerHTML = planHTML(S.wh, false); }
 function days() {
