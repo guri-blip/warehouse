@@ -65,7 +65,7 @@ input{font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);bord
 .vcol{display:flex;flex-direction:column;gap:2px;width:16px}
 .vcol i,.hrow i{display:block;flex:1;border-radius:2px;background:var(--empty);border:1px solid #ecd9a8}
 .vcol i,.hrow i{font:800 11px/1 system-ui,sans-serif;color:#6b4a00;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}.vcol i.f2,.vcol i.f3,.hrow i.f2,.hrow i.f3{color:#fff}
-.hrow{display:flex;gap:2px;height:16px}.low{display:flex;gap:6px;flex:none}.low .hk{flex-direction:column;gap:3px;flex:1}.low .hrow{width:100%;flex:none;height:18px}
+.hrow{display:flex;gap:2px;height:16px}.wm .hrow{gap:1px;height:20px}.wm .hrow i{font-size:9px;letter-spacing:-.6px}.wm .hk{padding-inline:5px;gap:4px}.wm .hk .nm{min-width:1.1em}.low{display:flex;gap:6px;flex:none}.low .hk{flex-direction:column;gap:3px;flex:1}.low .hrow{width:100%;flex:none;height:18px}
 .vcol i.f1,.hrow i.f1{background:#9dbbe0;border-color:#9dbbe0}.vcol i.f2,.hrow i.f2{background:#5b8fcf;border-color:#5b8fcf}.vcol i.f3,.hrow i.f3{background:var(--pbox);border-color:var(--pbox)}
 .hk{display:flex;align-items:center;gap:8px;border-radius:10px;padding:6px 8px;border:2px solid var(--line);background:#fafafa;width:100%}
 .hk .nm{font-weight:800;font-size:16px;text-align:left;white-space:nowrap;flex:none;min-width:2em}
@@ -310,7 +310,7 @@ const DOOR = `<svg class="door" viewBox="0 0 340 78" role="img" aria-label="출�
 function fillCls(wh,r,p){const W=WH[wh];let n=0;for(let t=1;t<=W.tiers;t++)if(boxes(full(wh,code(r,p,t))).length)n++;return n?'f'+Math.max(1,Math.round(n/W.tiers*3)):''}
 /* 칸 번호는 렉을 통로에서 정면으로 볼 때 왼쪽이 1번(포천). 그래서 도면에서 오른쪽 통로를 보는 열(A·C·E…, O·Q…, ZZ01–08)은 1번이 아래, 왼쪽 통로를 보는 열(B·D…, ZZ09–16)은 위, 출입문 벽의 AA·BB는 오른쪽. dash.html도 같아요 */
 const oneDown=(r,from=1)=>r=='ZZ'?from<9:r.length>1||r.charCodeAt(0)%2==1;
-function strip(wh,r,from,to,rev){const L=[];for(let p=from;p<=to;p++)L.push(`<i class="${fillCls(wh,r,p)}">${p==from?p:''}</i>`);return (rev?L.reverse():L).join('')}
+function strip(wh,r,from,to,rev){const L=[];for(let p=from;p<=to;p++)L.push(`<i class="${fillCls(wh,r,p)}">${p}</i>`);return (rev?L.reverse():L).join('')}
 const vstrip=(wh,r,from=1,to=WH[wh].racks[r])=>`<div class="vcol">${strip(wh,r,from,to,oneDown(r,from))}</div>`;
 const hstrip=(wh,r,from=1,to=WH[wh].racks[r])=>`<div class="hrow">${strip(wh,r,from,to,wh!='월문'&&oneDown(r))}</div>`;
 function mapPochon(wh){

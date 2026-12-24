@@ -69,7 +69,7 @@ h2{margin:0 0 2px;font-size:20px;font-weight:900}
 .vc i,.hr i{display:block;flex:1;border-radius:2px;background:var(--empty);border:1px solid #ecd9a8}
 .vc i,.hr i{font:800 10px/1 system-ui,sans-serif;color:#6b4a00;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}.vc i.f2,.vc i.f3,.hr i.f2,.hr i.f3{color:#fff}.low{display:flex;gap:6px}.low .hk{flex:1;flex-direction:column;gap:3px}.low .hr{width:100%;flex:none}
 .vc i.f1,.hr i.f1{background:#9dbbe0;border-color:#9dbbe0}.vc i.f2,.hr i.f2{background:#5b8fcf;border-color:#5b8fcf}.vc i.f3,.hr i.f3{background:var(--fill);border-color:var(--fill)}
-.hk{display:flex;align-items:center;gap:8px;padding:5px 8px}.hk b{min-width:1.3em}.hr{display:flex;gap:2px;height:16px;flex:1}
+.hk{display:flex;align-items:center;gap:8px;padding:5px 8px}.hk b{min-width:1.3em}.hr{display:flex;gap:2px;height:16px;flex:1}.wm .hr i{font-size:9px;letter-spacing:-.6px}
 .wm{display:grid;grid-template-columns:minmax(0,10fr) 28px minmax(0,7fr);gap:5px;flex:1}.wm>div:not(.aisle){display:flex;flex-direction:column;gap:5px}.wm .hk{flex:1;max-height:44px}.wm .gap{height:12px}
 .full{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
 .vc.full{box-shadow:none;outline:2.5px solid var(--warn);outline-offset:1px;border-radius:3px}
@@ -163,7 +163,7 @@ tr.un td{color:var(--sub);text-decoration:line-through}tr.un td:last-child{text-
 .er{background:#fdecec;color:#8f1c22;border-radius:10px;padding:9px 12px;font-weight:700;margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;border-radius:12px;padding:12px 20px;font-weight:700;z-index:30;max-width:92vw}
 @media(max-width:700px){.nav{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(6,1fr)}.nav button{padding:4px 2px;font-size:15px;grid-column:span 2}.nav button:nth-child(n+4){grid-column:span 3}
-.big .racks{min-height:330px;gap:3px}.big .rk{padding:4px 1px}.big .zw{--p:4px;gap:8px}.maps .zw{gap:8px}.maps .zw .wc{font-size:10px;left:calc((100% - 8px)/3 + 1px);right:2px}.racks{gap:4px}.maps .rk{padding-inline:2px;border-width:1.5px}.big .rk .cols{gap:2px}.big .rk b{font-size:11px}.big u{gap:0}.big .rk i{border-width:0;border-radius:0;outline:.5px solid #fff}.big .wm{gap:5px}
+.big .racks{min-height:330px;gap:3px}.big .rk{padding:4px 1px}.big .zw{--p:4px;gap:8px}.maps .zw{gap:8px}.maps .zw .wc{font-size:10px;left:calc((100% - 8px)/3 + 1px);right:2px}.racks{gap:4px}.maps .rk{padding-inline:2px;border-width:1.5px}.wm .hk{padding-inline:4px;gap:4px}.wm .hr{gap:1px}.wm .hr i{font-size:8px}.wm .hk b{min-width:1em}.big .rk .cols{gap:2px}.big .rk b{font-size:11px}.big u{gap:0}.big .rk i{border-width:0;border-radius:0;outline:.5px solid #fff}.big .wm{gap:5px}
 .cat3{gap:6px}.cat3 button{padding:8px}.cat3 .k{font-size:15px}.cat3 .v{font-size:22px}.cat3 .v small{display:block;margin:0;font-size:13px}.res th:last-child,.res td:last-child{display:none}.hist td{padding:6px 4px}.cat3 .s{font-size:12px}
 .kb{grid-template-columns:6em minmax(0,1fr) 8em;gap:6px}.mask{padding:0}.dlg{border-radius:0;min-height:100%;padding:12px 10px 24px}.dlg.sm{min-height:0;margin:auto 10px;border-radius:16px}.dh h2{font-size:20px;width:100%}
 .tier>b{width:24px;font-size:12px}.bays,.bay{border-width:2px}.bay{gap:1px;padding:0 1px}.cl{min-height:66px;font-size:11px;border-radius:5px;line-height:1.15;letter-spacing:-.5px}.cl em{font-size:11px}.nos{padding-left:26px;font-size:11px}.mx b{font-size:16px}.mx td,.mx th{padding:5px 1px}.mx button{padding:4px 2px}}
@@ -302,8 +302,8 @@ function planHTML(wh, big) {
   const down = r => r.length > 1 || r.charCodeAt(0) % 2 === 1;
   const strip = (at, tiers, a, b, rev) => { const L = Array.from({ length: b - a + 1 }, (_, i) => {
     const c = t => `${at}${p2(a + i)}-${t}`, T = Array.from({ length: tiers }, (_, t) => t + 1);
-    if (big) return `<u data-c="${c(1)}">${i ? '' : `<em>${a}</em>`}${T.map(t => { const g = D.inv[c(t)]; return `<i data-c="${c(t)}" title="${c(t)} · ${esc(g ? brief(g) : '빈칸')}" class="${g ? (g.some(hit) ? lv(boxN(g) / 6) : 'no') : ''}"></i>`; }).join('')}</u>`;
-    const n = T.filter(t => D.inv[c(t)]).length; return `<i class="${n ? lv(n / tiers) : ''}">${i ? '' : a}</i>`; }); return (rev ? L.reverse() : L).join(''); };
+    if (big) return `<u data-c="${c(1)}"><em>${a + i}</em>${T.map(t => { const g = D.inv[c(t)]; return `<i data-c="${c(t)}" title="${c(t)} · ${esc(g ? brief(g) : '빈칸')}" class="${g ? (g.some(hit) ? lv(boxN(g) / 6) : 'no') : ''}"></i>`; }).join('')}</u>`;
+    const n = T.filter(t => D.inv[c(t)]).length; return `<i class="${n ? lv(n / tiers) : ''}">${a + i}</i>`; }); return (rev ? L.reverse() : L).join(''); };
   const tip = (wh, rs) => `title="${rs.map(r => { const x = info(wh, r); return `${r}열 ${x.c}/${x.n}칸`; }).join(', ')}"`, hot = (wh, rs) => rs.some(r => info(wh, r).hot) ? ' full' : '';
   const go = (at, r) => `role="button" tabindex="0" aria-label="${r}열 정면 배치도" data-row="${at}|${r}"`;
   const head = (name, bs) => { const c = bs.reduce((a, x) => a + x.c, 0), n = bs.reduce((a, x) => a + SL(x.b), 0); return `<h3>${name}<span>찬 칸 ${nf(c)} / ${nf(n)} (${Math.round(c / n * 100)}%)</span></h3>`; };
