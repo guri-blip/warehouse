@@ -34,6 +34,7 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1}
 .go{height:64px;border-radius:16px;background:var(--acc);color:#fff;font-size:23px;font-weight:900;width:100%}
 .go:disabled{background:#e3e5e9;color:#6b7079;cursor:default}
 .msg{border-radius:12px;padding:10px 14px;font-weight:700;background:var(--panel)}
+.per{width:100%;max-width:520px;height:76px;background:var(--acc);color:#fff;border-radius:6px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:nowrap;line-height:1;cursor:default}.per span{font-size:19px;font-weight:700}.per b{font-size:34px;font-weight:900;letter-spacing:-.5px}.per b.s{font-size:23px}@media(max-width:420px){.per{padding:0 12px}.per span{font-size:14px;letter-spacing:-.5px}.per b{font-size:25px}.per b.s{font-size:19px}}
 .msg.bad{background:#fff5f5;color:#991b1b;border:3px solid #b91c1c}
 .msg.ok{background:#eef6ff;color:#174a85}
 .sheetbox{width:100%;max-width:520px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);aspect-ratio:148/210;container-type:inline-size}
@@ -66,6 +67,7 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1}
 <div class="wrap">
   <section class="form" id="form"></section>
   <section class="prev">
+    <div id="per" class="per"></div>
     <div id="sum" class="msg" style="width:100%;max-width:520px"></div>
     <div class="sheetbox" id="sheet"></div>
     <div class="hist" id="hist"></div>
@@ -2451,7 +2453,8 @@ function render() {
     ${S.msg ? `<div class="msg ${S.msg.k}">${esc(S.msg.t)}</div>` : ''}
     <button class="go" id="print" ${can() ? '' : 'disabled'}>${btnTxt()}</button>
     ${undoable() ? `<button class="opt" id="back" ${S.busy ? 'disabled' : ''} style="height:auto;min-height:54px;padding:8px">인쇄 안 했어요 → 번호 되돌리기<br><span class="note">${S.ask.from === S.ask.to ? '방금 받은 ' + code(S.ask.to) : `방금 받은 ${code(S.ask.from)} ~ ${code(S.ask.to)}`}</span></button>` : ''}`;
-  document.getElementById('sum').innerHTML = `이번 번호 <b>${code(from)} ~ ${code(to)}</b> (라벨 ${S.count}개 · ${S.paper} 종이 ${sheets()}장)${corp() ? '' : ` · 박스당 약 ${q || '?'}개`}<br><span class="note">${S.ready ? (S.last ? `지금까지 발행한 마지막 번호: ${code(S.last)}` : '아직 발행한 라벨이 없어서 1번부터 시작해요') : '시트에서 번호를 불러오는 중…'}</span>`;
+  document.getElementById('per').innerHTML = `<span>${S.season} ${S.cat}${corp() ? '' : ' · ' + k}</span>${corp() ? '<b class="s">수량은 손으로 써요</b>' : `<b>박스당 약 ${q || '?'}개</b>`}`;
+  document.getElementById('sum').innerHTML = `이번 번호 <b>${code(from)} ~ ${code(to)}</b> (라벨 ${S.count}개 · ${S.paper} 종이 ${sheets()}장)<br><span class="note">${S.ready ? (S.last ? `지금까지 발행한 마지막 번호: ${code(S.last)}` : '아직 발행한 라벨이 없어서 1번부터 시작해요') : '시트에서 번호를 불러오는 중…'}</span>`;
   document.getElementById('sheet').innerHTML = label(from, { ...S, kind: k });
   document.getElementById('hist').innerHTML = `<span class="lbl">발행 기록</span>${S.hist.length ? `<div class="scroll"><table><thead><tr><th>일시</th><th>번호</th><th>내용</th><th>개수</th></tr></thead><tbody>${S.hist.map(h => `<tr><td>${now(h.t)}</td><td>${esc(h.a)} ~ ${esc(h.b)}</td><td>${esc(h.what)}</td><td>${h.n}</td></tr>`).join('')}</tbody></table></div>` : '<span class="note">아직 발행한 라벨이 없어요</span>'}`;
   save();
