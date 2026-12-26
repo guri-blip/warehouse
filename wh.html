@@ -50,7 +50,7 @@ input{font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);bord
 /* 어느 칸인지 크게 */
 .place{flex:1;background:var(--ac);color:#fff;border-radius:12px;padding:3px 12px;line-height:1.15;font-weight:700;font-size:15px}.place b{display:block;font-size:23px;letter-spacing:-.5px;font-weight:800;white-space:nowrap}
 .where{background:var(--ac);color:#fff;border-radius:10px;padding:7px 12px;font-size:22px;font-weight:800}
-.tabs{display:flex;gap:6px;overflow-x:auto;flex:none}.tabs button{flex:1 0 74px;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:800;font-size:16px;padding:3px 6px;line-height:1.15}.tabs small{display:block;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}.tabs .on{border-color:var(--ac);background:#eef4ff}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:none}.tabs button{flex:1 0 74px;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:800;font-size:16px;padding:3px 6px;line-height:1.15}.tabs small{display:block;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}.tabs .on{border-color:var(--ac);background:var(--ac);color:#fff}.tabs .on small{color:#fff}
 .lot{flex:none;display:flex;align-items:center;gap:8px;background:var(--pbox);color:#fff;border-radius:12px;padding:6px 6px 6px 12px;font-weight:700;font-size:17px;line-height:1.2}.lot span{flex:1}.lot .btn{color:var(--ink);min-height:40px;padding:0 12px}.lot small{font-size:13px;padding-right:6px}
 .line.lotln{flex-wrap:wrap}.line.lotln .l{flex:1 1 100%}.lotln label{flex:1;white-space:nowrap;display:flex;align-items:center;gap:6px;font-weight:700}.lotln input{padding:8px 10px;text-align:right}
 .sheet .row>.btn.sm:first-child{flex:none}.sheet .row>.btn{padding-inline:10px;white-space:nowrap}
@@ -128,6 +128,7 @@ input{font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);bord
 .line .l small{display:block;color:var(--mute);font-weight:600;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:50px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:18px}
+.c4,.c3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4 button,.c3 button,.palette .c4 button,.palette .c3 button{padding:0 4px;white-space:nowrap}.chips button:disabled{opacity:.45}.chips p{grid-column:1/-1;margin:0;min-height:50px;border:2px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-weight:700;font-size:16px}
 .chips button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .dest{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .dest button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700}
@@ -196,6 +197,8 @@ const whole=v=>{const n=parseInt(String(v??'').replace(/[^0-9]/g,''),10);return 
 const lotAmt=(bx,qt)=>[bx?nf(bx)+'박스':'',qt?nf(qt)+'점':''].filter(Boolean).join(' ');
 const amount=a=>{const n=solo(a).length+lotsOf(a).reduce((s,b)=>s+(b.bx||0),0),q=lotsOf(a).reduce((s,b)=>s+(b.bx?0:b.qt||0),0);return [n?nf(n)+'박스':'',q?nf(q)+'점':''].filter(Boolean).join(' + ')||'0박스'};
 const kindsOf=(c,s)=>c=='의류'?(s=='겨울'?['의류혼합','외투']:['의류혼합']):KINDS[s].filter(k=>k!='의류혼합'&&k!='외투');
+/* 종류 줄: 하나뿐이어도 늘 보여 줘서 화면이 늘었다 줄었다 하지 않아요 */
+const kindRow=(c,se,k,a)=>`<div class="chips c3">${c&&se?kindsOf(c,se).map(x=>`<button class="${k==x?'on':''}" data-a="${a}" data-v="${x}">${x=='의류혼합'?'혼합':x}</button>`).join(''):'<p>계절을 고르면 종류가 나와요</p>'}</div>`;
 const cat=b=>b.o=='기업'?'기업':(b.k=='의류혼합'||b.k=='외투')?'의류':'비의류';
 const shortK=k=>k=='의류혼합'?'의류':k;
 const code=(r,p,t)=>`${r}${pad2(p)}-${t}`;
@@ -418,7 +421,7 @@ SCR.rack=()=>{
   const k=Object.keys(S.job.draft).filter(c=>S.job.draft[c].length).length,tot=Object.keys(S.job.cells).length;
   const j=S.job,L=j.lot;
   bottom=`<div class="palette"><div class="chips">${['의류','비의류','기업'].map(c=>`<button class="${j.c==c?'on':''}" data-a="pC" data-v="${c}">${c}</button>`).join('')}</div>
-  ${j.c!='기업'?`<div class="chips">${SEASONS.map(x=>`<button class="${j.s==x?'on':''}" data-a="pS" data-v="${x}">${x}</button>`).join('')}</div>${kindsOf(j.c,j.s).length>1?`<div class="chips">${kindsOf(j.c,j.s).map(k=>`<button class="${j.k==k?'on':''}" data-a="pK" data-v="${k}">${k}</button>`).join('')}</div>`:''}`
+  ${j.c!='기업'?`<div class="chips c4">${SEASONS.map(x=>`<button class="${j.s==x?'on':''}" data-a="pS" data-v="${x}">${x}</button>`).join('')}</div>${kindRow(j.c,j.s,j.k,'pK')}`
   :`<div class="row"><input data-il="co" placeholder="업체 이름 (모르면 비워 두기)" value="${esc(L.co)}"></div>${S.lots?`<div class="row"><div class="chips" style="flex:none;flex-wrap:nowrap">${['의류','비의류'].map(c=>`<button class="${L.c==c?'on':''}" data-a="ilC" data-v="${c}">${c}</button>`).join('')}</div><input data-il="bx" inputmode="numeric" placeholder="박스 수" value="${esc(L.bx)}"><input data-il="qt" inputmode="numeric" placeholder="수량" value="${esc(L.qt)}"></div>`:''}`}
   <button class="btn pri" data-a="initSave">${k}칸 저장 · 나머지 ${tot-k}칸은 빈칸</button></div>`}
  const flip=back?`<button class="btn sm" data-a="flip">${back}열 보기</button>`:'';
@@ -564,8 +567,8 @@ function drawSheet(){
  if(s.kind=='keypad')h=`<h3>QR 아래 번호 치기</h3><div class="disp">G${s.v.padEnd(7,'·')}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'지움',0,'확인'].map(k=>`<button data-a="kp" data-v="${k}" ${k=='확인'?'style="background:var(--ac);color:#fff;font-size:22px"':typeof k=='string'?'style="font-size:20px"':''}>${k}</button>`).join('')}</div><button class="btn sm" data-a="x">닫기</button>`;
  if(s.kind=='nolabel'){const left=s.left;
   h=`${s.fix?'':`<div class="where">${esc(placeT(cur().cell))} 입고</div>`}<h3>QR 없는 박스</h3><div class="chips big2">${['의류','비의류'].map(x=>`<button class="${s.c==x?'on':''}" data-a="nlC" data-v="${x}">${x}</button>`).join('')}</div>
-  ${s.c?`<div class="chips">${SEASONS.map(x=>`<button class="${s.s==x?'on':''}" data-a="nlS" data-v="${x}">${x}</button>`).join('')}</div>`:''}
-  ${s.s&&kindsOf(s.c,s.s).length>1?`<div class="chips">${kindsOf(s.c,s.s).map(x=>`<button class="${s.k==x?'on':''}" data-a="nlK" data-v="${x}">${x}</button>`).join('')}</div>`:''}
+  <div class="chips c4">${SEASONS.map(x=>`<button class="${s.s==x?'on':''}" data-a="nlS" data-v="${x}" ${s.c?'':'disabled'}>${x}</button>`).join('')}</div>
+  ${kindRow(s.c,s.s,s.k,'nlK')}
   <div class="line"><div class="l">박스 수<small>${left}박스까지</small></div><div class="stp"><button data-a="nlN" data-v="-1">−</button><b>${s.n}</b><button data-a="nlN" data-v="1">+</button></div></div>
   <div class="row"><button class="btn sm" data-a="x">닫기</button>${moreCells(s)?`<button class="btn" data-a="nlOk" data-v="one" ${s.s&&s.k?'':'disabled'}>이 칸만</button><button class="btn pri" data-a="nlOk" data-v="all" ${s.s&&s.k?'':'disabled'}>${S.job.list.length}칸 모두</button>`:`<button class="btn pri" data-a="nlOk" data-v="one" ${s.s&&s.k?'':'disabled'}>넣기</button>`}</div>`}
  if(s.kind=='lot'){const n=S.job.list.length,bx=whole(s.bx),qt=whole(s.qt);
