@@ -46,7 +46,7 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1}
 .sw input{width:22px;height:22px}
 /* 라벨 (화면 미리보기: 컨테이너 폭 기준) */
 .L{width:100%;height:100%;padding:8.1cqw;font-family:'Noto Sans KR',sans-serif;color:#000}
-.L .g{width:100%;height:100%;display:grid;grid-template-columns:31% minmax(0,1fr);grid-template-rows:minmax(0,8fr) minmax(0,10fr) minmax(0,19fr) minmax(0,24fr) minmax(0,22fr) minmax(0,15fr);gap:.45cqw;background:#000;border:.45cqw solid #000}
+.L .g{width:100%;height:100%;display:grid;grid-template-columns:31% minmax(0,1fr);grid-template-rows:minmax(0,8fr) minmax(0,10fr) minmax(0,19fr) minmax(0,19fr) minmax(0,21fr) minmax(0,21fr);gap:.45cqw;background:#000;border:.45cqw solid #000}
 .L .c{background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;line-height:1;white-space:nowrap}
 .L .t{grid-column:1/3;font-size:5.6cqw;font-weight:900}
 .L .d{font-size:6cqw;font-weight:900;justify-content:flex-start;padding-left:3cqw;letter-spacing:.3cqw}
@@ -55,10 +55,10 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1}
 .L .no{font-size:3.9cqw;font-weight:900;letter-spacing:.2cqw}
 .L .src{grid-row:4/6;writing-mode:vertical-rl;text-orientation:upright;font-size:15cqw;font-weight:900;letter-spacing:2cqw}
 .L .big{font-size:19cqw;font-weight:900}
-.L .sea{font-size:16.5cqw;font-weight:900}
 .L .mid{font-size:14cqw;font-weight:900}
 .L .w{font-size:4.2cqw;font-weight:700;align-items:flex-start;justify-content:flex-start;padding:2cqw} /* 이름은 왼쪽 위에 작게, 나머지는 매직으로 쓸 자리 */
 .L .memo{grid-column:1/3}
+.L .half{grid-column:1/3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.45cqw}
 </style>
 </head>
 <body>
@@ -2410,12 +2410,12 @@ function label(n, o) {
   const w = t => `<div class="c w">${t}</div>`;
   const low = `<div class="c src">${esc(o.src)}</div>
     <div class="c"><span class="big">${esc(o.cat)}</span></div>
-    ${o.src === '기업' ? w('기업명') + w('종류') + w('수량') : `<div class="c"><span class="mid">${esc(o.kind)}</span></div><div class="c w memo">메모</div>`}`;
+    ${o.src === '기업' ? w('기업명') + `<div class="half">${w('종류') + w('수량')}</div>` : `<div class="c"><span class="mid">${esc(o.kind)}</span></div><div class="c w memo">메모</div>`}`;
   return `<div class="L"><div class="g">
     <div class="c t">굿윌스토어 구리점</div>
     <div class="c qc">${qrSvg(code(n))}<div class="no">${code(n)}</div></div>
     <div class="c d">${yr}.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.</div>
-    <div class="c"><span class="sea">${esc(o.season)}</span></div>
+    <div class="c"><span class="big">${esc(o.season)}</span></div>
     ${low}
   </div></div>`;
 }
