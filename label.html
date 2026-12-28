@@ -47,8 +47,8 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1}
 .sw input{width:22px;height:22px}
 /* 라벨 (화면 미리보기: 컨테이너 폭 기준) */
 .L{width:100%;height:100%;padding:8.1cqw;font-family:'Noto Sans KR',sans-serif;color:#000}
-.L .g{width:100%;height:100%;display:grid;grid-template-columns:31% minmax(0,1fr);grid-template-rows:minmax(0,8fr) minmax(0,10fr) minmax(0,19fr) minmax(0,19fr) minmax(0,21fr) minmax(0,21fr);gap:.45cqw;background:#000;border:.45cqw solid #000}
-.L .c{background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;line-height:1;white-space:nowrap}
+.L .g{width:100%;height:100%;display:grid;grid-template-columns:31% minmax(0,1fr);grid-template-rows:minmax(0,8fr) minmax(0,10fr) minmax(0,19fr) minmax(0,19fr) minmax(0,21fr) minmax(0,21fr);border:solid #000;border-width:.45cqw 0 0 .45cqw} /* 선은 틈이 아니라 테두리로: 배율이 달라도 굵기가 모두 같아요 */
+.L .c{background:#fff;border:solid #000;border-width:0 .45cqw .45cqw 0;display:flex;align-items:center;justify-content:center;overflow:hidden;line-height:1;white-space:nowrap}
 .L .t{grid-column:1/3;font-size:5.6cqw;font-weight:900}
 .L .d{font-size:6cqw;font-weight:900;justify-content:flex-start;padding-left:3cqw;letter-spacing:.3cqw}
 .L .qc{grid-row:2/4;flex-direction:column;gap:1.5cqw}
@@ -59,7 +59,9 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1}
 .L .mid{font-size:14cqw;font-weight:900}
 .L .w{font-size:4.2cqw;font-weight:700;align-items:flex-start;justify-content:flex-start;padding:2cqw} /* 이름은 왼쪽 위에 작게, 나머지는 매직으로 쓸 자리 */
 .L .memo{grid-column:1/3}
-.L .half{grid-column:1/3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.45cqw}
+.L .half{grid-column:1/3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+/* 글꼴이 아래로 처져 있어서, 눈에 보이는 글자가 칸 가운데 오게 조금 옮겨요 (ink.js로 잼) */
+.L .big,.L .mid,.L .t span,.L .d span,.L .src span{position:relative}.L .big{top:-.057em}.L .mid{top:-.028em}.L .t span{top:-.06em}.L .d span{top:-.077em}.L .src span{top:.047em;left:.032em}.L .qc{padding-bottom:1.4cqw}
 </style>
 </head>
 <body>
@@ -2410,13 +2412,13 @@ function label(n, o) {
   const yr = new Date().getFullYear();
   // 개인과 기업은 칸 자리와 선이 똑같고, 아래 두 줄에 쓰는 내용만 달라요
   const w = t => `<div class="c w">${t}</div>`;
-  const low = `<div class="c src">${esc(o.src)}</div>
+  const low = `<div class="c src"><span>${esc(o.src)}</span></div>
     <div class="c"><span class="big">${esc(o.cat)}</span></div>
     ${o.src === '기업' ? w('기업명') + `<div class="half">${w('종류') + w('수량')}</div>` : `<div class="c"><span class="mid">${esc(o.kind)}</span></div><div class="c w memo">메모</div>`}`;
   return `<div class="L"><div class="g">
-    <div class="c t">굿윌스토어 구리점</div>
+    <div class="c t"><span>굿윌스토어 구리점</span></div>
     <div class="c qc">${qrSvg(code(n))}<div class="no">${code(n)}</div></div>
-    <div class="c d">${yr}.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.</div>
+    <div class="c d"><span>${yr}.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.</span></div>
     <div class="c"><span class="big">${esc(o.season)}</span></div>
     ${low}
   </div></div>`;
