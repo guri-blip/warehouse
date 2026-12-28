@@ -129,7 +129,7 @@
 
   function keypad(on) {
     let v = ''; const el = document.createElement('div'); el.className = 'np';
-    el.innerHTML = `<div><span>QR 아래 번호를 치세요</span><b></b><div class="g">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '지움', 0, '확인'].map(k => `<button data-n="${k}" ${k == '확인' ? 'style="background:#1f4fd6;color:#fff;font-size:22px"' : k == '지움' ? 'style="font-size:20px"' : ''}>${k}</button>`).join('')}</div><button data-n="닫기" style="min-height:50px;font-size:18px">닫기</button></div>`;
+    el.innerHTML = `<div><span>QR 아래 번호를 치세요</span><b></b><div class="g">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '지움', 0, '확인'].map(k => `<button data-n="${k}" ${k == '확인' ? 'style="background:var(--mode,#1f4fd6);color:#fff;font-size:22px"' : k == '지움' ? 'style="font-size:20px"' : ''}>${k}</button>`).join('')}</div><button data-n="닫기" style="min-height:50px;font-size:18px">닫기</button></div>`;
     const show = () => { el.querySelector('b').textContent = 'G' + v.padStart(7, '·'); };
     el.addEventListener('click', e => {
       const b = e.target.closest('[data-n]'); if (!b) return; const k = b.dataset.n;
