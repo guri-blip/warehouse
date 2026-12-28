@@ -53,7 +53,7 @@
 .np button{min-height:60px;border:0;border-radius:12px;background:#f3f4f6;font:800 26px "Noto Sans KR",sans-serif;color:inherit}`;
   document.head.append(css);
 
-  const readG = t => { const x = /G\d{7}/.exec(String(t).toUpperCase()); return x ? x[0] : null; };
+  const readG = t => { const x = /[GT]\d{7}/.exec(String(t).toUpperCase()); return x ? x[0] : null; };
   const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
   function decode(src, sw, sh, box, max) { // box: 가운데에서 읽을 넓이 비율
     const side = Math.min(sw, sh) * box, w = box < 1 ? side : sw, h = box < 1 ? side : sh, k = Math.min(1, max / Math.max(w, h));
@@ -157,5 +157,5 @@
   }
 
   const kindIn = (c, k) => c == '의류' && k == '혼합' ? '의류혼합' : k;
-  window.W = { api, uid, beep, wake, scan, keypad, backKey, store, KEY, kindIn, num: q => +String(q).slice(1), code: n => 'G' + String(n).padStart(7, '0') };
+  window.W = { api, uid, beep, wake, scan, keypad, backKey, store, KEY, kindIn, num: q => +String(q).slice(1) + (String(q)[0] == 'T' ? 9e7 : 0), /* T = 테스트 QR, Code.gs 의 num 과 같게 */ code: n => 'G' + String(n).padStart(7, '0') };
 })();

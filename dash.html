@@ -172,7 +172,7 @@ tr.un td{color:var(--sub);text-decoration:line-through}tr.un td:last-child{text-
 .stp{display:flex;align-items:center;gap:6px}.stp button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:22px;font-weight:900}.stp b{min-width:2.4em;text-align:center;font-size:20px}
 .box2{border:1.5px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;background:var(--card)}
 .er{background:#fdecec;color:#8f1c22;border-radius:10px;padding:9px 12px;font-weight:700;margin:0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;border-radius:12px;padding:12px 20px;font-weight:700;z-index:30;max-width:92vw}
+.tst{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;background:#fff7ed;border:2px dashed #c2410c;color:#7c2d12;border-radius:14px;padding:10px 16px;font-size:16px}.tst[hidden]{display:none}.tst b{font-size:18px}.tst .bt{margin-left:auto}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;border-radius:12px;padding:12px 20px;font-weight:700;z-index:30;max-width:92vw}
 @media(max-width:700px){.nav{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(6,1fr)}.nav button{padding:4px 2px;font-size:15px;grid-column:span 2}.nav button:nth-child(n+4){grid-column:span 3}
 .plan,.big .plan{--rh:31px;--lb:28px;--ai:12px;--va:16px;--lw:36px}.plan small{display:none}.big .hz>b,.big .hk>b,.big .vz>b{font-size:15px}.big .hr>*,.big .vc>*{font-size:11px}.plan .e,.big .plan .e{font-size:12px;letter-spacing:-.8px}.wmf,.big .wmf{--va:24px;--lb:18px}.wmf .hr>*{font-size:9px!important;letter-spacing:-.6px}.plan .wc,.big .plan .wc{font-size:11px;letter-spacing:-.5px}.side{font-size:12px;white-space:nowrap}.wc{font-size:10px}.big .wm{gap:5px}
 .cat3{gap:6px}.cat3 button{padding:8px}.cat3 .k{font-size:15px}.cat3 .v{font-size:22px}.cat3 .v small{display:block;margin:0;font-size:13px}.res th:last-child,.res td:last-child{display:none}.hist td{padding:6px 4px}.cat3 .s{font-size:12px}
@@ -241,6 +241,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <header><div class="hd"><h1>구리 물류</h1><nav class="nav" id="nav" aria-label="화면"></nav><div class="seg" role="group" aria-label="창고" id="whSeg"></div><div class="scp" id="scp"></div></div>
 <div class="avg"><div id="avg" style="display:contents"></div><div class="rt"><span class="upd" id="upd"></span><button class="adm" id="adm" data-a="adm">관리자</button></div></div></header>
 <main>
+<div id="tst" class="tst" hidden></div>
 <div data-tab="plan"><div class="pg"><section class="card pk"><div><h2>찾기</h2><input id="pq" type="search" placeholder="QR 번호, 업체, A03" aria-label="도면에서 찾기"></div><div id="planF" style="display:contents"></div></section><section class="card big mp2" id="planB"></section></div></div>
 <div data-tab="today" hidden>
   <div class="t4" id="tiles"></div>
@@ -390,7 +391,8 @@ const boxes1 = g => isB(g) ? (g.bx || 0) * g.n : g.n;
 const each = g => { const t = [g.s, catOf(g), kindOf(g)].join('|'); return QM[g.o + '|' + t] || QM['개인|' + t] || 0; };
 const pts1 = g => isB(g) ? (g.qt || 0) * g.n : each(g) * g.n;
 const boxN = gs => gs.reduce((a, g) => a + boxes1(g), 0);
-const label = g => g.q && !g.k ? g.q : isB(g) ? `기업 ${g.c}${g.kd ? ` (${g.kd})` : ''}${g.co ? ' · ' + g.co : ''}` : g.k === '기업기증' ? `기업기증${g.co ? ' · ' + g.co : ''}` : `${g.o === '기업' ? '기업 ' : ''}${g.s} ${catOf(g) === '의류' ? '의류 ' : ''}${kindOf(g)}`;
+const isT = g => /^T\d/.test(g.q || ''); // 테스트 QR 박스
+const label = g => (isT(g) ? '테스트 ' : '') + label0(g), label0 = g => g.q && !g.k ? g.q : isB(g) ? `기업 ${g.c}${g.kd ? ` (${g.kd})` : ''}${g.co ? ' · ' + g.co : ''}` : g.k === '기업기증' ? `기업기증${g.co ? ' · ' + g.co : ''}` : `${g.o === '기업' ? '기업 ' : ''}${g.s} ${catOf(g) === '의류' ? '의류 ' : ''}${kindOf(g)}`;
 /* Code.gs의 keyOf·sig와 같아야 저장이 돼요 */
 const sig = L => L.map(b => [b.q || '', b.o, b.s, b.k, b.co || '', b.x || '', ...(isB(b) ? [b.c, b.kd || '', b.bx || '', b.qt || ''] : []), b.d || ''].join('|')).sort().join(';');
 const cnt = g => isB(g) && !g.bx ? '박스 수 모름' : nf(boxes1(g)) + '박스';
@@ -634,7 +636,7 @@ async function undo(id, btn) {
 }
 
 function render() {
-  if (!D) return; shell(); if (S.tab === 'today') { todo(); tiles(); days(); mix(); tables(); subs(); } if (S.tab === 'plan') plan(); if (S.tab === 'find') find(); if (S.tab === 'log') logPage(); if (!ED) dialog();
+  if (!D) return; shell(); tests(); if (S.tab === 'today') { todo(); tiles(); days(); mix(); tables(); subs(); } if (S.tab === 'plan') plan(); if (S.tab === 'find') find(); if (S.tab === 'log') logPage(); if (!ED) dialog();
   const n = new Date(D.now); document.getElementById('upd').textContent = `${md(TODAY)}(${WD[TODAY.getDay()]}) ${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')} 기준`;
 }
 async function refresh() {
@@ -643,7 +645,17 @@ async function refresh() {
 document.getElementById('whSeg').addEventListener('click', e => { const b = e.target.closest('button[data-wh]'); if (!b) return; S.wh = b.dataset.wh; try { localStorage.setItem('dash-wh', S.wh); } catch (er) {} render(); });
 const openRow = (row, cell = null) => { if (ED && ED.busy) return; ED = null; nav({ row, cell }); };
 const shut = () => { if (ED && ED.busy) return; ED = null; put({ row: null, cell: null }); };
+/* 테스트 QR 기록이 있을 때만 맨 위에 알림과 지우기 단추 */
+function tests() {
+  const n = Object.values(D.inv).flat().filter(isT).reduce((a, g) => a + g.n, 0), e = $('tst'); e.hidden = !D.tests && !n; if (e.hidden) return;
+  if (!e.querySelector('[data-sure]')) e.innerHTML = `<b>테스트 QR 기록이 들어 있어요</b><span>${n ? `창고에 테스트 박스 ${nf(n)}개 · ` : ''}숫자에 함께 세고 있어요</span><button class="bt" data-a="tclr">테스트 기록 모두 지우기</button>`;
+}
 const ACT = {
+  async tclr(b) {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 지울까요? 되돌릴 수 없어요'; b.classList.add('out'); setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.sure; tests(); } }, 5000); return; }
+    b.disabled = true; b.textContent = '지우는 중…'; const r = await W.api('testClear'); delete b.dataset.sure;
+    if (r.ok) { take(r); LOG = null; BOX = null; render(); if (S.tab === 'log') loadLog(); toast('테스트 기록을 모두 지웠어요. 실제 기록은 그대로예요'); } else { tests(); toast(r.msg); }
+  },
   nav(b) { const v = b.dataset.v, keep = b.dataset.keep; if (keep && v === 'find') S.q = S.pq; if (keep && v === 'plan') S.pq = S.q; nav({ tab: v, row: null, cell: null, ...(keep ? {} : { cat: '', season: '', kind: '', q: '', pq: '', sr: '', zs: [...ZS] }) }, true); boxes(); if (v === 'log' && !LOG) loadLog(); },
   cat(b) { S.cat = b.dataset.v; put({ kind: kindsFor().has(S.kind) ? S.kind : '' }); }, sea(b) { S.season = b.dataset.v; put({ kind: kindsFor().has(S.kind) ? S.kind : '' }); }, kind(b) { put({ kind: S.kind === b.dataset.v ? '' : b.dataset.v }); },
   zone(b) { const z = b.dataset.v, one = S.zs.length === 3; let L = !z ? [...ZS] : one ? [z] : S.zs.includes(z) ? S.zs.filter(x => x !== z) : ZS.filter(x => x === z || S.zs.includes(x)); if (!L.length) L = [...ZS]; put({ zs: L, sr: '' }); },
