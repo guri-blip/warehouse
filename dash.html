@@ -351,7 +351,7 @@ function planHTML(zs, big) {
   const nm = (wh, r) => `<b class="${hot(wh, [r])}">${r}<small>열</small></b>`, AI = '<div class="ai"></div>';
   const go = (at, r) => `role="button" tabindex="0" aria-label="${r}열 정면 배치도" data-row="${at}|${r}"`;
   const head = (name, bs) => { const c = bs.reduce((a, x) => a + x.c, 0), n = bs.reduce((a, x) => a + SL(x.b), 0); return `<h3>${name}<span>찬 칸 ${nf(c)} / ${nf(n)} (${Math.round(c / n * 100)}%)</span></h3>`; };
-  const pochon = g => { const wa = '포천' + g, low = g === 'A' ? 'AA' : 'BB', n = SL(blockFill.포천.find(x => x.b[1] === low).b) / 3, half = Math.ceil(n / 2);
+  const pochon = g => { const wa = '포천' + g, low = g === 'A' ? 'AA' : 'BB', n = SL(blockFill.포천.find(x => x.b[1] === low).b) / 3, half = 6; // 출입문은 AA·BB 모두 6번과 7번 사이
     const row = (r, a = 1, b = 10, d = down(r)) => `<div class="hz ${dm(wa, r)}" ${go(wa, r)} ${tip('포천', [r])}>${nm('포천', r)}<div class="hr">${strip(`${wa}-${r}`, 3, a, b, !d, d ? 'top' : 'bottom')}${r === 'ZZ' ? '<s></s>' : ''}</div></div>`;
     const pr = L => `<div class="pr">${L.join('')}</div>`, L = PAIRS[g].map(rs => pr(rs.map(r => row(r))));
     if (g === 'B') L.push(`<div class="zr">${pr([row('Z'), row('ZZ', 1, 8, true)])}${AI}${pr([row('ZZ', 9, 16, false)])}<div class="wc"><span>${WC}화장실</span></div></div>`);
@@ -498,7 +498,7 @@ function front(I, a, b) {
 function dialog() {
   if (!S.row) { $('ov').innerHTML = ''; document.body.style.overflow = ''; return; }
   const I = rowInfo(), codes = []; for (let p = 1; p <= I.n; p++) for (let t = 1; t <= I.T; t++) codes.push(I.code(p, t));
-  const gs = codes.flatMap(c => D.inv[c] || []), sum = (n, L) => { const a = agg(L); return L.length ? `<span>${n} <b>${nf(a.b)}박스</b> · ${qtyTxt(a)}${unk(a) ? ` (${unk(a)})` : ''}</span>` : ''; }, half = I.n === 10 ? 6 : Math.ceil(I.n / 2);
+  const gs = codes.flatMap(c => D.inv[c] || []), sum = (n, L) => { const a = agg(L); return L.length ? `<span>${n} <b>${nf(a.b)}박스</b> · ${qtyTxt(a)}${unk(a) ? ` (${unk(a)})` : ''}</span>` : ''; }, half = I.n === 10 || I.r === 'BB' ? 6 : Math.ceil(I.n / 2);
   const used = codes.filter(c => D.inv[c]).length, pane = $('ov').querySelector('.mask'), top = pane ? pane.scrollTop : 0;
   $('ov').innerHTML = `<div class="mask" data-a="shut"><div class="dlg" role="dialog" aria-modal="true" aria-label="${I.r}열 정면 배치도"><div class="dh"><h2>${I.name} ${I.r}열</h2>${used / codes.length >= .9 ? '<span class="tag">90% 넘게 찼어요</span>' : '<i class="sp"></i>'}${I.prev ? `<button class="bt" data-a="row" data-v="${I.w}|${I.prev}">← ${I.prev}열</button>` : ''}${I.next ? `<button class="bt" data-a="row" data-v="${I.w}|${I.next}">${I.next}열 →</button>` : ''}<button class="bt" data-a="close">닫기</button></div>
   <div class="sum"><span>찬 칸 <b>${used} / ${codes.length}</b></span>${sum('의류', gs.filter(g => catOf(g) === '의류'))}${sum('비의류', gs.filter(g => catOf(g) === '비의류'))}${sum('기업기증', gs.filter(g => catOf(g) === '모름'))}</div>

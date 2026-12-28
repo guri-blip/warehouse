@@ -207,7 +207,8 @@ const code=(r,p,t)=>`${r}${pad2(p)}-${t}`;
 const full=(wh,c)=>`${wh}-${c}`;
 const place=fc=>{const m=/^(.+)-([A-Z]+)(\d+)-(\d)$/.exec(fc);return{wh:WH[m[1]].name,w:m[1],r:m[2],p:+m[3],t:+m[4],at:`${m[2]}열 ${+m[3]}번 ${m[4]}단`}};
 const placeT=fc=>{const p=place(fc);return `${p.wh} ${p.at}`};
-const parts=n=>n>10?[[1,Math.ceil(n/2)],[Math.ceil(n/2)+1,n]]:[[1,n]];
+/* 둘로 나뉜 열: AA·BB는 출입문이 6번과 7번 사이, ZZ(16칸)는 8칸씩. dash.html도 같아요 */
+const parts=n=>{const h=n<16?6:8;return n>10?[[1,h],[h+1,n]]:[[1,n]]};
 
 /* ---------- 상태 ---------- */
 let S={worker:'',workers:[],labels:[],wh:'포천A',inv:{},log:[],scr:'load',mode:'in',view:null,sel:[],job:null},at=0,busy=false;
