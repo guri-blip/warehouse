@@ -151,7 +151,8 @@ input,select{font:inherit;font-size:20px;padding:12px;border:2px solid var(--lin
 .palette{position:sticky;bottom:0;background:var(--bg);padding-top:6px;display:flex;flex-direction:column;gap:6px}
 .palette .chips button{min-height:46px;font-size:17px;padding:0 11px}
 /* 주소표시줄이 있는 실제 높이에 맞추기: 도면·정면도·파렛트가 남은 높이만큼만 차지해요 */
-.s-map #app,.s-rack #app,.s-fill #app,.s-confirm #app{height:100dvh}
+.s-map #app,.s-rack #app,.s-fill #app,.s-confirm #app,.s-outReview #app{height:100dvh}
+.s-outReview #app>*{flex:none}.s-outReview #app>.outl{flex:0 1 auto;min-height:70px;overflow-y:auto}.s-outReview #app>.grow{flex:1 1 0} /* 칸이 많으면 목록만 밀어서 봐요 */
 .s-map .top,.s-map .guide,.s-rack .top,.s-rack .guide,.s-fill .top{flex:none}
 .s-rack .rack{flex:3 1 200px;min-height:0;max-height:340px;display:flex;flex-direction:column}.s-rack .tier{flex:1 1 0;min-height:0}.s-rack .cell{min-height:46px}.s-rack .nums{flex:none}.s-rack .grow{flex:0 1 auto}
 .s-fill .pal{flex:1 1 auto;min-height:0;max-height:330px;grid-template-rows:repeat(3,minmax(0,1fr))}.s-fill .box{min-height:58px}
@@ -196,8 +197,8 @@ const LOT='종이박스',isLot=b=>b.k==LOT; // 기업기증 묶음: bx 박스 �
 const solo=a=>a.filter(b=>!isLot(b)),lotsOf=a=>a.filter(isLot);
 const nf=n=>Number(n).toLocaleString('ko-KR');
 const whole=v=>{const n=parseInt(String(v??'').replace(/[^0-9]/g,''),10);return n>0?n:null};
-const lotAmt=(bx,qt)=>[bx?nf(bx)+'박스':'',qt?nf(qt)+'점':''].filter(Boolean).join(' ');
-const amount=a=>{const n=solo(a).length+lotsOf(a).reduce((s,b)=>s+(b.bx||0),0),q=lotsOf(a).reduce((s,b)=>s+(b.bx?0:b.qt||0),0);return [n?nf(n)+'박스':'',q?nf(q)+'점':''].filter(Boolean).join(' + ')||'0박스'};
+const lotAmt=(bx,qt)=>[bx?nf(bx)+'박스':'',qt?nf(qt)+'개':''].filter(Boolean).join(' ');
+const amount=a=>{const n=solo(a).length+lotsOf(a).reduce((s,b)=>s+(b.bx||0),0),q=lotsOf(a).reduce((s,b)=>s+(b.bx?0:b.qt||0),0);return [n?nf(n)+'박스':'',q?nf(q)+'개':''].filter(Boolean).join(' + ')||'0박스'};
 const kindsOf=(c,s)=>c=='의류'?(s=='겨울'?['의류혼합','외투']:['의류혼합']):KINDS[s].filter(k=>k!='의류혼합'&&k!='외투');
 /* 종류 줄: 하나뿐이어도 늘 보여 줘서 화면이 늘었다 줄었다 하지 않아요 */
 const kindRow=(c,se,k,a)=>`<div class="chips c3">${c&&se?kindsOf(c,se).map(x=>`<button class="${k==x?'on':''}" data-a="${a}" data-v="${x}">${W.kindShow(x)}</button>`).join(''):'<p>계절을 고르면 종류가 나와요</p>'}</div>`;
@@ -212,6 +213,8 @@ const corpOf=b=>`기업기증${b.co?'('+b.co+')':''}${b.q?` ${W.grp(b)||'비의�
 const code=(r,p,t)=>`${r}${pad2(p)}-${t}`;
 const full=(wh,c)=>`${wh}-${c}`;
 const place=fc=>{const m=/^(.+)-([A-Z]+)(\d+)-(\d)$/.exec(fc);return{wh:WH[m[1]].name,w:m[1],r:m[2],p:+m[3],t:+m[4],at:`${m[2]}열 ${+m[3]}번 ${m[4]}단`}};
+// 저장된 글의 칸 이름(포천A-C03-1, C03-1)을 말로: 포천 A동 C열 3번 1단. 같은 열이 이어지면 열은 한 번만
+const say2=t=>{let was='';return String(t).replace(/(?:(포천A|포천B|월문)-)?\b([A-Z]{1,2})(\d\d)-(\d)\b/g,(m,w,r,p,n)=>{const h=(w?WH[w].name+' ':'')+r+'열 ',same=h==was;was=h;return (same?'':h)+`${+p}번 ${n}단`})};
 const placeT=fc=>{const p=place(fc);return `${p.wh} ${p.at}`};
 /* 둘로 나뉜 열: AA는 출입문 위 6칸·아래 6칸, BB는 위 8칸·아래 6칸(위가 1번), ZZ(16칸)는 8칸씩 두 줄. dash.html도 같아요 */
 const parts=n=>{const h=n<16?n-6:8;return n>10?[[1,h],[h+1,n]]:[[1,n]]};
@@ -268,7 +271,7 @@ async function send(){
  busy=true;wait('저장하는 중이에요…');const r=await W.api('save',{...last.body,rid:last.rid});busy=false;wait();
  if(r.ok){apply(r);last=null;S.lastId=r.id;S.sel=[];if(S.mode=='move')S.job=null;beep(true);go('done');return}
  beep(false);
- if(r.conflict){apply(r);last=null;S.sel=[];if(S.mode=='out')S.job={cells:{},dest:''};else if(S.mode=='in'){S.job.list.forEach(j=>{j.old=boxes(j.cell).slice();j.add=j.add.filter(b=>!b.q||!whereQ(b.q));while(room(j)<0){const i=j.add.findLastIndex(b=>!isLot(b));if(i<0)break;j.add.splice(i,1)}});go('fill');openSheet('err',{msg:r.msg});return}else if(S.mode!='init')S.job=null;go('rack')}
+ if(r.conflict){apply(r);last=null;S.sel=[];if(S.mode=='out')S.job={dest:''};else if(S.mode=='in'){S.job.list.forEach(j=>{j.old=boxes(j.cell).slice();j.add=j.add.filter(b=>!b.q||!whereQ(b.q));while(room(j)<0){const i=j.add.findLastIndex(b=>!isLot(b));if(i<0)break;j.add.splice(i,1)}});go('fill');openSheet('err',{msg:r.msg});return}else if(S.mode!='init')S.job=null;go('rack')}
  openSheet('err',{msg:r.msg,retry:!!(r.net||r.retry)});
 }
 function canUndo(e){
@@ -400,7 +403,7 @@ function rackHTML(opt){
  h+=`<div class="nums"><div class="bays" style="border-color:transparent">${bayOf.map(b=>`<div class="bay">${b.map(p=>`<span><i class="no_${S.sel.some(c=>place(c).p==p)?' on':''}">${p}</i></span>`).join('')}</div>`).join('')}</div></div>`;
  return `<div class="rack">${h}</div>`;
 }
-const cellN=a=>{const n=solo(a).length+lotsOf(a).reduce((s,b)=>s+(b.bx||0),0);return n?nf(n):nf(lotsOf(a).reduce((s,b)=>s+(b.qt||0),0))+'점'};
+const cellN=a=>{const n=solo(a).length+lotsOf(a).reduce((s,b)=>s+(b.bx||0),0);return n?nf(n):nf(lotsOf(a).reduce((s,b)=>s+(b.qt||0),0))+'개'};
 function cellHTML(fc,opt){
  const arr=opt.draft?(opt.draft[fc]||[]):boxes(fc);
  const [a,b]=cellLabel(arr,opt.kind);let cls='cell';
@@ -449,12 +452,14 @@ SCR.rack=()=>{
 
 /* 입고: 고른 칸을 하나씩 채우고, 저장은 한 번에. S.job={list:[{cell,old,add}],i} */
 const cur=()=>S.job.list[S.job.i],room=j=>CAP-solo(j.old).length-solo(j.add).length;
+// 박스 그림의 글씨: 개인은 계절·의류/비의류·종류, 기업은 분류와 적은 종류(없으면 기업명)
+const boxT=b=>b.o=='기업'?`기업 ${esc(W.grp(b)||'비의류')}<br>${esc((b.kd||b.co||'기증').slice(0,7))}`:`${b.s} ${b.k=='의류혼합'||b.k=='외투'?'의류':'비의류'}<br>${W.kindShow(b.k)}`;
 function palHTML(j){
  const grid=[[],[],[]],arr=solo([...j.old,...j.add]);
  ORDER.forEach(([r,c],i)=>{grid[r][c]=i});
  let h='';
  for(let r=0;r<3;r++)for(let c=0;c<2;c++){const i=grid[r][c],b=arr[i],k=j.add.indexOf(b);
-  if(b)h+=`<button class="box f${k>=0?' new':''}" data-a="rmBox" data-v="${k}">${b.o=='기업'?'기업<br>기증':`${b.s}<br>${shortK(b.k)}`}<small>${b.q?'…'+b.q.slice(-4):'QR 없음'}</small></button>`;
+  if(b)h+=`<button class="box f${k>=0?' new':''}" data-a="rmBox" data-v="${k}">${boxT(b)}<small>${b.q?'…'+b.q.slice(-4):'QR 없음'}</small></button>`;
   else h+=`<div class="box${i==arr.length?' next':''}"><span class="o">${i+1}</span></div>`;}
  return `<div class="pal">${h}</div>`;
 }
@@ -473,28 +478,16 @@ SCR.fill=()=>{
  :`<button class="btn pri" data-a="saveIn" ${all.length?'':'disabled'}>${all.length?`${many?done+'칸 · ':''}새로 ${amount(all)} 저장`:'박스를 넣어 주세요'}</button>`}`;
 };
 
-/* 출고 */
-function outLines(c){
- const j=S.job.cells[c],arr=boxes(c),qr=arr.filter(b=>b.q),groups={};
- solo(arr).filter(b=>!b.q).forEach(b=>{const k=b.o=='기업'?'기업기증':nameOf(b);groups[k]=(groups[k]||0)+1});
- return {qr,groups,j,lots:lotsOf(arr)};
-}
-// 위에 쌓인 것부터: 아직 안 찍은 QR 중 번호가 가장 큰 자리
-function topQR(c){const a=solo(boxes(c)),j=S.job.cells[c];for(let i=a.length-1;i>=0;i--)if(a[i].q&&!j.scan.includes(a[i].q))return i;return -1}
-const lotOut=(j,i,b)=>j.lot[i]||{bx:b.bx,qt:b.qt};
+/* 출고: 늘 칸을 통째로 빼요(루이 12-29). 일부가 남으면 입고에서 다시 넣어요 */
 SCR.outReview=()=>{
- const J=S.job;
- const cards=S.sel.map(c=>{const {qr,groups,j,lots}=outLines(c),t=topQR(c);
-  return `<div class="card"><div class="row" style="font-weight:800;font-size:22px">${esc(placeT(c))}</div>
-  ${qr.length?`<div class="line"><div class="l">QR 박스 ${qr.length}개<small>찍은 것 ${j.scan.length}개${j.scan.length?' · '+j.scan.map(q=>'…'+q.slice(-4)).join(' '):''}${t>=0?`<br>위에서부터 · ${t+1}번 (${POS[t]})`:''}</small></div><button class="btn sm pri" data-a="scanOut" data-v="${c}" ${j.scan.length<qr.length?'':'disabled'}>찍기</button></div>`:''}
-  ${Object.entries(groups).map(([k,n])=>`<div class="line"><div class="l">${esc(k)}<small>QR 없음 · 있는 것 ${n}박스</small></div><div class="stp"><button data-a="oc" data-v="${c}|${esc(k)}|-1">−</button><b>${j.take[k]??n}</b><button data-a="oc" data-v="${c}|${esc(k)}|1">+</button></div></div>`).join('')}
-  ${lots.map((b,i)=>{const o=lotOut(j,i,b);return `<div class="line lotln"><div class="l">${esc(summary([{...b,bx:0,qt:0}]).trim())}<small>있는 것 ${lotAmt(b.bx,b.qt)} · 나가는 만큼 적어요</small></div>${['bx','qt'].filter(f=>b[f]).map(f=>`<label><input data-lo="${c}|${i}|${f}" inputmode="numeric" value="${o[f]||0}">${f=='bx'?'박스':'점'}</label>`).join('')}</div>`}).join('')}
-  </div>`}).join('');
- return `${topbar(`출고 확인 · ${S.sel.length}칸`,'','back')}
- ${cards}
- <button class="lnk" data-a="keypad" data-v="out">QR이 안 찍혀요 → 번호 치기</button>
+ const J=S.job,all=S.sel.flatMap(boxes);
+ return `${topbar('출고','','back')}
+ ${huge(S.view.wh,S.view.r)}
+ <div class="card outl">${S.sel.map(c=>`<div class="line"><div class="l">${place(c).p}번 ${place(c).t}단<small>${esc(summary(boxes(c)))}</small></div><b style="font-size:22px;white-space:nowrap">${amount(boxes(c))}</b></div>`).join('')}</div>
+ <p class="hint" style="margin:0">고른 칸에 있는 것을 모두 빼요<br>남은 박스는 입고에서 다시 넣어 주세요</p>
+ <div class="grow"></div>
  <div class="card"><b>어디로 가나요?</b><div class="dest" style="margin-top:8px">${DESTS.map(d=>`<button class="${J.dest==d?'on':''}" data-a="dest" data-v="${d}">${d}</button>`).join('')}</div></div>
- <button class="btn pri" data-a="saveOut" ${J.dest?'':'disabled'}>${J.dest?'출고 저장':'도착지를 골라 주세요'}</button>`;
+ <button class="btn pri" data-a="saveOut" ${J.dest?'':'disabled'}>${J.dest?`${amount(all)} 모두 빼기`:'도착지를 골라 주세요'}</button>`;
 };
 
 /* 저장 전에 크게 한 번 확인: S.cf={cells,n,note,ask,args:commit에 넘길 값} */
@@ -536,7 +529,7 @@ SCR.fix=()=>{
  const j=S.job;
  const g=j.groups.map((x,i)=>`<div class="line"><div class="l">${esc(x.label)}<small>QR 없음 · 원래 ${x.orig}박스</small></div><div class="stp"><button data-a="fx" data-v="${i}|-1">−</button><b>${x.n}</b><button data-a="fx" data-v="${i}|1">+</button></div></div>`).join('');
  const q=j.qr.map((x,i)=>`<div class="line"><div class="l">QR …${x.b.q.slice(-4)}<small>${esc(x.b.o=='기업'?corpOf(x.b):nameOf(x.b))}</small></div><button class="btn sm" style="${x.gone?'background:#fee2e2;border-color:#fca5a5':''}" data-a="fq" data-v="${i}">${x.gone?'없어요':'있어요'}</button></div>`).join('');
- const L=j.lots.map((x,i)=>`<div class="line lotln"><div class="l">${esc(summary([{...x.b,bx:0,qt:0}]).trim())}<small>원래 ${lotAmt(x.b.bx,x.b.qt)}</small></div>${x.gone?'':['bx','qt'].map(f=>`<label><input data-lf="${i}|${f}" inputmode="numeric" placeholder="모름" value="${x[f]||''}">${f=='bx'?'박스':'점'}</label>`).join('')}<button class="btn sm" style="${x.gone?'background:#fee2e2;border-color:#fca5a5':''}" data-a="fl" data-v="${i}">${x.gone?'없어요':'있어요'}</button></div>`).join('');
+ const L=j.lots.map((x,i)=>`<div class="line lotln"><div class="l">${esc(summary([{...x.b,bx:0,qt:0}]).trim())}<small>원래 ${lotAmt(x.b.bx,x.b.qt)}</small></div>${x.gone?'':['bx','qt'].map(f=>`<label><input data-lf="${i}|${f}" inputmode="numeric" placeholder="모름" value="${x[f]||''}">${f=='bx'?'박스':'개'}</label>`).join('')}<button class="btn sm" style="${x.gone?'background:#fee2e2;border-color:#fca5a5':''}" data-a="fl" data-v="${i}">${x.gone?'없어요':'있어요'}</button></div>`).join('');
  const total=j.groups.reduce((a,x)=>a+x.n,0)+j.qr.filter(x=>!x.gone).length;
  return `${placebar(j.cell,'고치기')}
  <div class="card">${L}${g}${q}${!g&&!q&&!L?'<p class="hint">빈칸이에요</p>':''}
@@ -552,7 +545,7 @@ SCR.done=()=>{
  const can=canUndo(e);
  return `${topbar(`${e.type} 저장했어요`,'')}
  <div class="ok">저장했어요</div>
- <div class="card" style="font-weight:700;font-size:20px">${esc(e.text)}${e.check?`<br><span class="tag">확인 필요</span>`:''}</div>
+ <div class="card" style="font-weight:700;font-size:20px">${esc(say2(e.text))}${e.check?`<br><span class="tag">확인 필요</span>`:''}</div>
  <div class="two"><button class="btn" data-a="again">같은 열 계속</button><button class="btn" data-a="toMap">도면으로</button></div>
  <button class="btn sm" data-go="home">처음으로</button>
  <div class="grow"></div>
@@ -562,7 +555,7 @@ SCR.done=()=>{
 /* 기록 */
 SCR.log=()=>{
  const rows=S.log.slice(0,40).map(e=>{const d=new Date(e.t);
-  return `<div class="line"><div class="l">${e.type} · ${esc(e.text)}<small>${pad2(d.getHours())}:${pad2(d.getMinutes())} · ${esc(e.who)}${e.reason?' · '+esc(e.reason):''}${e.dest?' · → '+esc(e.dest):''} ${e.check?'<span class="tag">확인 필요</span>':''} ${e.undone?'<span class="tag" style="background:#e5e7eb;color:#374151">취소됨</span>':''}</small></div>${canUndo(e)?`<button class="btn sm" data-a="undo" data-v="${e.id}">취소</button>`:''}</div>`}).join('');
+  return `<div class="line"><div class="l">${e.type} · ${esc(say2(e.text))}<small>${pad2(d.getHours())}:${pad2(d.getMinutes())} · ${esc(e.who)}${e.reason?' · '+esc(e.reason):''}${e.dest?' · → '+esc(e.dest):''} ${e.check?'<span class="tag">확인 필요</span>':''} ${e.undone?'<span class="tag" style="background:#e5e7eb;color:#374151">취소됨</span>':''}</small></div>${canUndo(e)?`<button class="btn sm" data-a="undo" data-v="${e.id}">취소</button>`:''}</div>`}).join('');
  return `${topbar('기록 보기','취소는 그 칸에 다른 기록이 생기기 전까지만 돼요')}
  <div class="card log">${rows||'<p class="hint">아직 기록이 없어요</p>'}</div>
 `;
@@ -601,11 +594,6 @@ function drawSheet(){
   h=`<h3>${esc(s.cell)} 나눠 넣기</h3><p class="hint" style="margin:0">${esc(S.job.s)} · 한 칸에 6박스까지</p>
   ${s.kinds.map(k=>`<div class="line"><div class="l">${esc(longK(k))}</div><div class="stp"><button data-a="spN" data-v="${esc(k)}|-1">−</button><b>${s.cnt[k]||0}</b><button data-a="spN" data-v="${esc(k)}|1">+</button></div></div>`).join('')}
   <div class="row"><button class="btn sm" data-a="x">닫기</button><button class="btn pri" data-a="spOk">${tot}박스로 정하기</button></div>`}
- if(s.kind=='qrwarn'){const c=s.list[0];
-  h=`<h3>잠깐만요</h3><div class="warn">${esc(c.cell)} 칸에 QR 박스 ${c.left}개가 아직 안 찍혔어요</div>
-  <button class="btn pri" data-a="qw" data-v="scan">지금 찍을게요</button>
-  <button class="btn" data-a="qw" data-v="stay">칸에 남아 있어요</button>
-  <button class="btn sm" data-a="qw" data-v="gone">같이 나갔어요 · 확인 필요로 저장</button>`}
  if(s.kind=='peek'){h=`<h3>${esc(s.cell)}</h3><div class="card" style="font-weight:700">${esc(summary(boxes(s.cell)))}</div><p class="hint" style="margin:0">꽉 찼어요 · 다른 칸을 골라 주세요</p><button class="btn sm" data-a="x">닫기</button>`}
  if(s.kind=='overwrite')h=`<h3>이미 기록이 있어요</h3><div class="warn">이 열에 박스 ${s.n}칸 기록이 있어요. 새로 칠한 대로 바꿀까요?</div><div class="row"><button class="btn sm" data-a="x">아니요</button><button class="btn pri" data-a="initForce">바꿀게요</button></div>`;
  $ov.innerHTML=`<div class="mask" data-a="maskx"><div class="sheet${s.kind=='lot'?' lt':''}">${h}</div></div>`;
@@ -615,7 +603,7 @@ function drawSheet(){
 /* ---------- 동작 ---------- */
 function startRack(r,p=0){S.view={wh:S.wh,r,p:+p||0};S.sel=[];
  if(S.mode=='init'){const {from,to,W}=viewCells(),cells={};for(let q=from;q<=to;q++)for(let t=1;t<=W.tiers;t++)cells[full(S.wh,code(r,q,t))]=1;S.job={cells,draft:{},c:'의류',s:'겨울',k:'의류혼합',lot:{co:'',g:'의류',bx:'',qt:''}}}
- if(S.mode=='out')S.job={cells:{},dest:''};
+ if(S.mode=='out')S.job={dest:''};
  go('rack');}
 const POS=['왼쪽 1단','오른쪽 1단','왼쪽 2단','오른쪽 2단','왼쪽 3단','오른쪽 3단'];
 const moreCells=s=>!s.fix&&S.mode=='in'&&S.job.list.length>1;
@@ -627,31 +615,7 @@ function scanNew(q){
  const m=l.o=='기업'?S.made[q]||{}:{},b={q,s:l.s,k:l.k,o:l.o};['co','g','kd','qt'].forEach(f=>{if(m[f])b[f]=m[f]});if(l.o=='기업'&&(l.k=='의류혼합'||l.k=='외투'))b.g='의류';else if(b.g=='의류')delete b.g; /* 의류·비의류는 라벨대로 */j.add.push(b);const at=n+1;if(room(j)<=0){const k=J.list.findIndex((x,i)=>i>J.i&&room(x)>0);if(k>=0)J.i=k}
  render();return{ok:true,msg:`${at}번 · ${l.o=='기업'?corpOf(b):nameOf(l)}`+(j!=cur()?` · 다음은 ${place(cur().cell).at}`:'')};
 }
-function outScan(q,only){
- for(const c of S.sel){if(only&&c!=only)continue;const j=S.job.cells[c],b=boxes(c).find(b=>b.q==q);
-  if(b){if(j.scan.includes(q))return{ok:false,msg:'이미 찍은 박스예요'};j.scan.push(q);render();return{ok:true,msg:`${b.o=='기업'?corpOf(b):nameOf(b)} · …${q.slice(-4)}`}}}
- const w=whereQ(q);return{ok:false,msg:w?`이 박스는 ${placeT(w)}에 있어요`:'고른 칸에 없는 번호예요'};
-}
 const say=r=>{beep(r.ok);toast(r.msg,!r.ok)};
-function doSaveOut(mark){
- const J=S.job,after={},parts=[],taken=[];let check='';
- for(const c of S.sel){const {groups,j,lots}=outLines(c);let arr=boxes(c).slice(),out=[],rest=new Map(),gone=[];
-  out.push(...arr.filter(b=>b.q&&j.scan.includes(b.q)));
-  for(const k in groups){let n=j.take[k]??groups[k];for(let i=arr.length-1;i>=0&&n>0;i--){const b=arr[i];if(isLot(b))continue;const key=b.o=='기업'?'기업기증':nameOf(b);if(!b.q&&key==k&&!out.includes(b)){out.push(b);n--}}}
-  if(mark[c]=='gone'){out.push(...arr.filter(b=>b.q&&!j.scan.includes(b.q)));check=c}
-  lots.forEach((b,i)=>{const o=lotOut(j,i,b),x={bx:Math.min(o.bx||0,b.bx||0),qt:Math.min(o.qt||0,b.qt||0)};if(!x.bx&&!x.qt)return;gone.push({...b,bx:x.bx||null,qt:x.qt||null});const l={...b,bx:(b.bx||0)-x.bx||null,qt:(b.qt||0)-x.qt||null};rest.set(b,l.bx||l.qt?l:null)});
-  if(out.length||gone.length){const got=[...gone,...out];after[c]=arr.filter(b=>!out.includes(b)).map(b=>rest.has(b)?rest.get(b):b).filter(Boolean);parts.push(`${c.split('-').slice(1).join('-')} ${amount(got)}`);taken.push(...got)}}
- if(!taken.length){beep(false);toast('뺀 박스가 없어요',1);return}
- S.cf={cells:Object.keys(after),n:amount(taken),note:`${J.dest}${J.dest=='기타'?'':'으'}로 · ${summary(taken).replace(/ \d+박스(?=,|$)/g,'')}`,ask:'뺐나요?',args:['out',after,`${summary(taken)} (${parts.join(', ')})`,{dest:J.dest,checkCell:check}]};go('confirm');
-}
-function tryOut(){
- const list=[];
- for(const c of S.sel){const {qr,groups,j}=outLines(c);const allNo=Object.keys(groups).every(k=>(j.take[k]??groups[k])==groups[k]);const left=qr.length-j.scan.length;
-  if(left>0&&allNo&&!(S.job.mark||{})[c])list.push({cell:c,left})}
- if(list.length){openSheet('qrwarn',{list});beep(false);return}
- doSaveOut(S.job.mark||{});
-}
-
 const A={
  pickWho(v){S.worker=v;go('home')},
  newWho(){openSheet('name')},
@@ -695,13 +659,11 @@ const A={
  pC(v){const j=S.job;j.c=v;if(v!='기업')j.k=kindsOf(v,j.s)[0];render()},
  keypad(v){openSheet('keypad',{v:'',ctx:v})},
  kp(v){const s=sheetState;if(v=='지움')s.v=s.v.slice(0,-1);else if(v=='확인'){if(s.v.length<1)return;const q='G'+s.v.padStart(7,'0');closeSheet();
-   say(s.ctx=='in'?scanNew(q):s.ctx=='out'?outScan(q):A.mvScanQ(q));return}else if(s.v.length<7)s.v+=v;drawSheet()},
- outNext(){const was=S.job.cells;S.job.cells={};S.sel.forEach(c=>S.job.cells[c]=was[c]||{scan:[],take:{},lot:{}});S.job.mark={};go('outReview')},
- scanOut(c){const j=S.job.cells[c],q=boxes(c).filter(b=>b.q).length;W.scan({title:()=>{const t=topQR(c);return `${place(c).at} · ${j.scan.length}/${q} 찍음${t>=0?` · ${t+1}번 (${POS[t]})부터`:''}`},on:x=>outScan(x,c),full:()=>j.scan.length>=q})},
- oc(v){const [c,k,d]=v.split('|'),{groups,j}=outLines(c);j.take[k]=Math.max(0,Math.min(groups[k],(j.take[k]??groups[k])+ +d));render()},
+   say(s.ctx=='in'?scanNew(q):A.mvScanQ(q));return}else if(s.v.length<7)s.v+=v;drawSheet()},
+ outNext(){go('outReview')},
  dest(v){S.job.dest=v;render()},
- saveOut(){S.job.mark={};tryOut()},
- qw(v){const s=sheetState,c=s.list[0].cell;closeSheet();if(v=='scan')return;S.job.mark[c]=v;tryOut()},
+ saveOut(){const J=S.job,L=S.sel.filter(c=>boxes(c).length),got=L.flatMap(boxes);
+  S.cf={cells:L,n:amount(got),note:`${J.dest}${J.dest=='기타'?'':'으'}로 · ${summary(got).replace(/ \d+박스(?=,|$)/g,'')}`,ask:'뺐나요?',args:['out',Object.fromEntries(L.map(c=>[c,[]])),`${summary(got)} (${L.map(c=>`${c.split('-').slice(1).join('-')} ${amount(boxes(c))}`).join(', ')})`,{dest:J.dest}]};go('confirm')},
  mvCancel(){S.job=null;render()},
  mvOther(){go('map')},
  mvN(v){const j=S.job,fit=CAP-solo(boxes(j.dst)).length+lotsOf(boxes(j.src)).length,src=boxes(j.src).length;j.n=Math.max(1,Math.min(fit,src,j.n+ +v));j.scan=[];render()},
@@ -727,7 +689,7 @@ const A={
  spN(v){const [k,d]=v.split('|'),s=sheetState,tot=Object.values(s.cnt).reduce((a,b)=>a+b,0);const nv=(s.cnt[k]||0)+ +d;if(nv<0||(+d>0&&tot>=CAP))return;s.cnt[k]=nv;drawSheet()},
  spOk(){const s=sheetState,j=S.job,arr=[];for(const k of s.kinds)for(let i=0;i<(s.cnt[k]||0);i++)arr.push({q:null,s:j.s,k,o:'개인'});j.draft[s.cell]=arr;closeSheet();render()},
  undo(v){undo(v)},
- again(){S.sel=[];S.job=S.mode=='out'?{cells:{},dest:''}:null;if(S.mode=='init')return go('map');go('rack')},
+ again(){S.sel=[];S.job=S.mode=='out'?{dest:''}:null;if(S.mode=='init')return go('map');go('rack')},
  toMap(){S.job=null;S.sel=[];go('map')},
  x(){closeSheet()},
  maskx(v,el,ev){if(ev.target===el)closeSheet()}
@@ -800,8 +762,6 @@ document.addEventListener('input',ev=>{
  if(d.lt&&sheetState)sheetState[d.lt]=d.lt=='bx'||d.lt=='qt'?num():t.value;
  if(d.il&&S.job)S.job.lot[d.il]=d.il=='co'||d.il=='g'?t.value:num();
  if(d.lf){const[i,f]=d.lf.split('|');S.job.lots[i][f]=whole(num())}
- if(d.lo){const[c,i,f]=d.lo.split('|'),b=lotsOf(boxes(c))[i],j=S.job.cells[c],o=j.lot[i]=lotOut(j,i,b);o[f]=Math.min(b[f],whole(num())||0);
-  if(f=='bx'&&b.qt){o.qt=Math.round(b.qt*o.bx/b.bx);document.querySelector(`[data-lo="${c}|${i}|qt"]`).value=o.qt}} // 박스 수에 맞춰 수량도 어림
 });
 
 /* 시작 */
