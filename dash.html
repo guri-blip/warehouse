@@ -249,18 +249,19 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 #hov{position:fixed;z-index:8;pointer-events:none;background:#fff;border:1px solid #c3cad4;border-radius:12px;box-shadow:0 8px 26px rgba(20,30,45,.2);padding:12px 14px;min-width:190px;max-width:320px;font-size:16px;line-height:1.4;color:#1b2430}#hov h4{margin:0 0 4px;font-size:17px;font-weight:900}#hov .tr{display:flex;gap:12px;border-top:1px solid #e5e8ec;padding:7px 0}#hov .tr:last-child{padding-bottom:0}#hov em{font-style:normal;font-weight:800;color:#5b6472;flex:none}#hov small{color:#6b7280;font-size:15px}
 .lt b,.lt span{display:block}.lt+.lt{margin-top:6px}.lt b{font-weight:800}.loc .w .lt b{font-size:20px}.loc .w .lt span{font-size:18px}.cl .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.88em;max-width:100%;word-break:break-all}
 .stp b small{font-size:.6em;font-weight:700;margin-left:2px}.un{font-style:normal;font-size:.72em;font-weight:700;margin-left:1px}.se td,.se th,.clt b{white-space:nowrap}@media(max-width:699px){.clt b{font-size:13px!important;letter-spacing:-.4px}.clt .un{font-size:10px;margin-left:0}}
+header .xl{min-height:44px;padding:4px 16px;font-size:17px;white-space:nowrap;flex:none;width:auto}header .xl i{font-style:normal}@media(max-width:700px){header .xl{min-height:40px;font-size:15px;padding:3px 11px;gap:5px;margin-left:auto}header .xl i{display:none}header .xl svg{width:17px;height:17px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><div class="hd"><h1>구리 물류</h1><nav class="nav" id="nav" aria-label="화면"></nav><div class="seg" role="group" aria-label="창고" id="whSeg"></div><div class="scp" id="scp"></div></div>
+<header><div class="hd"><h1>구리 물류</h1><nav class="nav" id="nav" aria-label="화면"></nav><button class="xl" data-a="xlsx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V15M6.500 10L12 15.500L17.500 10M4 20.500H20" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><span>엑셀<i> 내려받기</i></span></button><div class="seg" role="group" aria-label="창고" id="whSeg"></div><div class="scp" id="scp"></div></div>
 <div class="avg"><div id="avg" style="display:contents"></div><div class="rt"><span class="upd" id="upd"></span><button class="adm" id="adm" data-a="adm">관리자</button></div></div></header>
 <main>
 <div id="tst" class="tst" hidden></div>
 <div data-tab="plan"><div class="pg"><section class="card pk"><div><h2>찾기</h2><input id="pq" type="search" placeholder="QR 번호, 업체, A03" aria-label="도면에서 찾기"></div><div id="planF" style="display:contents"></div></section><section class="card big mp2" id="planB"></section></div></div>
 <div data-tab="today" hidden>
   <div class="t4" id="tiles"></div>
-  <section class="card" id="cls"><div class="clh"><h2>분류별 재고 <span id="clU"></span></h2><button class="xl" data-a="xlsx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V15M6.500 10L12 15.500L17.500 10M4 20.500H20" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>엑셀 내려받기</button></div><div id="clT"></div><p class="d" id="clN"></p></section>
+  <section class="card" id="cls"><div class="clh"><h2>분류별 재고 <span id="clU"></span></h2></div><div id="clT"></div><p class="d" id="clN"></p></section>
   <div class="g55"><section class="card"><h2>창고별 찬 비율</h2><div id="fillB"></div></section>
   <section class="card" id="mix"><h2>계절별 재고 <span style="font-size:14px;font-weight:500;color:var(--sub)">숫자를 누르면 도면에서 보여요</span></h2><div id="mixT"></div></section>
   <section class="card" id="todo"><h2 id="todoH"></h2><div class="td1" id="todoL"></div></section></div>
@@ -554,11 +555,11 @@ function book(ic) {
   return [s2, s1, ...maps(ic, day, C0)];
 }
 async function xlsx(b) {
-  const t = b.lastChild; b.disabled = true; t.textContent = '만드는 중…';
+  const t = b.lastChild, was = t.innerHTML; b.disabled = true; t.textContent = '만드는 중…';
   try { if (!window.XLJS) window.XLJS = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'excel.js?2'; s.onload = ok; s.onerror = () => { window.XLJS = null; no(); }; document.head.append(s); }); await window.XLJS; await refresh();
     const a = document.createElement('a'); a.href = URL.createObjectURL(XL.make(book(await icons()))); a.download = `구리점_창고재고_${ymd(TODAY)}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); toast('엑셀 파일을 내려받았어요'); }
   catch (e) { console.error(e); toast('엑셀 파일을 만들지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'); }
-  b.disabled = false; t.textContent = '엑셀 내려받기';
+  b.disabled = false; t.innerHTML = was;
 }
 /* ---------- 오늘 화면에 더한 것 ---------- */
 function matrix(base) {
