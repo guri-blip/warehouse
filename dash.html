@@ -534,7 +534,7 @@ function plan() {
   const P = planHTML(S.zs, true), i = P.lastIndexOf('<div class="key">'); $('planB').innerHTML = P.slice(0, i); $('planF').innerHTML += P.slice(i);
 }
 /* 분류와 계절에 맞는 종류만 누를 수 있어요 */
-function kindsFor() { const L = S.season === '기업' ? [] : (S.season ? [S.season] : SEASONS).flatMap(s => KINDS[s]).map(k => k === '의류혼합' ? ['의류', '혼합'] : [k === '외투' ? '의류' : '비의류', k]); return new Set(L.filter(x => !S.cat || x[0] === S.cat).map(x => x[1])); }
+function kindsFor() { const L = S.season === '기업' ? [] : (S.season ? [S.season] : SEASONS).flatMap(s => KINDS[s]).map(k => k === '의류혼합' ? ['의류', '혼합'] : [k === '외투' ? '의류' : '비의류', k === '잡화' ? '혼합' : k]); return new Set(L.filter(x => !S.cat || x[0] === S.cat).map(x => x[1])); }
 /* 찾을 곳: 처음은 늘 전체. 동을 하나씩 켜고 끄거나 한 열만 골라요 */
 const rowsOf = z => z === '월문' ? [...'ABCDEFGHIJKLMNOPQ'] : z === '포천A' ? [...'ABCDEFGHIJKLMN', 'AA'] : [...'OPQRSTUVWXYZ', 'ZZ', 'BB'];
 function scope() { const all3 = S.zs.length === 3;
