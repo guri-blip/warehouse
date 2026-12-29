@@ -156,6 +156,10 @@
     });
   }
 
-  const kindIn = (c, k) => c == '의류' && k == '혼합' ? '의류혼합' : k;
-  window.W = { api, uid, beep, wake, scan, keypad, backKey, store, KEY, kindIn, num: q => +String(q).slice(1) + (String(q)[0] == 'T' ? 9e7 : 0), /* T = 테스트 QR, Code.gs 의 num 과 같게 */ code: n => 'G' + String(n).padStart(7, '0') };
+  const kindIn = (c, k) => k == '혼합' ? c == '의류' ? '의류혼합' : '잡화' : k;
+  /* 합계용 분류 (Code.gs 의 grp 와 같게). 비의류 혼합의 안쪽 이름은 '잡화'지만 화면에는 "혼합"으로 적고, 분류는 "생활"이에요. 기증파트너는 의류·비의류와 나란한 별도 분류예요 */
+  const GROUPS = ['의류', '잡화', '생활', '문화', '건강미용', '식품', '기증파트너'];
+  const grp = b => b.g == '기증파트너' || b.o == '기업' && b.k != '종이박스' && GROUPS.includes(b.g) ? b.g : b.k == '의류혼합' || b.k == '외투' || b.k == '종이박스' && b.c == '의류' ? '의류' : b.o == '기업' ? GROUPS.slice(1).includes(b.g) ? b.g : '' : ['신발', '목도리', '스카프'].includes(b.k) ? '잡화' : '생활';
+  const kindShow = k => k == '의류혼합' || k == '잡화' ? '혼합' : k;
+  window.W = { GROUPS, grp, kindShow, api, uid, beep, wake, scan, keypad, backKey, store, KEY, kindIn, num: q => +String(q).slice(1) + (String(q)[0] == 'T' ? 9e7 : 0), /* T = 테스트 QR, Code.gs 의 num 과 같게 */ code: n => 'G' + String(n).padStart(7, '0') };
 })();
