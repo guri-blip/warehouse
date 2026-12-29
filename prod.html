@@ -62,11 +62,11 @@ const S = { who: W.store.get('prod-who') || '', list: [], done: new Set(), label
 const keep = () => W.store.set('prod-queue', JSON.stringify(S.q));
 const labelOf = q => { const n = W.num(q); return S.labels.find(l => n >= l.a && n <= l.b); };
 const nameOf = l => { const c = l.k == '의류혼합' || l.k == '외투' ? '의류' : '비의류'; return { s: l.s, c, k: W.kindShow(l.k) }; };
-// 기업 라벨: 찍은 다음 의류/비의류 → 분류 → 기업명 → 종류 → 수량을 적어야 저장돼요. 의류/비의류는 라벨대로 먼저 골라져 있어요
+// 기업 라벨: 찍은 다음 의류/비의류 → 분류 → 기업명 → 종류 → 수량을 적어야 저장돼요. 의류/비의류는 라벨대로 정해지고, 다른 쪽은 못 골라요
 const catG = g => g === '의류' ? '의류' : '비의류';
 // 최근에 적은 것(새것부터): 저장을 기다리는 것도 함께 봐요
 const recent = () => S.q.filter(x => x.co).reverse().concat(S.lastCorp || [], S.corps || []);
-const cosOf = () => [...new Set(recent().map(x => x.co))].slice(0, 3), kdsOf = f => [...new Set(recent().filter(x => x.co === f.co.trim() && (!f.g || x.g === f.g)).map(x => x.kd))].filter(Boolean).slice(0, 3);
+const cosOf = () => [...new Set(recent().map(x => x.co))].slice(0, 3), kdsOf = f => [...new Set(recent().filter(x => x.co === f.co.trim() && catG(x.g) === f.c && (!f.g || x.g === f.g)).map(x => x.kd))].filter(Boolean).slice(0, 3);
 const chipRow = (L, on, a, no) => `<div class="cr">${L.length ? L.map(v => `<button class="${v === on ? 'on' : ''}" data-a="${a}" data-v="${esc(v)}">${esc(v)}</button>`).join('') : `<span>${no}</span>`}</div>`;
 const corpName = x => ['기업', x.g || x.c, x.kd, x.co].filter(Boolean).join(' · ');
 const qtyOf = x => S.qty[['개인', x.s, x.c, x.k].join('|')] || 0;
@@ -112,7 +112,7 @@ function render() {
   <div class="bar"><button class="go" data-a="cam" style="flex:2" ${S.who ? '' : 'disabled'}>QR 찍기</button><button class="opt" data-a="num" style="flex:1;height:64px;font-size:18px" ${S.who ? '' : 'disabled'}>번호 치기</button></div>
   ${S.sheet === 'del' ? `<div class="sheet"><div><span style="font-size:26px;font-weight:900">이 박스를 생산 기록에서 뺄까요?</span><span class="note">${esc(S.del)}</span><button class="go" data-a="delyes" style="background:#991b1b">빼기</button><button class="opt" data-a="close">그대로 두기</button></div></div>` : ''}
   ${S.sheet === 'corp' ? (f => `<div class="sheet"><div class="cf"><div class="row" style="justify-content:space-between"><span class="h">기업 박스</span><span class="note">${esc(f.q)} · ${esc(f.l.s)} ${esc(nameOf(f.l).c)}</span></div>
-    <div class="grid4" style="grid-template-columns:repeat(2,minmax(0,1fr))">${['의류', '비의류'].map(c => `<button class="opt ${f.c === c ? 'on' : ''}" data-a="cat" data-v="${c}">${c}</button>`).join('')}</div>
+    <div class="grid4" style="grid-template-columns:repeat(2,minmax(0,1fr))">${['의류', '비의류'].map(c => `<button class="opt ${f.c === c ? 'on' : ''}" ${f.c === c ? '' : 'disabled'}>${c}</button>`).join('')}</div>
     <div class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr))">${W.GROUPS.slice(1).map(g => `<button class="opt ${f.c === '비의류' && f.g === g ? 'on' : ''}" data-a="grp" data-v="${g}" style="font-size:18px" ${f.c === '비의류' ? '' : 'disabled'}>${g}</button>`).join('')}</div>
     <label class="fl">기업명<input data-f="co" autocomplete="off" value="${esc(f.co)}"></label>${chipRow(cosOf(), f.co.trim(), 'co', '적은 기업은 다음부터 여기에 버튼으로 나와요')}
     <div class="row"><label class="fl">종류<input data-f="kd" autocomplete="off" placeholder="예: 양말" value="${esc(f.kd)}"></label><label class="fl">수량(개)<input data-f="qt" inputmode="numeric" autocomplete="off" value="${esc(f.qt)}"></label></div>${chipRow(kdsOf(f), f.kd.trim(), 'kd', '적은 종류도 버튼으로 나와요')}
@@ -127,9 +127,8 @@ const A = {
   nameok: async () => { const v = document.getElementById('nm').value.trim(); if (!v) return; const r = await W.api('worker', { name: v, screen: '생산' }); if (r.ok) { S.workers = r.workers; A.worker(v); S.sheet = ''; } else S.toast = { k: 'bad', t: r.msg }; render(); },
   cam: () => { let n = 0; const cam = W.scan({ title: () => n ? `이번에 ${n}박스 찍었어요` : '완성된 박스의 QR을 찍으세요', on: q => { const r = scan(q); if (r.form) { S.again = true; setTimeout(() => cam.end(), 0); } else if (r.ok) n++; return r; } }); },
   co: v => { const f = S.form, x = recent().find(y => y.co === v && catG(y.g) === f.c); if (f.co !== v) Object.assign(f, { co: v, g: x ? x.g : f.c === '의류' ? f.c : f.g, kd: '', qt: '' }); f.msg = ''; S.drawn = false; },
-  kd: v => { const f = S.form, x = recent().find(y => y.co === f.co.trim() && y.kd === v); f.kd = v; if (!f.g && x) { f.g = x.g; f.c = catG(x.g); } f.msg = ''; S.drawn = false; },
-  cat: v => { const f = S.form; if (f.c !== v) Object.assign(f, { c: v, g: v === '의류' ? v : '', kd: '' }); f.msg = ''; S.drawn = false; },
-  grp: v => { S.form.g = v; S.form.msg = ''; S.drawn = false; },
+  kd: v => { const f = S.form, x = recent().find(y => y.co === f.co.trim() && y.kd === v && catG(y.g) === f.c); f.kd = v; if (!f.g && x) f.g = x.g; f.msg = ''; S.drawn = false; },
+  grp: v => { if (S.form.c !== '비의류') return; S.form.g = v; S.form.msg = ''; S.drawn = false; },
   corpno: () => { S.sheet = ''; S.again = false; S.toast = { k: '', t: '적지 않아서 저장하지 않았어요' }; },
   corpok: () => {
     const f = S.form, no = !f.g ? '분류를 골라 주세요' : !f.co.trim() ? '기업명을 적어 주세요' : !f.kd.trim() ? '종류를 적어 주세요' : !+f.qt ? '수량을 적어 주세요' : '';

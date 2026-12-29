@@ -624,7 +624,7 @@ function scanNew(q){
  const j=cur(),n=CAP-room(j),inJob=J.list.find(x=>x.add.some(b=>b.q==q));
  const w=inJob?inJob.cell:whereQ(q);if(w)return{ok:false,msg:w==j.cell?'이미 찍은 박스예요':`이미 ${placeT(w)}에 있는 박스예요`};
  const l=labelOf(q);if(!l)return{ok:false,msg:`${q} 번호는 라벨 발행 기록에 없어요`};
- const m=l.o=='기업'?S.made[q]||{}:{},b={q,s:l.s,k:l.k,o:l.o};['co','g','kd','qt'].forEach(f=>{if(m[f])b[f]=m[f]});j.add.push(b);const at=n+1;if(room(j)<=0){const k=J.list.findIndex((x,i)=>i>J.i&&room(x)>0);if(k>=0)J.i=k}
+ const m=l.o=='기업'?S.made[q]||{}:{},b={q,s:l.s,k:l.k,o:l.o};['co','g','kd','qt'].forEach(f=>{if(m[f])b[f]=m[f]});if(l.o=='기업'&&(l.k=='의류혼합'||l.k=='외투'))b.g='의류';else if(b.g=='의류')delete b.g; /* 의류·비의류는 라벨대로 */j.add.push(b);const at=n+1;if(room(j)<=0){const k=J.list.findIndex((x,i)=>i>J.i&&room(x)>0);if(k>=0)J.i=k}
  render();return{ok:true,msg:`${at}번 · ${l.o=='기업'?corpOf(b):nameOf(l)}`+(j!=cur()?` · 다음은 ${place(cur().cell).at}`:'')};
 }
 function outScan(q,only){

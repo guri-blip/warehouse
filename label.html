@@ -55,14 +55,13 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1}
 .L .qc{grid-row:2/4;flex-direction:column;gap:1.5cqw}
 .L .qr{width:22cqw;height:22cqw;display:block}
 .L .no{font-size:3.9cqw;font-weight:900;letter-spacing:.2cqw}
-.L .src{grid-row:4/6;writing-mode:vertical-rl;text-orientation:upright;font-size:15cqw;font-weight:900;letter-spacing:2cqw}
+.L .src{grid-row:4/6;writing-mode:vertical-rl;text-orientation:upright;font-size:19cqw;font-weight:900;letter-spacing:1.5cqw} /* 계절·구분·종류와 같은 크기 */
 .L .big{font-size:19cqw;font-weight:900}
-.L .mid{font-size:14cqw;font-weight:900}
 .L .w{font-size:4.2cqw;font-weight:700;align-items:flex-start;justify-content:flex-start;padding:2cqw} /* 이름은 왼쪽 위에 작게, 나머지는 매직으로 쓸 자리 */
 .L .memo{grid-column:1/3}
 .L .half{grid-column:1/3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 글꼴이 아래로 처져 있어서, 눈에 보이는 글자가 칸 가운데 오게 조금 옮겨요 (ink.js로 잼) */
-.L .big,.L .mid,.L .t span,.L .d span,.L .src span{position:relative}.L .big{top:-.057em}.L .mid{top:-.028em}.L .t span{top:-.06em}.L .d span{top:-.077em}.L .src span{top:.047em;left:.032em}.L .qc{padding-bottom:1.4cqw}
+.L .big,.L .t span,.L .d span,.L .src span{position:relative}.L .big{top:-.057em}.L .t span{top:-.06em}.L .d span{top:-.077em}.L .src span{top:.009em;left:.022em}.L .qc{padding-bottom:1.4cqw}
 </style>
 </head>
 <body>
@@ -2415,7 +2414,7 @@ function label(n, o) {
   const w = t => `<div class="c w">${t}</div>`;
   const low = `<div class="c src"><span>${esc(o.src)}</span></div>
     <div class="c"><span class="big">${esc(o.cat)}</span></div>
-    ${o.src === '기업' ? w('기업명') + `<div class="half">${w('종류') + w('수량')}</div>` : `<div class="c"><span class="mid">${esc(o.kind)}</span></div><div class="c w memo">메모</div>`}`;
+    ${o.src === '기업' ? w('기업명') + `<div class="half">${w('종류') + w('수량')}</div>` : `<div class="c"><span class="big">${esc(o.kind)}</span></div><div class="c w memo">메모</div>`}`;
   return `<div class="L"><div class="g">
     <div class="c t"><span>굿윌스토어 구리점</span></div>
     <div class="c qc">${qrSvg(code(n))}<div class="no">${code(n)}</div></div>
