@@ -496,7 +496,7 @@ function maps(ic, day, C0) {
       box(y, x, y2, x2, l) { o.side(y, x, y2, x2, { t: l, b: l, l, r: l }); },
       img(k, y, x, w, h, dx = 0, dy = 0) { while (dy > hs[y] * 4 / 3) dy -= hs[y++] * 4 / 3; if (ic && ic[k]) imgs.push({ png: ic[k], x, y, w, h, dx, dy }); },
       done(cap, used) { const n = W.length - 1, tx = (y, x, v, s) => { const c = cell(y, x); c.v = v; c.s = s; };
-        tx(0, 0, `구리점 창고 도면 · ${name}`, { b: 1, sz: 22 }); hs[0] = 36; tx(1, 0, day ? `재고 기준일: ${day} · 찬 칸 ${used} / ${cap} · 색이 있는 네모가 물건이 있는 단 · 맨 아래가 1단${name === '월문' ? '' : `, ${name.includes('A') ? 'AA' : 'BB'}열은 오른쪽이 1단`}` : `모두 ${cap}칸 · 네모 하나가 한 단 · 맨 아래가 1단${name === '월문' ? '' : `, ${name.includes('A') ? 'AA' : 'BB'}열은 오른쪽이 1단`}`, { sz: 13, fc: '5B6472' }); hs[1] = 24; hs[2] = 8;
+        tx(0, 0, `구리점 창고 도면 · ${name}`, { b: 1, sz: 22 }); hs[0] = 36; tx(1, 0, day ? `재고 기준일: ${day} · 찬 칸 ${used} / ${cap} · 맨 아래가 1단${name === '월문' ? '' : `, ${name.includes('A') ? 'AA' : 'BB'}열은 오른쪽이 1단`}` : `모두 ${cap}칸 · 네모 하나가 한 단 · 맨 아래가 1단${name === '월문' ? '' : `, ${name.includes('A') ? 'AA' : 'BB'}열은 오른쪽이 1단`}`, { sz: 13, fc: '5B6472' }); hs[1] = 24; hs[2] = 8;
         return { name: name.replace(/ |동/g, ''), land: 1, one: 1, cols: W, merges: M, imgs, rows: Array.from({ length: g.length }, (_, y) => ({ h: hs[y], c: Array.from(g[y] || [], c => c ? { v: c.v, s: { ...c.s, ...(Object.keys(c.bd).length ? { bd: c.bd } : {}) } } : null) })) }; } };
     return o; };
   /* 가로 한 열: 이름 + 칸마다 단. 맨 아래가 1단 */
