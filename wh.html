@@ -226,7 +226,7 @@ const parts=n=>{const h=n<16?n-6:8;return n>10?[[1,h],[h+1,n]]:[[1,n]]};
 let S={worker:'',workers:[],labels:[],made:{},wh:'포천A',inv:{},log:[],scr:'load',mode:'in',view:null,sel:[],job:null},at=0,busy=false;
 function save(){W.store.set(KEY,JSON.stringify({worker:S.worker,wh:S.wh}))}
 const unpack=inv=>{const o={};for(const c in inv)o[c]=inv[c].flatMap(({n,...b})=>Array.from({length:n},()=>({...b})));return o};
-function apply(r){S.inv=unpack(r.inv);S.log=r.log;S.labels=r.labels;S.workers=r.workers;S.lots=!!r.lots;S.made=r.made||{};WH['포천B'].racks.BB=r.bb||14;at=Date.now()}
+function apply(r){S.inv=unpack(r.inv);S.log=r.log;S.labels=r.labels;S.workers=r.workers;S.lots=!!r.lots;S.qfix=!!r.qfix;S.made=r.made||{};WH['포천B'].racks.BB=r.bb||14;at=Date.now()}
 async function refresh(){
  const r=await W.api('wh');
  if(!r.ok){if(S.scr=='load')loadFail(r);return}
@@ -531,15 +531,16 @@ function moveNeedQR(){const j=S.job,src=boxes(j.src);if(j.n>=src.length)return 0
 
 /* 수정하기: 시트의 구분 이름은 예전 그대로 '박스 수 고치기' */
 const typeT=t=>t=='박스 수 고치기'?'수정':t;
-const lotForm=(x,at,none,ph)=>`<div class="lf"><label>기업명<input ${at('co')} placeholder="${esc(ph.co)}" value="${esc(x.co)}" autocomplete="off"></label><label>종류<input ${at('kd')} placeholder="${esc(ph.kd)}" value="${esc(x.kd)}" autocomplete="off"></label><label>박스 수<input ${at('bx')} inputmode="numeric" placeholder="${esc(ph.bx)}" value="${esc(x.bx||'')}"></label><label>수량(개)<input ${at('qt')} inputmode="numeric" placeholder="${esc(ph.qt)}" value="${esc(x.qt||'')}"></label><label>분류<select ${at('g')}>${none?`<option value="">${esc(none)}</option>`:''}${W.GROUPS.map(g=>`<option ${x.g==g?'selected':''}>${g}</option>`).join('')}</select></label><label>유통기한<input ${at('x')} type="date" value="${esc(x.x)}"></label></div>`;
+const lotForm=(x,at,none,ph,qr)=>`<div class="lf"><label>기업명<input ${at('co')} placeholder="${esc(ph.co)}" value="${esc(x.co)}" autocomplete="off"></label><label>종류<input ${at('kd')} placeholder="${esc(ph.kd)}" value="${esc(x.kd)}" autocomplete="off"></label>${qr?'':`<label>박스 수<input ${at('bx')} inputmode="numeric" placeholder="${esc(ph.bx)}" value="${esc(x.bx||'')}"></label>`}<label>수량(개)<input ${at('qt')} inputmode="numeric" placeholder="${esc(ph.qt)}" value="${esc(x.qt||'')}"></label><label>분류<select ${at('g')}>${none?`<option value="">${esc(none)}</option>`:''}${(qr=='의류'?['의류']:qr?W.GROUPS.slice(1):W.GROUPS).map(g=>`<option ${x.g==g?'selected':''}>${g}</option>`).join('')}</select></label><label>유통기한<input ${at('x')} type="date" value="${esc(x.x)}"></label></div>`;
+const isCQ=b=>!!S.qfix&&!!b.q&&b.o=='기업',sideQ=b=>b.k=='의류혼합'||b.k=='외투'?'의류':'비의류';
 const whyHTML=r=>`<div class="card"><b>왜 고치나요?</b><div class="chips why">${REASONS.map(x=>`<button class="${r==x?'on':''}" data-a="fxR" data-v="${x}">${x}</button>`).join('')}</div></div>`;
 SCR.fixAll=()=>{
- const j=S.job,t=j.T[j.i],B=j.b,v=S.view,now=(f,z)=>{const u=uniq(t.bs.map(b=>f=='g'?lotC(b):b[f]||''));return u.length>1?'칸마다 달라요':u[0]?`지금 ${typeof u[0]=='number'?nf(u[0]):u[0]}`:z};
+ const j=S.job,t=j.T[j.i],B=j.b,v=S.view,now=(f,z)=>{const u=uniq(t.bs.map(b=>f=='g'?t.qr?W.grp(b):lotC(b):b[f]||''));return u.length>1?'칸마다 달라요':u[0]?`지금 ${typeof u[0]=='number'?nf(u[0]):u[0]}`:z};
  return `${topbar('수정하기',`${WH[v.wh].name} ${v.r}열 · ${j.cells.length}칸을 한꺼번에`,'back')}
  <div class="card fa"><label>수정할 물건<select data-ft="1">${j.T.map((x,i)=>`<option value="${i}" ${i==j.i?'selected':''}>${esc(x.k)} (${x.cs.size}칸)</option>`).join('')}</select></label>
  ${B?`<div class="chips big2">${CC.map(x=>`<button class="${B.c==x?'on':''}" data-a="faC" data-v="${x}">${x}</button>`).join('')}</div><div class="chips c4">${SEASONS.map(x=>`<button class="${B.s==x?'on':''}" data-a="faS" data-v="${x}">${x}</button>`).join('')}</div>${kindRow(B.c,B.s,B.k,'faK')}
  <div class="line"><div class="l">칸마다 박스 수<small>${B.n?'모든 칸이 같아져요':'지금 그대로'}</small></div><div class="stp"><button data-a="faN" data-v="-1">−</button><b>${B.n||'·'}</b><button data-a="faN" data-v="1">+</button></div></div>`
- :`${lotForm(j.f,f=>`data-fa="${f}"`,now('g','그대로'),{co:now('co','모름'),kd:now('kd','없음'),bx:now('bx','모름'),qt:now('qt','모름')})}<p class="hint" style="margin:0;font-size:15px;white-space:nowrap;letter-spacing:-.4px">적은 것만 바뀌어요 · 수는 0을 적으면 지움</p>`}</div>
+ :`${lotForm(j.f,f=>`data-fa="${f}"`,now('g','그대로'),{co:now('co','모름'),kd:now('kd','없음'),bx:now('bx','모름'),qt:now('qt','모름')},t.qr)}<p class="hint" style="margin:0;font-size:15px;white-space:nowrap;letter-spacing:-.4px">적은 것만 바뀌어요 · 수는 0을 적으면 지움</p>`}</div>
  ${whyHTML(j.reason)}
  <div class="grow"></div>
  <button class="btn pri" data-a="fixAllOk" ${j.reason?'':'disabled'}>${j.reason?`${t.cs.size}칸 수정`:'이유를 골라 주세요'}</button>`;
@@ -547,7 +548,7 @@ SCR.fixAll=()=>{
 SCR.fix=()=>{
  const j=S.job;
  const g=j.groups.map((x,i)=>`<div class="line"><div class="l" ${x.bs[0].o=='개인'?`data-a="fxK" data-v="${i}" role="button"`:''}>${esc(x.to?nameOf(x.to):x.label)}<small>${x.to?`원래 ${esc(x.label)} `:'원래 '}${x.orig}박스${x.bs[0].o=='개인'?'<br><u>종류 바꾸기</u>':''}</small></div><div class="stp"><button data-a="fx" data-v="${i}|-1">−</button><b>${x.n}</b><button data-a="fx" data-v="${i}|1">+</button></div></div>`).join('');
- const q=j.qr.map((x,i)=>`<div class="line"><div class="l">QR …${x.b.q.slice(-4)}<small>${esc(x.b.o=='기업'?corpOf(x.b):nameOf(x.b))}</small></div><button class="btn sm" style="${x.gone?'background:#fee2e2;border-color:#fca5a5':''}" data-a="fq" data-v="${i}">${x.gone?'없어요':'있어요'}</button></div>`).join('');
+ const q=j.qr.map((x,i)=>`<div class="line"><div class="l" ${isCQ(x.b)?`data-a="fqE" data-v="${i}" role="button"`:''}>QR …${x.b.q.slice(-4)}<small>${esc(x.b.o=='기업'?corpOf({...x.b,...x.to})+((x.to||x.b).qt?` ${nf((x.to||x.b).qt)}개`:''):nameOf(x.b))}${isCQ(x.b)?'<br><u>내용 수정하기</u>':''}</small></div><button class="btn sm" style="${x.gone?'background:#fee2e2;border-color:#fca5a5':''}" data-a="fq" data-v="${i}">${x.gone?'없어요':'있어요'}</button></div>`).join('');
  const L=j.lots.map((x,i)=>`<div class="line lotln"><div class="l">${esc(lotT(x.b))}<small>원래 ${lotAmt(x.b.bx,x.b.qt)}</small></div><button class="btn sm" style="${x.gone?'background:#fee2e2;border-color:#fca5a5':''}" data-a="fl" data-v="${i}">${x.gone?'없어요':'있어요'}</button>${lotForm(x,f=>`data-lf="${i}|${f}" ${x.gone?'disabled':''}`,x.g?'':'분류 고르기',{co:'모름',kd:'없음',bx:'모름',qt:'모름'})}</div>`).join('');
  const total=j.groups.reduce((a,x)=>a+x.n,0)+j.qr.filter(x=>!x.gone).length;
  return `${placebar(j.cell,'수정')}
@@ -607,6 +608,7 @@ function drawSheet(){
   <div class="row"><label class="fl">박스 수<input data-lt="bx" inputmode="numeric" placeholder="모름" value="${esc(s.bx)}"></label><label class="fl">수량(개)<input data-lt="qt" inputmode="numeric" placeholder="모름" value="${esc(s.qt)}"></label></div>
   <p class="hint" style="margin:0;text-align:left">박스 수와 수량은 아는 것만 적어요</p>
   <div class="row"><button class="btn sm" data-a="x">닫기</button>${n>1?`<button class="btn" data-a="ltOk" data-v="one">이 칸만</button><button class="btn pri" data-a="ltOk" data-v="all">전체 입력<small id="ltSum">${ltSum(s)}</small></button>`:'<button class="btn pri" data-a="ltOk" data-v="one">넣기</button>'}</div>`}
+ if(s.kind=='qfx')h=`<h3>QR …${s.b.q.slice(-4)} 내용 수정하기</h3>${lotForm(s,f=>`data-lt="${f}"`,s.g?'':'분류 고르기',{co:'모름',kd:'없음',qt:'모름'},sideQ(s.b))}<div class="row"><button class="btn sm" data-a="x">닫기</button><button class="btn pri" data-a="fqOk">바꾸기</button></div>`;
  if(s.kind=='qrg')h=`<h3>분류를 골라 주세요</h3><p class="hint" style="margin:0;text-align:left">분류가 없는 기업 비의류 ${s.n}박스</p>${grpRow('비의류','','qrG')}<button class="btn sm" data-a="x">닫기</button>`;
  if(s.kind=='leave')h=`<h3>아직 저장하지 않았어요</h3><div class="warn">${esc(s.msg)}</div><button class="btn pri" data-a="x">계속 하기</button><button class="btn sm" data-a="leaveOk">저장하지 않고 나가기</button>`;
  if(s.kind=='hole')h=`<h3>비어 있는 칸이 있어요</h3><div class="warn">${s.list.map(c=>esc(placeT(c))).join('<br>')}<br>이 칸은 빼고 저장할까요?</div><button class="btn pri" data-a="saveInOk">빼고 저장</button><button class="btn sm" data-a="x">더 넣을게요</button>`;
@@ -694,6 +696,8 @@ const A={
  fx(v){const [i,d]=v.split('|');const x=S.job.groups[+i];x.n=Math.max(0,Math.min(CAP,x.n+ +d));render()},
  fq(v){const x=S.job.qr[+v];x.gone=!x.gone;render()},
  fxR(v){S.job.reason=v;render()},
+ fqE(v){const x=S.job.qr[+v],b={...x.b,...x.to};openSheet('qfx',{i:+v,b,co:b.co||'',kd:b.kd||'',g:W.grp(b)||'',x:b.x||'',qt:b.qt||''})},
+ fqOk(){const s=sheetState,side=sideQ(s.b);S.job.qr[s.i].to={co:s.co.trim(),kd:cleanK(s.kd),g:side=='의류'?s.b.g:s.g,x:s.x,qt:whole(s.qt)};closeSheet();render()},
  fxK(v){const x=S.job.groups[+v],b={...x.bs[0],...x.to};openSheet('nolabel',{left:CAP,n:1,c:cat(b),s:b.s,k:b.k,fix:true,chg:+v})},
  fixNext(){S.sel.length>1?openFixAll(S.sel.slice()):openFix(S.sel[0])},
  faC(v){const b=S.job.b;b.c=v;b.k=kindsOf(v,b.s)[0];render()},
@@ -706,9 +710,9 @@ const A={
  saveFix(){const j=S.job,gone=new Set(j.qr.filter(x=>x.gone).map(x=>x.b)),more=[],old=boxes(j.cell);
   j.groups.forEach(x=>{x.bs.slice(x.orig?x.n:0).forEach(b=>gone.add(b));for(let i=x.orig;i<x.n;i++)more.push({...x.bs[0],...x.to,d:x.orig?x.bs[0].d||'':''})});
   if(j.lots.some(x=>!x.gone&&!x.bx&&!x.qt)){beep(false);toast('박스 수나 수량 중 하나는 적어 주세요',1);return}
-  const arr=[...old.filter(b=>!gone.has(b)).map(b=>{const g=j.groups.find(x=>x.to&&x.bs.includes(b));if(g)return{...b,...g.to};const x=j.lots.find(x=>x.b==b);return !x?b:x.gone?null:{...b,co:x.co.trim(),kd:cleanK(x.kd),x:x.x,...(x.g?lotKey(x.g=='의류'?'의류':'비의류',x.g):{}),bx:x.bx,qt:x.qt}}).filter(Boolean),...more];
+  const arr=[...old.filter(b=>!gone.has(b)).map(b=>{const g=j.groups.find(x=>x.to&&x.bs.includes(b));if(g)return{...b,...g.to};const y=j.qr.find(x=>x.to&&x.b==b);if(y)return{...b,...y.to};const x=j.lots.find(x=>x.b==b);return !x?b:x.gone?null:{...b,co:x.co.trim(),kd:cleanK(x.kd),x:x.x,...(x.g?lotKey(x.g=='의류'?'의류':'비의류',x.g):{}),bx:x.bx,qt:x.qt}}).filter(Boolean),...more];
   if(fsig(arr)==fsig(old)){beep(false);toast('바뀐 것이 없어요',1);return}
-  commit('fix',{[j.cell]:arr},`${j.cell} · ${j.lots.length||j.groups.some(x=>x.to)?`${summary(old)} → ${summary(arr)}`:`${old.length}박스 → ${arr.length}박스`}`,{reason:j.reason})},
+  commit('fix',{[j.cell]:arr},`${j.cell} · ${j.lots.length||j.groups.some(x=>x.to)||j.qr.some(x=>x.to)?`${summary(old)} → ${summary(arr)}`:`${old.length}박스 → ${arr.length}박스`}`,{reason:j.reason})},
  pS(v){const j=S.job;j.s=v;j.k=kindsOf(j.c,v)[0];render()},
  pK(v){S.job.k=v;render()},
  initSave(){const n=Object.keys(S.job.cells).filter(c=>boxes(c).length).length;if(n){openSheet('overwrite',{n});return}A.initForce()},
@@ -755,10 +759,10 @@ function openFix(fc){
  const arr=boxes(fc),groups={},qr=[],lots=[];arr.forEach(b=>{if(isLot(b)){lots.push({b,co:b.co||'',kd:b.kd||'',x:b.x||'',g:b.c=='의류'?'의류':b.g||'',bx:b.bx,qt:b.qt,gone:false});return}if(b.q){qr.push({b,gone:false});return}const k=b.o=='기업'?'기업기증'+(b.co?`(${b.co})`:''):nameOf(b);(groups[k]=groups[k]||{label:k,orig:0,n:0,bs:[]}).orig++;groups[k].n++;groups[k].bs.push(b)});
   S.job={cell:fc,groups:Object.values(groups),qr,lots,reason:''};go('fix')}
 /* 여러 칸 한꺼번에: 고른 칸에 있는 물건 가운데 하나(또는 기업 물건 모두)를 골라, 새로 적은 것만 바꿔요 */
-const lotT=b=>summary([{...b,bx:0,qt:0}]).trim(),fsig=a=>sig(a)+'#'+a.map(b=>b.g||'').sort().join();
+const lotT=b=>summary([{...b,bx:0,qt:0}]).trim(),fsig=a=>sig(a)+'#'+a.map(b=>[b.q,b.g,b.kd,b.qt].join('/')).sort().join();
 function openFixAll(cells){
- const m={};cells.forEach(c=>boxes(c).forEach(b=>{if(b.q||!isLot(b)&&b.o=='기업')return;const k=isLot(b)?lotT(b):nameOf(b),t=m[k]=m[k]||{k,lot:isLot(b),bs:[],cs:new Set()};t.bs.push(b);t.cs.add(c)}));
- const T=Object.values(m),L=T.filter(t=>t.lot);if(!T.length){beep(false);toast('QR 박스는 한 칸씩 골라 주세요',1);return}
+ const m={};cells.forEach(c=>boxes(c).forEach(b=>{const cq=isCQ(b);if(!cq&&(b.q||!isLot(b)&&b.o=='기업'))return;const k=cq?'QR '+corpOf(b):isLot(b)?lotT(b):nameOf(b),t=m[k]=m[k]||{k,lot:isLot(b)||cq,qr:cq?sideQ(b):'',bs:[],cs:new Set()};t.bs.push(b);t.cs.add(c)}));
+ const T=Object.values(m),L=T.filter(t=>t.lot&&!t.qr);if(!T.length){beep(false);toast('QR 박스는 한 칸씩 골라 주세요',1);return}
  if(L.length>1)T.unshift({k:'기업 물건 모두',lot:true,bs:L.flatMap(t=>t.bs),cs:new Set(L.flatMap(t=>[...t.cs]))});
  S.job={cells,T,reason:''};fixPick(0);go('fixAll')}
 function fixPick(i){const j=S.job,t=j.T[i],b=t.bs[0];j.i=i;j.f={co:'',kd:'',g:'',x:'',bx:'',qt:''};j.b=t.lot?null:{c:cat(b),s:b.s,k:b.k,n:0}}
@@ -766,8 +770,8 @@ function fixPick(i){const j=S.job,t=j.T[i],b=t.bs[0];j.i=i;j.f={co:'',kd:'',g:''
 function fixAfter(){
  const {T,i,f,b:B}=S.job,t=T[i],after={};
  for(const c of t.cs){const old=boxes(c),mine=old.filter(b=>t.bs.includes(b));let arr;
-  if(t.lot){if((f.bx||f.qt)&&mine.length>1)return'한 칸에 물건이 둘 이상 있어요. 수정할 물건을 하나만 골라 주세요';
-   arr=old.map(b=>{if(!mine.includes(b))return b;const n={...b};if(f.co.trim())n.co=f.co.trim();if(cleanK(f.kd))n.kd=cleanK(f.kd);if(f.g)Object.assign(n,lotKey(f.g=='의류'?'의류':'비의류',f.g));if(f.x)n.x=f.x;if(f.bx)n.bx=whole(f.bx);if(f.qt)n.qt=whole(f.qt);return n});
+  if(t.lot){if(!t.qr&&(f.bx||f.qt)&&mine.length>1)return'한 칸에 물건이 둘 이상 있어요. 수정할 물건을 하나만 골라 주세요';
+   arr=old.map(b=>{if(!mine.includes(b))return b;const n={...b};if(f.co.trim())n.co=f.co.trim();if(cleanK(f.kd))n.kd=cleanK(f.kd);if(t.qr){if(f.g&&t.qr!='의류')n.g=f.g}else if(f.g)Object.assign(n,lotKey(f.g=='의류'?'의류':'비의류',f.g));if(f.x)n.x=f.x;if(f.bx&&!t.qr)n.bx=whole(f.bx);if(f.qt)n.qt=whole(f.qt);return n});
    if(arr.some(b=>isLot(b)&&!b.bx&&!b.qt))return'박스 수와 수량을 둘 다 지울 수는 없어요'}
   else{const n=B.n||mine.length,made=Array.from({length:n},(_,k)=>({...(mine[k]||{...mine[0],d:''}),s:B.s,k:B.k}));arr=[...old.filter(b=>!mine.includes(b)),...made];
    if(solo(arr).length>CAP)return`${place(c).p}번 ${place(c).t}단은 ${CAP}박스가 넘어요`}
