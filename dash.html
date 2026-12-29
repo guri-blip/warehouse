@@ -666,10 +666,10 @@ function editor() {
   const kinds = f.cat && f.season ? KINDS[f.season].filter(k => (k === '의류혼합' || k === '외투') === (f.cat === '의류')) : [];
   const adder = take ? '' : `${E.add.map((a, x) => `<div class="eg"><div class="l">새로 넣기: ${esc(label(a))}<small>${a.q ? 'QR 박스' : isB(a) ? `${cnt(a)} · ${qty(a)}` : a.n + '박스'}</small></div><button class="bt" data-a="delAdd" data-v="${x}">빼기</button></div>`).join('')}
   <div class="box2"><b>새 박스 넣기</b><div class="chips">${['개인', '기업', 'QR'].map(v => ch('src', v, v === 'QR' ? 'QR 번호로' : v === '기업' ? '기업기증' : '개인기증', f.src === v)).join('')}</div>
-  ${f.src === 'QR' ? `<label>QR 번호 <input data-f="q" value="${esc(f.q)}" placeholder="G0000012"></label>` : `<div class="chips">${['의류', '비의류', ...(W.grp && f.src === '기업' ? ['기증파트너'] : [])].map(v => ch('cat', v, v, f.cat === v)).join('')}</div>`}
+  ${f.src === 'QR' ? `<label>QR 번호 <input data-f="q" value="${esc(f.q)}" placeholder="G0000012"></label>` : `<div class="chips">${['의류', '비의류'].map(v => ch('cat', v, v, f.cat === v)).join('')}</div>`}
   ${f.src === '개인' && f.cat ? `<div class="chips">${SEASONS.map(v => ch('season', v, v, f.season === v)).join('')}</div>` : ''}${f.src === '개인' && kinds.length ? `<div class="chips">${kinds.map(v => ch('kind', v, v === '의류혼합' || v === '잡화' ? '혼합' : v, f.kind === v)).join('')}</div>` : ''}
   ${f.src === '개인' && f.kind ? `<div class="stp"><button data-a="fn" data-d="-1" aria-label="하나 줄이기">−</button><b>${f.n}</b><button data-a="fn" data-d="1" aria-label="하나 늘리기">+</button><span>박스</span></div>` : ''}
-  ${W.grp && f.src === '기업' && f.cat === '비의류' ? `<div class="chips">${CLS.slice(1, 6).map(v => ch('cl', v, v, f.cl === v)).join('')}</div>` : ''}
+  ${W.grp && f.src === '기업' && f.cat === '비의류' ? `<div class="chips">${CLS.slice(1).map(v => ch('cl', v, v, f.cl === v)).join('')}</div>` : ''}
   ${f.src === '기업' && f.cat ? `<div class="chips"><input data-f="co" placeholder="업체 이름" value="${esc(f.co)}"><input data-f="kd" placeholder="종류 (예: 양말)" value="${esc(f.kd)}"></div><div class="chips"><label>박스 수 <input data-f="bx" inputmode="numeric" style="width:110px" value="${esc(f.bx)}" placeholder="모르면 비움"></label><label>수량 <input data-f="qt" inputmode="numeric" style="width:120px" value="${esc(f.qt)}" placeholder="모르면 비움"></label><label>유통기한 <input data-f="x" type="date" value="${esc(f.x)}"></label></div>` : ''}
   <button class="bt" data-a="addBox" ${f.src === 'QR' || f.src === '기업' && f.cat || f.kind ? '' : 'disabled'}>이 박스 넣기</button></div>`;
   let more = '';
@@ -745,7 +745,7 @@ const ACT = {
   fn(b) { ED.f.n = Math.max(1, Math.min(6, ED.f.n + +b.dataset.d)); put1(); },
   addBox() { const f = ED.f, d = ymd(new Date()), num = v => Math.floor(+String(v).replace(/[,\s]/g, '')) || null, bad = m => { ED.err = m; put1(); }; let g;
     if (f.src === 'QR') { const m = /^\s*G?\s*(\d{1,7})\s*$/i.exec(f.q); if (!m || !+m[1]) return bad('QR 번호를 확인해 주세요 (예: G0000012)'); const q = 'G' + m[1].padStart(7, '0'); if (ED.add.some(a => a.q === q)) return bad('이미 넣은 번호예요'); g = { q, o: '개인', s: '', k: '', d, n: 1 }; }
-    else if (f.src === '기업') { const bx = num(f.bx), qt = num(f.qt); if (W.grp && f.cat === '비의류' && !f.cl) return bad('비의류는 분류를 골라 주세요 (잡화, 생활, 문화…)'); if (!bx && !qt) return bad('박스 수나 수량 중 하나는 적어 주세요'); g = { q: null, o: '기업', s: '기업', k: '종이박스', c: f.cat === '의류' ? '의류' : '비의류', ...(W.grp ? { g: f.cat === '비의류' ? f.cl : f.cat } : {}), kd: f.kd.trim(), co: f.co.trim(), x: f.x, d, bx, qt, n: 1 }; }
+    else if (f.src === '기업') { const bx = num(f.bx), qt = num(f.qt); if (W.grp && f.cat === '비의류' && !f.cl) return bad('비의류는 분류를 골라 주세요 (잡화, 생활, 문화…)'); if (!bx && !qt) return bad('박스 수나 수량 중 하나는 적어 주세요'); g = { q: null, o: '기업', s: '기업', k: '종이박스', c: f.cat, ...(W.grp ? { g: f.cat === '비의류' ? f.cl : f.cat } : {}), kd: f.kd.trim(), co: f.co.trim(), x: f.x, d, bx, qt, n: 1 }; }
     else g = { q: null, o: '개인', s: f.season, k: f.kind, co: '', x: '', d, n: f.n };
     ED.add.push(g); ED.err = ''; ED.f = { src: f.src, cl: '', cat: '', season: '', kind: '', n: 1, co: '', kd: '', bx: '', qt: '', x: '', q: '' }; put1(); },
   delAdd(b) { ED.add.splice(b.dataset.v, 1); put1(); }, dest(b) { ED.dest = b.dataset.v; ED.err = ''; put1(); }, why(b) { ED.reason = b.dataset.v; ED.why = ''; ED.err = ''; put1(); }
