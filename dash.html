@@ -251,6 +251,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .stp b small{font-size:.6em;font-weight:700;margin-left:2px}.un{font-style:normal;font-size:.72em;font-weight:700;margin-left:1px}.se td,.se th,.clt b{white-space:nowrap}@media(max-width:699px){.clt b{font-size:13px!important;letter-spacing:-.4px}.clt .un{font-size:10px;margin-left:0}}
 header .xl{min-height:44px;padding:4px 16px;font-size:17px;white-space:nowrap;flex:none;width:auto}header .xl i{font-style:normal}@media(max-width:700px){header .xl{min-height:40px;font-size:15px;padding:3px 11px;gap:5px;margin-left:auto}header .xl i{display:none}header .xl svg{width:17px;height:17px}}
 #recT td:first-child,#recT td:last-child,#recT th:last-child{white-space:nowrap}
+.lf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:100%}.lf label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:var(--sub);min-width:0}.lf input,.lf select{width:100%;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:4px 10px;font-size:17px;font-weight:700;color:#1b2430;background:#fff;box-sizing:border-box}.lf input::placeholder{font-weight:500;color:#98a2ae}.lf span{white-space:nowrap;display:flex;align-items:center;gap:6px;font-size:16px;color:#1b2430}
+.cl.sl,.fr .cl.sl{background:#2f7d53!important;border:1.5px solid #2f7d53!important;color:#fff!important}.cl.sl .ssn{filter:brightness(3)}.loc .w.sl{font-size:16px;font-weight:600;line-height:1.5;flex:1 1 60%}.tot{margin:0;background:#e8f3ec;border-radius:10px;padding:10px 14px;font-size:17px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -336,7 +338,7 @@ function todo() {
   const sum = (type, wh, d, f = () => true) => EV.filter(e => e.type === type && e.wh === wh && same(e.d, d) && f(e)).reduce((a, e) => a + e.b, 0), day = d => `${md(d)}(${WD[d.getDay()]})`;
   if (W2.includes('포천')) last7().forEach(d => { if (same(d, TODAY)) return; const o = sum('출고', '월문', d, e => e.dest === '포천'), i = sum('입고', '포천', d) + sum('입고', '포천', new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)); if (o > i) add('bad', `${day(d)} 월문에서 온 박스가 안 맞아요`, `보냄 ${o}, 받음 ${i}`, 'recent'); });
   last7().forEach(d => { if (!FIRST || same(d, TODAY) || d < new Date(FIRST.getFullYear(), FIRST.getMonth(), FIRST.getDate()) || d.getDay() === 6) return; W2.forEach(wh => { if (!EV.some(e => e.wh === wh && same(e.d, d))) add('warn', `${day(d)} ${wh} 기록 없음`, '확인 필요', 'ledger'); }); });
-  const fx = FIXES.filter(x => W2.includes(x.wh)); if (fx.length > 1) add('warn', '박스 수를 고친 기록', fx.length + '건', 'recent'); else fx.forEach(x => add('warn', '박스 수를 고쳤어요', say(x.text), 'recent'));
+  const fx = FIXES.filter(x => W2.includes(x.wh)); if (fx.length > 1) add('warn', '수정한 기록', fx.length + '건', 'recent'); else fx.forEach(x => add('warn', '수정했어요', say(x.text), 'recent'));
   if (LABEL_LEFT < 200) add('warn', D.issued ? '안 쓴 라벨이 적어요' : '인쇄한 라벨이 없어요', nf(LABEL_LEFT) + '장', '');
   W2.forEach(wh => { const L = blockFill[wh].filter(x => x.c / SL(x.b) >= .9); if (L.length) add('warn', '90% 넘게 찬 열', `${wh} ${L.map(x => x.b[1] + '열').join(' · ')}`, 'plan'); });
   const ex = EXP.filter(x => W2.includes(x.wh)), past = ex.filter(x => x.exp < TODAY).length; if (past) add('bad', '유통기한 지남', past + '건', 'expiry'); if (ex.length > past) add('warn', '유통기한 30일 안', ex.length - past + '건', 'expiry');
@@ -399,7 +401,7 @@ function tables() {
   const ex = EXP.filter(x => whs().includes(x.wh));
   document.getElementById('expT').innerHTML = ex.length ? `<table class="stack"><thead><tr><th>업체</th><th>칸</th><th class="n">박스</th><th class="n">유통기한</th></tr></thead><tbody>${ex.map(x => { const dd = Math.round((x.exp - TODAY) / DAY); return `<tr><td>${esc(x.co)}</td><td>${esc(at2(x.at))}</td><td class="n">${x.b}</td><td class="n ${dd < 0 ? 'late' : 'soon'}">${md(x.exp)} · ${dd < 0 ? `${-dd}일 지남` : `${dd}일 남음`}</td></tr>`; }).join('')}</tbody></table>` : '<p class="d">없어요.</p>';
   const rec = REC.filter(e => whs().includes(e.wh)).slice(0, 10), hm = t => { const d = new Date(t); return `${same(d, TODAY) ? '오늘' : md(d)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  document.getElementById('recT').innerHTML = rec.length ? `<table class="stack"><thead><tr><th>언제</th><th>구분</th><th>내용</th><th>누가</th></tr></thead><tbody>${rec.map(e => `<tr><td>${hm(e.t)}</td><td><span class="pill ${e.type === '출고' ? 'out' : 'in'}">${esc(e.type)}</span></td><td>${esc(say(e.text))}${e.dest ? ` → ${esc(e.dest)}` : ''}</td><td>${esc(e.who)}</td></tr>`).join('')}</tbody></table>` : '<p class="d">없어요.</p>';
+  document.getElementById('recT').innerHTML = rec.length ? `<table class="stack"><thead><tr><th>언제</th><th>구분</th><th>내용</th><th>누가</th></tr></thead><tbody>${rec.map(e => `<tr><td>${hm(e.t)}</td><td><span class="pill ${e.type === '출고' ? 'out' : 'in'}">${esc(TN(e.type))}</span></td><td>${esc(say(e.text))}${e.dest ? ` → ${esc(e.dest)}` : ''}</td><td>${esc(e.who)}</td></tr>`).join('')}</tbody></table>` : '<p class="d">없어요.</p>';
   if (!D.stockQ) { // 저장 서버가 예전 것이면 박스로 세는 예전 표
   const rows = []; last7().reverse().forEach(d => whs().forEach(wh => { const f = e => e.wh === wh; const prev = stockAt(wh, new Date(d.getTime() - DAY));
     const i = EV.filter(e => e.type === '입고' && f(e) && same(e.d, d)).reduce((a, e) => a + e.b, 0), o = EV.filter(e => e.type === '출고' && f(e) && same(e.d, d)).reduce((a, e) => a + e.b, 0);
@@ -624,7 +626,7 @@ function front(I, a, b) {
   const bays = []; for (let p = a; p <= b; p += 2) bays.push(p + 1 <= b ? [p, p + 1] : [p]);
   const sp = S.cell && b >= +(/(\d\d)-\d$/.exec(S.cell) || [])[1] ? +/(\d\d)-\d$/.exec(S.cell)[1] : 0, ht = g => !picked() || g.some(x => hitAt(S.row.replace('|', '-'), x));
   let h = `<div class="fr ${I.wol ? 'flo' : ''}"><div class="nos">${Array.from({ length: b - a + 1 }, (_, i) => `<span class="${sp === a + i ? 'on' : ''}">${p2(a + i)}</span>`).join('')}</div>`;
-  for (let t = I.T; t; t--) h += `<div class="tier"><b>${t}단</b><div class="bays">${bays.map(B => `<div class="bay" style="flex:${B.length}">${B.map(p => { const c = I.code(p, t), g = D.inv[c], n = g ? boxN(g) : 0; return `<button data-a="cell" data-v="${c}" class="cl ${g ? ht(g) ? n && n < 6 ? 'f p' : 'f' : 'f no' : ''} ${S.cell === c ? 'on' : ''}" aria-label="${c} ${esc(g ? brief(g) : '빈칸')}">${g ? ssn(g) + face(g) : '빈칸'}</button>`; }).join('')}</div>`).join('')}</div></div>`;
+  for (let t = I.T; t; t--) h += `<div class="tier"><b>${t}단</b><div class="bays">${bays.map(B => `<div class="bay" style="flex:${B.length}">${B.map(p => { const c = I.code(p, t), g = D.inv[c], n = g ? boxN(g) : 0; return `<button data-a="cell" data-v="${c}" class="cl ${g ? ht(g) ? n && n < 6 ? 'f p' : 'f' : 'f no' : ''} ${SEL ? SEL.has(c) ? 'sl' : '' : S.cell === c ? 'on' : ''}" ${SEL ? `aria-pressed="${SEL.has(c)}"` : ''} aria-label="${c} ${esc(g ? brief(g) : '빈칸')}">${g ? ssn(g) + face(g) : '빈칸'}</button>`; }).join('')}</div>`).join('')}</div></div>`;
   return h + '</div>';
 }
 function dialog() {
@@ -632,22 +634,23 @@ function dialog() {
   const I = rowInfo(), codes = []; for (let p = 1; p <= I.n; p++) for (let t = 1; t <= I.T; t++) codes.push(I.code(p, t));
   const gs = codes.flatMap(c => D.inv[c] || []), sum = (n, L) => { const a = agg(L); return L.length ? `<span>${n} <b>${sumT(a)}</b>${unk(a) ? ` (${unk(a)})` : ''}</span>` : ''; }, half = I.r === 'BB' ? 8 : I.n === 10 ? 6 : Math.ceil(I.n / 2);
   const used = codes.filter(c => D.inv[c]).length, pane = $('ov').querySelector('.mask'), top = pane ? pane.scrollTop : 0;
-  $('ov').innerHTML = `<div class="mask" data-a="shut"><div class="dlg" role="dialog" aria-modal="true" aria-label="${I.r}열 정면 배치도"><div class="dh"><h2>${I.name} ${I.r}열</h2>${used / codes.length >= .9 ? '<span class="tag">90% 넘게 찼어요</span>' : '<i class="sp"></i>'}${I.prev ? `<button class="bt" data-a="row" data-v="${I.w}|${I.prev}">← ${I.prev}열</button>` : ''}${I.next ? `<button class="bt" data-a="row" data-v="${I.w}|${I.next}">${I.next}열 →</button>` : ''}<button class="bt" data-a="close">닫기</button></div>
+  $('ov').innerHTML = `<div class="mask" data-a="shut"><div class="dlg" role="dialog" aria-modal="true" aria-label="${I.r}열 정면 배치도"><div class="dh"><h2>${I.name} ${I.r}열</h2>${used / codes.length >= .9 ? '<span class="tag">90% 넘게 찼어요</span>' : '<i class="sp"></i>'}${I.prev ? `<button class="bt" data-a="row" data-v="${I.w}|${I.prev}">← ${I.prev}열</button>` : ''}${I.next ? `<button class="bt" data-a="row" data-v="${I.w}|${I.next}">${I.next}열 →</button>` : ''}${ADM ? `<button class="bt ${SEL ? 'pri' : ''}" data-a="multi">${SEL ? '여러 칸 고르기 끝내기' : '여러 칸 고르기'}</button>` : ''}<button class="bt" data-a="close">닫기</button></div>
   <div class="sum"><span>찬 칸 <b>${used} / ${codes.length}</b></span>${sum('의류', gs.filter(g => catOf(g) === '의류'))}${sum('비의류', gs.filter(g => catOf(g) === '비의류'))}${sum('기업기증', gs.filter(g => catOf(g) === '모름'))}</div>
   <div class="vw"><i></i>${I.wol ? '도면과 같은 방향이에요. 왼쪽이 1번이고, 바닥에 2단으로 쌓은 모습이에요.' : /^(AA|BB)$/.test(I.r) ? '도면에서 위쪽이 1번이에요. 여기서는 왼쪽부터 1번이에요.' : '도면과 같은 방향이에요. 왼쪽이 1번이에요.'}${picked() ? `<div class="sum"><span><b>${esc([S.cat, S.season, S.kind, S.pq && `"${S.pq}"`].filter(Boolean).join(' '))}</b>만 파랗게 보여요</span><button class="bt" style="min-height:34px" data-a="clear">모두 보기</button></div>` : ''}</div><div class="front ${I.n === 10 && innerWidth < 700 ? 'two' : ''}">${I.n > 12 || I.n > 7 && innerWidth < 700 ? front(I, 1, half) + front(I, half + 1, I.n) : front(I, 1, I.n)}</div>
   <div class="det" id="det">${detail()}</div></div></div>`; document.body.style.overflow = 'hidden'; $('ov').querySelector('.mask').scrollTop = top;
 }
 const when = t => { const d = new Date(t); return `${d.getFullYear() === TODAY.getFullYear() ? '' : d.getFullYear() + '.'}${md(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
 function detail() {
-  if (!S.cell) return '<p class="lb">칸을 누르면 안에 무엇이 있는지 자세히 나와요.</p>';
+  if (SEL) return selBox();
+  if (!S.cell) return `<p class="lb">칸을 누르면 안에 무엇이 있는지 자세히 나와요.${ADM ? ' 여러 칸에 같은 것을 넣거나 한꺼번에 수정하려면 위의 "여러 칸 고르기"를 누르세요.' : ''}</p>`;
   if (ED) return editor();
   const gs = D.inv[S.cell] || [], hist = (LOG || REC).filter(e => e.cells.includes(S.cell) && !e.undone).slice(0, 6), m = {}, a = agg(gs);
   gs.forEach(g => { const k = isB(g) ? JSON.stringify(g) : [label(g), g.d, g.x].join('|'); const r = m[k] = m[k] || { g, n: 0, q: [] }; r.n += g.n; if (g.q) r.q.push(g.q); });
   const I = rowInfo(), [, pp, tt] = /(\d\d)-(\d)$/.exec(S.cell);
   return `<div class="loc"><b>${I.r}열 ${+pp}번 ${tt}단</b><span>${I.name}</span><span class="w">${gs.length ? lots(gs).map(lotH).join('') : '빈칸'}</span></div>
   ${gs.length ? `<table class="stack"><thead><tr><th>내용</th><th class="n">박스</th><th class="n">수량</th><th>들어온 날</th><th>QR 번호</th></tr></thead><tbody>${Object.values(m).map(({ g, n, q }) => `<tr><td><b>${esc(isC(g) ? headC(g) : label(g))}</b>${isC(g) && nameC(g) ? `<br>${esc(nameC(g))}` : ''}${g.x ? `<br>유통기한 ${esc(g.x)}` : ''}</td><td class="n">${cnt({ ...g, n })}</td><td class="n">${qty({ ...g, n })}</td><td>${esc(g.d || '')}</td><td>${q.length ? q.join(' ') : '없음'}</td></tr>`).join('')}</tbody></table>` : ''}
-  <div class="chips">${ADM ? `<button class="bt pri" data-a="ed" data-v="in">입고</button><button class="bt out" data-a="ed" data-v="out" ${gs.length ? '' : 'disabled'}>출고</button><button class="bt" data-a="ed" data-v="fix">고치기</button><button class="bt" data-a="ed" data-v="move" ${gs.length ? '' : 'disabled'}>다른 칸으로 옮기기</button>` : `<button class="bt" data-a="adm">관리자로 들어가서 입고·출고·고치기</button>`}</div>
-  <p class="lb">이 칸의 최근 기록</p>${hist.length ? `<table class="hist"><tbody>${hist.map(e => `<tr><td>${when(e.t)}</td><td><span class="pill ${e.type === '출고' ? 'out' : 'in'}">${esc(e.type)}</span></td><td>${esc(say(e.text))}${e.dest ? ' → ' + esc(e.dest) : ''}${e.reason ? ` · 이유: ${esc(e.reason)}` : ''}</td><td>${esc(e.who)}</td></tr>`).join('')}</tbody></table>` : '<p class="d" style="margin:0">없어요.</p>'}`;
+  <div class="chips">${ADM ? `<button class="bt pri" data-a="ed" data-v="in">입고</button><button class="bt out" data-a="ed" data-v="out" ${gs.length ? '' : 'disabled'}>출고</button><button class="bt" data-a="ed" data-v="fix">수정하기</button><button class="bt" data-a="ed" data-v="move" ${gs.length ? '' : 'disabled'}>다른 칸으로 옮기기</button>` : `<button class="bt" data-a="adm">관리자로 들어가서 입고·출고·수정하기</button>`}</div>
+  <p class="lb">이 칸의 최근 기록</p>${hist.length ? `<table class="hist"><tbody>${hist.map(e => `<tr><td>${when(e.t)}</td><td><span class="pill ${e.type === '출고' ? 'out' : 'in'}">${esc(TN(e.type))}</span></td><td>${esc(say(e.text))}${e.dest ? ' → ' + esc(e.dest) : ''}${e.reason ? ` · 이유: ${esc(e.reason)}` : ''}</td><td>${esc(e.who)}</td></tr>`).join('')}</tbody></table>` : '<p class="d" style="margin:0">없어요.</p>'}`;
 }
 
 /* ---------- 재고 찾기 ---------- */
@@ -678,7 +681,7 @@ function boxCard() {
   const q = 'G' + m[1].padStart(7, '0'), B = BOX && BOX.q === q ? BOX : null;
   if (!B) return `<section class="card"><div class="r2"><h2>박스 ${q}</h2><button class="bt pri" data-a="box" data-v="${q}">이 박스의 이력 보기</button></div></section>`;
   if (!B.ok) return `<section class="card"><h2>박스 ${q}</h2><p class="d" style="margin:0">${esc(B.msg)}</p></section>`;
-  return `<section class="card"><h2>박스 ${q}</h2><p class="d">${B.label ? `${esc(B.label.what)} · ${when(B.label.t)} 라벨 인쇄` : '라벨 발행 기록에 없는 번호예요'}</p><p style="margin:0 0 10px;font-size:18px;font-weight:900">${B.at ? `지금 ${at2(B.at)}에 있어요 <button class="bt" data-a="goCell" data-v="${B.at}">칸 보기</button>` : '지금 창고에 없어요'}</p>${B.steps.length ? `<table class="hist"><tbody>${B.steps.map(e => `<tr class="${e.undone ? 'un' : ''}"><td>${when(e.t)}</td><td><span class="pill ${e.type === '출고' ? 'out' : 'in'}">${esc(e.type)}</span></td><td>${esc(at2(e.cell))}${e.dest ? ' → ' + esc(e.dest) : ''}</td><td>${esc(e.who)}${e.undone ? ' (취소됨)' : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="d" style="margin:0">아직 찍힌 기록이 없어요.</p>'}</section>`;
+  return `<section class="card"><h2>박스 ${q}</h2><p class="d">${B.label ? `${esc(B.label.what)} · ${when(B.label.t)} 라벨 인쇄` : '라벨 발행 기록에 없는 번호예요'}</p><p style="margin:0 0 10px;font-size:18px;font-weight:900">${B.at ? `지금 ${at2(B.at)}에 있어요 <button class="bt" data-a="goCell" data-v="${B.at}">칸 보기</button>` : '지금 창고에 없어요'}</p>${B.steps.length ? `<table class="hist"><tbody>${B.steps.map(e => `<tr class="${e.undone ? 'un' : ''}"><td>${when(e.t)}</td><td><span class="pill ${e.type === '출고' ? 'out' : 'in'}">${esc(TN(e.type))}</span></td><td>${esc(at2(e.cell))}${e.dest ? ' → ' + esc(e.dest) : ''}</td><td>${esc(e.who)}${e.undone ? ' (취소됨)' : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="d" style="margin:0">아직 찍힌 기록이 없어요.</p>'}</section>`;
 }
 function csv() {
   const v = x => { const s = String(x ?? ''); return '"' + (/^[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"'; };
@@ -697,7 +700,7 @@ function logPage() {
   const L = LOG.filter(e => whs().includes(e.wh) && (!LF.type || e.type === LF.type) && (!LF.who || (LF.who === '*' ? /\(관리자\)$/.test(e.who) || /\(관리자\)/.test(e.reason) : e.who === LF.who)) && (!LF.from || ymd(new Date(e.t)) >= LF.from) && (!LF.to || ymd(new Date(e.t)) <= LF.to) && LF.text.trim().toUpperCase().split(/\s+/).every(w => (e.text + ' ' + say(e.text) + ' ' + e.cells.join(' ') + ' ' + e.dest + ' ' + e.reason).toUpperCase().includes(w)));
   const show = LMORE ? L : L.slice(0, 80);
   $('logD').textContent = `${nf(L.length)}건. ` + (ADM ? '잘못 저장한 기록은 "취소"로 되돌려요. 그 칸에 다음 기록이 생겼으면 취소 대신 칸에서 "고치기"를 써 주세요.' : '관리자로 들어가면 여기서 잘못 저장한 기록을 취소할 수 있어요.');
-  $('logT').innerHTML = L.length ? `<table class="stack"><thead><tr><th>언제</th><th>구분</th><th>내용</th><th>누가</th><th></th></tr></thead><tbody>${show.map(e => `<tr class="${e.undone ? 'un' : ''}"><td>${when(e.t)}</td><td><span class="pill ${e.type === '출고' ? 'out' : 'in'}">${esc(e.type)}</span></td><td>${esc(say(e.text))}${e.dest ? ' → ' + esc(e.dest) : ''}${e.reason ? `<br><small>${esc(e.reason)}</small>` : ''}</td><td>${esc(e.who)}</td><td>${e.undone ? '취소됨' : ADM && canUndo(e) ? `<button class="bt" data-a="undo" data-v="${esc(e.id)}">취소</button>` : ''}</td></tr>`).join('')}</tbody></table>${L.length > show.length ? '<button class="bt" style="margin-top:12px" data-a="lmore">더 보기</button>' : ''}` : '<p class="d">없어요.</p>';
+  $('logT').innerHTML = L.length ? `<table class="stack"><thead><tr><th>언제</th><th>구분</th><th>내용</th><th>누가</th><th></th></tr></thead><tbody>${show.map(e => `<tr class="${e.undone ? 'un' : ''}"><td>${when(e.t)}</td><td><span class="pill ${e.type === '출고' ? 'out' : 'in'}">${esc(TN(e.type))}</span></td><td>${esc(say(e.text))}${e.dest ? ' → ' + esc(e.dest) : ''}${e.reason ? `<br><small>${esc(e.reason)}</small>` : ''}</td><td>${esc(e.who)}</td><td>${e.undone ? '취소됨' : ADM && canUndo(e) ? `<button class="bt" data-a="undo" data-v="${esc(e.id)}">취소</button>` : ''}</td></tr>`).join('')}</tbody></table>${L.length > show.length ? '<button class="bt" style="margin-top:12px" data-a="lmore">더 보기</button>' : ''}` : '<p class="d">없어요.</p>';
 }
 
 /* ---------- 관리자 ---------- */
@@ -712,9 +715,10 @@ function login(msg = '') {
   d.querySelector('form').onsubmit = async e => { e.preventDefault(); const f = e.target, who = f.who.value.trim(), b = f.querySelector('.pri'); b.disabled = true; b.textContent = '확인하는 중…'; W.store.set('dash-who', who); const r = await W.api('adminLogin', { who, pw: f.pw.value });
     if (!r.ok) return login(OLD(r) ? '관리자 기능은 준비 중이에요. 저장 서버를 바꾸면 켜져요' : r.msg); setAdm({ token: r.token, who: r.who }); d.remove(); toast('관리자로 들어왔어요'); const go = AFTER; AFTER = null; render(); if (go) go(); };
 }
-const EDN = { in: '입고', out: '출고', fix: '고치기', move: '다른 칸으로 옮기기' }, DESTS = ['구리 작업장', '포천', '월문', '기타'], WHY = ['잘못 입고함', '분류를 잘못 고름', '박스 수가 다름', '파손·폐기'];
+const TN = t => t === '박스 수 고치기' ? '수정' : t; // 시트에 남는 이름은 그대로 두고 화면에서만 바꿔요
+const EDN = { in: '입고', out: '출고', fix: '수정하기', move: '다른 칸으로 옮기기' }, DESTS = ['구리 작업장', '포천', '월문', '기타'], WHY = ['잘못 입고함', '이름·분류가 다름', '박스수·수량이 다름', '파손·폐기'];
 const strip = g => { const { n, ...b } = g; return b; };
-function startEd(type) { ED = { type, cell: S.cell, items: (D.inv[S.cell] || []).map(g => ({ g, n0: g.n, n: type === 'out' || type === 'move' ? 0 : g.n, bx: g.bx, qt: g.qt })), add: [], f: { src: '개인', cl: '', cat: '', season: '', kind: '', n: 1, co: '', kd: '', bx: '', qt: '', x: '', q: '' }, dest: '', reason: '', why: '', to: S.cell.split('-')[0] + '|', p: '', err: '', rid: '' }; put1(); }
+function startEd(type) { ED = { type, cell: S.cell, items: (D.inv[S.cell] || []).map(g => ({ g, n0: g.n, n: type === 'out' || type === 'move' ? 0 : g.n, bx: g.bx, qt: g.qt, co: g.co || '', kd: g.kd || '', g2: clsOf(g), x: g.x || '' })), s0: sig((D.inv[S.cell] || []).flatMap(g => Array(g.n).fill(g))), add: [], f: { src: '개인', cl: '', cat: '', season: '', kind: '', n: 1, co: '', kd: '', bx: '', qt: '', x: '', q: '' }, dest: '', reason: '', why: '', to: S.cell.split('-')[0] + '|', p: '', err: '', rid: '' }; put1(); }
 const put1 = () => { const d = $('det'); if (d) d.innerHTML = detail(); };
 /* 고른 내용대로 바뀐 뒤의 칸들 */
 function result() {
@@ -725,46 +729,94 @@ function result() {
       if (whole) return moved.push(...ex(i.g, i.n0)); if (!tb && !tq) return keep.push(...ex(i.g, i.n0));
       moved.push({ ...strip(i.g), bx: tb || null, qt: tq || null }); keep.push({ ...strip(i.g), bx: i.g.bx - tb || null, qt: i.g.qt - tq || null }, ...ex(i.g, i.n0 - 1)); return;
     }
-    keep.push(...ex(ED.type === 'fix' && isB(i.g) ? { ...i.g, bx: +i.bx || null, qt: +i.qt || null } : i.g, take ? i.n0 - i.n : i.n)); if (take) moved.push(...ex(i.g, i.n)); });
+    keep.push(...ex(ED.type === 'fix' && isB(i.g) ? { ...i.g, ...asCls(i.g2, i.g), co: i.co.trim(), kd: i.kd.trim(), x: i.x, bx: +i.bx || null, qt: +i.qt || null } : i.g, take ? i.n0 - i.n : i.n)); if (take) moved.push(...ex(i.g, i.n)); });
   ED.add.forEach(a => { keep.push(...ex(a, a.n)); moved.push(...ex(a, a.n)); });
   const ok = b => !isB(b) || ED.type === 'fix' || b.bx || b.qt; return { keep: keep.filter(ok), moved: moved.filter(ok) };
 }
+const asCls = (v, g) => CLS.includes(v) ? { c: v === '의류' ? '의류' : '비의류', ...(W.grp ? { g: v } : {}) } : { c: g.c };
+const same2 = (a, b) => sig(a) === sig(b) && a.map(clsOf).sort().join() === b.map(clsOf).sort().join();
+const clSel = (at, v, none) => W.grp ? `<label>분류<select ${at}>${none ? `<option value="">${none}</option>` : CLS.includes(v) ? '' : '<option value="">고르기</option>'}${CLS.map(k => `<option ${k === v ? 'selected' : ''}>${k}</option>`).join('')}</select></label>` : '';
+/* 업체명·종류·분류·박스수·수량·유통기한. at(이름)은 입력칸에 붙일 표시, ph는 비었을 때 보이는 말 */
+const lotForm = (at, v, ph = {}, none = '') => `<div class="lf"><label>기업명<input ${at('co')} value="${esc(v.co)}" placeholder="${esc(ph.co || '')}"></label><label>종류<input ${at('kd')} value="${esc(v.kd)}" placeholder="${esc(ph.kd || '')}"></label>${clSel(at('g2'), v.g2, none)}<label>박스수<span><input ${at('bx')} inputmode="numeric" value="${esc(v.bx ?? '')}" placeholder="${esc(ph.bx || '')}">박스</span></label><label>수량<span><input ${at('qt')} inputmode="numeric" value="${esc(v.qt ?? '')}" placeholder="${esc(ph.qt || '')}">개</span></label><label>유통기한<input ${at('x')} type="date" value="${esc(v.x)}"></label></div>`;
 const pack = L => L.map(b => ({ ...b, n: 1 })), big1 = b => isB(b); // 묶음은 6박스 제한에 안 들어가요
-function editor() {
-  const E = ED, take = E.type === 'out' || E.type === 'move', f = E.f, ch = (k, v, t, on) => `<button data-a="f" data-k="${k}" data-v="${esc(v)}" class="${on ? 'on' : ''}">${esc(t)}</button>`;
-  const items = E.items.map((i, x) => { const B = isB(i.g), lo = E.type === 'in' ? i.n0 : 0, hi = B || i.g.q || take ? i.n0 : 99;
-    return `<div class="eg"><div class="l">${esc(label(i.g))}<small>${i.g.q ? i.g.q : B ? one(i.g) : 'QR 없음'}${take && !B ? ` · 지금 ${i.n0}박스` : ''}</small></div>${E.type === 'in' ? `<b>${B ? '한 묶음' : i.n + '박스'}</b>` : B || i.g.q ? `${B && i.n ? (take && !i.g.bx ? '' : `<label>박스수 <input data-i="${x}" data-k="bx" inputmode="numeric" style="width:90px" value="${i.bx ?? ''}"> 박스</label>`) + (take && !i.g.qt ? '' : `<label>수량 <input data-i="${x}" data-k="qt" inputmode="numeric" style="width:100px" value="${i.qt ?? ''}"> 개</label>`) : ''}<button class="bt ${take === !!i.n ? 'pri' : ''}" data-a="tog" data-v="${x}">${take ? i.n ? '✓ 골랐어요' : '고르기' : i.n ? '빼기' : '뺐어요 · 되돌리기'}</button>` : `<div class="stp"><button data-a="st" data-v="${x}" data-d="-1" aria-label="하나 줄이기" ${i.n <= lo ? 'disabled' : ''}>−</button><b>${i.n}<small>박스</small></b><button data-a="st" data-v="${x}" data-d="1" aria-label="하나 늘리기" ${i.n >= hi ? 'disabled' : ''}>+</button>${take ? `<button class="bt" style="width:auto;font-size:15px" data-a="st" data-v="${x}" data-d="99">모두</button>` : ''}</div>`}</div>`; }).join('');
+function adderH(E) {
+  const f = E.f, ch = (k, v, t, on) => `<button data-a="f" data-k="${k}" data-v="${esc(v)}" class="${on ? 'on' : ''}">${esc(t)}</button>`;
   const kinds = f.cat && f.season ? KINDS[f.season].filter(k => (k === '의류혼합' || k === '외투') === (f.cat === '의류')) : [];
-  const adder = take ? '' : `${E.add.map((a, x) => `<div class="eg"><div class="l">새로 넣기: ${esc(label(a))}<small>${a.q ? 'QR 박스' : isB(a) ? one(a) : a.n + '박스'}</small></div><button class="bt" data-a="delAdd" data-v="${x}">빼기</button></div>`).join('')}
-  <div class="box2"><b>새 박스 넣기</b><div class="chips">${['개인', '기업', 'QR'].map(v => ch('src', v, v === 'QR' ? 'QR 번호로' : v === '기업' ? '기업기증' : '개인기증', f.src === v)).join('')}</div>
+  return `${E.add.map((a, x) => `<div class="eg"><div class="l">새로 넣기: ${esc(label(a))}<small>${a.q ? 'QR 박스' : isB(a) ? one(a) : a.n + '박스'}</small></div><button class="bt" data-a="delAdd" data-v="${x}">빼기</button></div>`).join('')}
+  <div class="box2"><b>${E.all ? '칸마다 넣을 물건' : '새 박스 넣기'}</b><div class="chips">${(E.all ? ['기업', '개인'] : ['개인', '기업', 'QR']).map(v => ch('src', v, v === 'QR' ? 'QR 번호로' : v === '기업' ? '기업기증' : '개인기증', f.src === v)).join('')}</div>
   ${f.src === 'QR' ? `<label>QR 번호 <input data-f="q" value="${esc(f.q)}" placeholder="G0000012"></label>` : `<div class="chips">${['의류', '비의류'].map(v => ch('cat', v, v, f.cat === v)).join('')}</div>`}
   ${f.src === '개인' && f.cat ? `<div class="chips">${SEASONS.map(v => ch('season', v, v, f.season === v)).join('')}</div>` : ''}${f.src === '개인' && kinds.length ? `<div class="chips">${kinds.map(v => ch('kind', v, v === '의류혼합' || v === '잡화' ? '혼합' : v, f.kind === v)).join('')}</div>` : ''}
   ${f.src === '개인' && f.kind ? `<div class="stp"><button data-a="fn" data-d="-1" aria-label="하나 줄이기">−</button><b>${f.n}</b><button data-a="fn" data-d="1" aria-label="하나 늘리기">+</button><span>박스</span></div>` : ''}
   ${W.grp && f.src === '기업' && f.cat === '비의류' ? `<div class="chips">${CLS.slice(1).map(v => ch('cl', v, v, f.cl === v)).join('')}</div>` : ''}
   ${f.src === '기업' && f.cat ? `<div class="chips"><input data-f="co" placeholder="업체 이름" value="${esc(f.co)}"><input data-f="kd" placeholder="종류 (예: 양말)" value="${esc(f.kd)}"></div><div class="chips"><label>박스수 <input data-f="bx" inputmode="numeric" style="width:110px" value="${esc(f.bx)}" placeholder="모르면 비움"> 박스</label><label>수량 <input data-f="qt" inputmode="numeric" style="width:120px" value="${esc(f.qt)}" placeholder="모르면 비움"> 개</label><label>유통기한 <input data-f="x" type="date" value="${esc(f.x)}"></label></div>` : ''}
-  <button class="bt" data-a="addBox" ${f.src === 'QR' || f.src === '기업' && f.cat || f.kind ? '' : 'disabled'}>이 박스 넣기</button></div>`;
+  <button class="bt" data-a="addBox" ${f.src === 'QR' || f.src === '기업' && f.cat || f.kind ? '' : 'disabled'}>${E.all ? '물건 하나 더 넣기' : '이 박스 넣기'}</button></div>`;
+}
+const whyH = E => `<p class="lb">왜 수정해요? (기록에 남아요)</p><div class="chips">${WHY.map(v => `<button data-a="why" data-v="${v}" class="${E.reason === v ? 'on' : ''}">${v}</button>`).join('')}<input data-e="why" placeholder="직접 쓰기" value="${esc(E.why)}"></div>`;
+function editor() {
+  const E = ED, take = E.type === 'out' || E.type === 'move';
+  const items = E.items.map((i, x) => { const B = isB(i.g), lo = E.type === 'in' ? i.n0 : 0, hi = B || i.g.q || take ? i.n0 : 99;
+    if (B && E.type === 'fix') return `<div class="eg"><div class="l">${esc(label(i.g))}<small>${amt(i.g)}</small></div><button class="bt" data-a="tog" data-v="${x}">${i.n ? '빼기' : '뺐어요 · 되돌리기'}</button>${i.n ? lotForm(k => `data-i="${x}" data-k="${k}"`, i) : ''}</div>`;
+    return `<div class="eg"><div class="l">${esc(label(i.g))}<small>${i.g.q ? i.g.q : B ? one(i.g) : 'QR 없음'}${take && !B ? ` · 지금 ${i.n0}박스` : ''}</small></div>${E.type === 'in' ? `<b>${B ? '한 묶음' : i.n + '박스'}</b>` : B || i.g.q ? `${B && i.n ? (take && !i.g.bx ? '' : `<label>박스수 <input data-i="${x}" data-k="bx" inputmode="numeric" style="width:90px" value="${i.bx ?? ''}"> 박스</label>`) + (take && !i.g.qt ? '' : `<label>수량 <input data-i="${x}" data-k="qt" inputmode="numeric" style="width:100px" value="${i.qt ?? ''}"> 개</label>`) : ''}<button class="bt ${take === !!i.n ? 'pri' : ''}" data-a="tog" data-v="${x}">${take ? i.n ? '✓ 골랐어요' : '고르기' : i.n ? '빼기' : '뺐어요 · 되돌리기'}</button>` : `<div class="stp"><button data-a="st" data-v="${x}" data-d="-1" aria-label="하나 줄이기" ${i.n <= lo ? 'disabled' : ''}>−</button><b>${i.n}<small>박스</small></b><button data-a="st" data-v="${x}" data-d="1" aria-label="하나 늘리기" ${i.n >= hi ? 'disabled' : ''}>+</button>${take ? `<button class="bt" style="width:auto;font-size:15px" data-a="st" data-v="${x}" data-d="99">모두</button>` : ''}</div>`}</div>`; }).join('');
+  const adder = take ? '' : adderH(E);
   let more = '';
   if (E.type === 'out') more = `<p class="lb">어디로 보내요?</p><div class="chips">${DESTS.map(v => `<button data-a="dest" data-v="${v}" class="${E.dest === v ? 'on' : ''}">${v}</button>`).join('')}</div>`;
-  if (E.type === 'fix') more = `<p class="lb">왜 고쳐요? (기록에 남아요)</p><div class="chips">${WHY.map(v => `<button data-a="why" data-v="${v}" class="${E.reason === v ? 'on' : ''}">${v}</button>`).join('')}<input data-e="why" placeholder="직접 쓰기" value="${esc(E.why)}"></div>`;
+  if (E.type === 'fix') more = whyH(E);
   if (E.type === 'move') { const [w, r] = E.to.split('|'), sv = S.row, opt = (v, t, on, dis) => `<option value="${v}" ${on ? 'selected' : ''} ${dis ? 'disabled' : ''}>${t}</option>`; let cells = ''; if (r) { S.row = E.to; const I = rowInfo(); S.row = sv; for (let p = 1; p <= I.n; p++) for (let t = 1; t <= I.T; t++) { const c = I.code(p, t), g = D.inv[c]; if (c !== E.cell) cells += opt(c, `${p2(p)}번 ${t}단 · ${g ? esc(brief(g)) : '빈칸'}`, E.p === c); } }
     const wl = { 포천A: [...'ABCDEFGHIJKLMN', 'AA'], 포천B: [...'OPQRSTUVWXYZ', 'ZZ', 'BB'], 월문: [...'ABCDEFGHIJKLMNOPQ'] };
     more = `<p class="lb">어디에 놓아요?</p><div class="chips"><select data-e="tw" aria-label="창고">${Object.keys(wl).map(v => opt(v, v, w === v)).join('')}</select><select data-e="tr" aria-label="열">${opt('', '열', !r)}${wl[w].map(v => opt(v, v + '열', r === v)).join('')}</select><select data-e="tp" aria-label="칸">${opt('', '칸', !E.p)}${cells}</select></div>`; }
   return `<div class="ed"><h3>${at2(E.cell)} · ${EDN[E.type]}</h3>${take ? `<p class="lb">${E.type === 'out' ? '나가는' : '옮길'} 박스를 골라 주세요</p>` : ''}${items}${adder}${more}${E.err ? `<p class="er" role="alert">${esc(E.err)}</p>` : ''}<div class="chips"><button class="bt pri" data-a="edSave" ${E.busy ? 'disabled' : ''}>${E.busy ? '저장하는 중…' : EDN[E.type] + ' 저장'}</button><button class="bt" data-a="edNo" ${E.busy ? 'disabled' : ''}>그만두기</button></div></div>`;
 }
+/* 여러 칸 고르기: SEL이 있으면 칸을 누를 때마다 더하고 빼요. 열을 옮겨도 남아요 */
+let SEL = null;
+const selL = () => [...SEL].sort(byCell), lotKey = g => [headC(g), nameC(g)].filter(Boolean).join(' · '), numF = v => Math.floor(+String(v).replace(/[^\d]/g, '')) || null;
+const selLots = () => selL().flatMap(c => (D.inv[c] || []).filter(isB).map(g => ({ c, g })));
+const cellsT = L => `${L[0]}${L.length > 1 ? ` 외 ${L.length - 1}칸` : ''}`;
+function startAll(type) { ED = { all: 1, type, cell: '', items: [], add: [], off: new Set(), m: { co: '', kd: '', g2: '', bx: '', qt: '', x: '' }, f: { src: '기업', cl: '', cat: '', season: '', kind: '', n: 1, co: '', kd: '', bx: '', qt: '', x: '', q: '' }, reason: '', why: '', err: '', rid: '' }; put1(); }
+function selBox() {
+  const L = selL(), n = selLots().length;
+  return `<div class="loc"><b>${L.length}칸 골랐어요</b><span class="w sl">${L.length ? esc(say(L.join(', '))) : '위에서 칸을 눌러 주세요. 다른 열로 옮겨도 고른 칸은 남아요'}</span></div>` + (ED && ED.all ? allEditor(L) : `<div class="chips"><button class="bt pri" data-a="all" data-v="in" ${L.length ? '' : 'disabled'}>전체 입력</button><button class="bt" data-a="all" data-v="fix" ${n ? '' : 'disabled'}>수정하기</button><button class="bt" data-a="selRow">이 열 모두 고르기</button><button class="bt" data-a="selNo" ${L.length ? '' : 'disabled'}>고른 칸 지우기</button></div>`);
+}
+function allEditor(L) {
+  const E = ED, k = L.length, foot = `${E.err ? `<p class="er" role="alert">${esc(E.err)}</p>` : ''}<div class="chips"><button class="bt pri" data-a="edSave" ${E.busy || !k ? 'disabled' : ''}>${E.busy ? '저장하는 중…' : `${k}칸에 ${E.type === 'in' ? '전체 입력' : '수정'} 저장`}</button><button class="bt" data-a="edNo" ${E.busy ? 'disabled' : ''}>그만두기</button></div></div>`;
+  if (E.type === 'in') return `<div class="ed"><h3>전체 입력</h3><p class="lb">고른 칸마다 똑같이 들어가요. 나누지 않아요.</p>${adderH(E)}${E.add.length ? `<p class="tot">${E.add.map(a => { const b = boxes1(a), q = isB(a) ? a.qt || 0 : 0; return `칸마다 ${amt(a)} × ${k}칸 = <b>모두 ${[b ? nf(b * k) + '박스' : '', q ? nf(q * k) + '개' : ''].filter(Boolean).join(' / ')}</b>`; }).join('<br>')}</p>` : ''}${foot}`;
+  const T = selLots(), G = {}; T.forEach(({ g }) => { const x = lotKey(g); G[x] = (G[x] || 0) + 1; }); const on = T.filter(({ g }) => !E.off.has(lotKey(g))), v = f => { const V = [...new Set(on.map(({ g }) => f(g) || ''))]; return V.length === 1 ? V[0] ? '지금 ' + V[0] : '' : '여러 가지'; }, ot = L.flatMap(c => D.inv[c] || []).some(g => !isB(g));
+  return `<div class="ed"><h3>한꺼번에 수정하기</h3><p class="lb">새로 적은 것만 바뀌고, 비워 두면 그대로예요. 박스수나 수량에 0을 적으면 지워져요.</p>${Object.keys(G).length > 1 ? `<div class="chips">${Object.entries(G).map(([x, n]) => `<button data-a="off" data-v="${esc(x)}" class="${E.off.has(x) ? '' : 'on'}">${esc(x)} (${n})</button>`).join('')}</div>` : ''}<div class="box2">${lotForm(x => `data-m="${x}"`, E.m, { co: v(g => g.co), kd: v(g => g.kd), bx: v(g => g.bx && nf(g.bx)), qt: v(g => g.qt && nf(g.qt)) }, '그대로')}</div><p class="tot">기업 물건 <b>${on.length}묶음</b>이 바뀌어요.${ot ? ' 개인기증과 QR 박스는 바뀌지 않아요.' : ''}</p>${whyH(E)}${foot}`;
+}
+function allSave() {
+  const E = ED, bad = m => { E.err = m; put1(); }, L = selL(), full = c => (D.inv[c] || []).flatMap(g => Array.from({ length: g.n }, () => strip(g))), after = {}; if (!L.length) return bad('칸을 골라 주세요');
+  if (E.type === 'in') {
+    if (E.f.kind || E.f.src === '기업' && (E.f.bx || E.f.qt || E.f.co || E.f.kd)) { ACT.addBox(); if (E.err) return; }
+    if (!E.add.length) return bad('넣을 물건을 적어 주세요');
+    L.forEach(c => { after[c] = [...full(c), ...E.add.flatMap(a => Array.from({ length: a.n }, () => strip(a)))]; });
+    const no = L.filter(c => after[c].filter(b => !isB(b)).length > 6); if (no.length) return bad(`한 칸에는 6박스까지만 들어가요: ${say(no.join(', '))}`);
+    return send(E, after, `${cellsT(L)} · ${L.length > 1 ? '칸마다 ' : ''}${brief(E.add)}`, {});
+  }
+  const m = E.m, z = k => /^ *0+ *$/.test(m[k]), bx = numF(m.bx), qt = numF(m.qt), x = {}; let n = 0; // 0을 적으면 그 값을 지워요
+  if (![m.co.trim(), m.kd.trim(), m.g2, bx, qt, z('bx'), z('qt'), m.x].some(Boolean)) return bad('바꿀 것을 적어 주세요');
+  L.forEach(c => { const was = full(c), now = was.map(g => !isB(g) || E.off.has(lotKey(g)) ? g : { ...g, ...(m.g2 ? asCls(m.g2, g) : {}), co: m.co.trim() || g.co, kd: m.kd.trim() || g.kd, x: m.x || g.x, bx: z('bx') ? null : bx || g.bx, qt: z('qt') ? null : qt || g.qt }); if (now.some(b => isB(b) && !b.bx && !b.qt)) x.no = c; if (!same2(now, was)) { after[c] = now; n++; } });
+  if (x.no) return bad(`박스수와 수량을 둘 다 지울 수는 없어요: ${say(x.no)}`); if (!n) return bad('바뀐 것이 없어요'); x.reason = E.why.trim() || E.reason; if (!x.reason) return bad('수정하는 이유를 골라 주세요');
+  return send(E, after, `${cellsT(Object.keys(after))} · 수정: ${[m.co.trim() && '기업명 ' + m.co.trim(), m.kd.trim() && '종류 ' + m.kd.trim(), m.g2 && '분류 ' + m.g2, bx && nf(bx) + '박스', z('bx') && '박스수 지움', qt && nf(qt) + '개', z('qt') && '수량 지움', m.x && '유통기한 ' + m.x].filter(Boolean).join(', ')}`, x);
+}
 async function edSave() {
+  if (ED.all) return allSave();
   const E = ED, bad = m => { E.err = m; put1(); }, { keep, moved } = result(), over = L => L.filter(b => !big1(b)).length > 6, old = D.inv[E.cell] || [];
   if (E.f.src === 'QR' ? E.f.q.trim() : E.f.kind || E.f.src === '기업' && (E.f.bx || E.f.qt || E.f.co)) return bad('고르던 새 박스가 있어요. "이 박스 넣기"를 누르거나 고른 것을 지워 주세요');
   let after = { [E.cell]: keep }, text = `${E.cell} · ${brief(pack(moved))}`, x = {};
   if (E.type === 'in' && !E.add.length) return bad('넣을 박스를 골라 주세요');
   if ((E.type === 'out' || E.type === 'move') && !moved.length) return bad('박스를 골라 주세요');
   if (E.type === 'out') { if (!E.dest) return bad('어디로 보내는지 골라 주세요'); x.dest = E.dest; }
-  if (E.type === 'fix') { x.reason = E.why.trim() || E.reason; if (keep.some(b => isB(b) && !b.bx && !b.qt)) return bad('기업기증은 박스 수나 수량 중 하나는 있어야 해요'); if (sig(keep) === sig(old.flatMap(g => Array(g.n).fill(g)))) return bad('바뀐 것이 없어요'); if (!x.reason) return bad('고친 이유를 골라 주세요'); text = `${E.cell} · ${brief(old)} → ${brief(pack(keep))}`; }
+  if (E.type === 'fix') { x.reason = E.why.trim() || E.reason; if (keep.some(b => isB(b) && !b.bx && !b.qt)) return bad('기업기증은 박스 수나 수량 중 하나는 있어야 해요'); if (same2(keep, old.flatMap(g => Array(g.n).fill(g)))) return bad('바뀐 것이 없어요'); if (!x.reason) return bad('수정하는 이유를 골라 주세요'); text = `${E.cell} · ${brief(old)} → ${brief(pack(keep))}`; }
   if (E.type === 'move') { if (!E.p) return bad('놓을 칸을 골라 주세요'); after[E.p] = [...(D.inv[E.p] || []).flatMap(g => Array.from({ length: g.n }, () => strip(g))), ...moved]; if (over(after[E.p])) return bad('놓을 칸에 자리가 모자라요 (한 칸 6박스)'); text = `${E.cell} → ${E.p} · ${brief(pack(moved))}`; }
   if (over(keep)) return bad('한 칸에는 6박스까지만 들어가요');
+  return send(E, after, text, x);
+}
+async function send(E, after, text, x) {
+  const bad = m => { E.err = m; put1(); };
   const S0 = Object.fromEntries(Object.keys(after).map(c => [c, sig((D.inv[c] || []).flatMap(g => Array(g.n).fill(g)))]));
+  if (E.cell in S0) S0[E.cell] = E.s0; // 연 뒤에 다른 분이 바꿨으면 서버가 알려 줘요
   E.busy = true; E.err = ''; const body = { type: E.type, after, sig: S0, text, ...x }, k = JSON.stringify(body); if (E.k !== k) { E.k = k; E.rid = W.uid(); } put1();
   const r = await W.api('adminSave', { ...body, rid: E.rid, token: ADM && ADM.token }); if (ED !== E) return; E.busy = false;
-  if (r.ok) { ED = null; take(r); LOG = null; loadLog(); render(); toast('저장했어요'); return; }
+  if (r.ok) { ED = null; if (SEL) SEL = new Set(); take(r); LOG = null; loadLog(); render(); toast('저장했어요'); return; }
   if (r.needAdmin) { setAdm(null); shell(); bad(r.msg); return login(r.msg); }
   if (r.conflict) { ED = null; await Promise.all([refresh(), loadLog()]); render(); return toast(r.msg); }
   bad(r.msg + (r.net ? '. 저장을 다시 눌러 주세요. 두 번 저장되지 않아요' : ''));
@@ -783,7 +835,7 @@ async function refresh() {
 }
 document.getElementById('whSeg').addEventListener('click', e => { const b = e.target.closest('button[data-wh]'); if (!b) return; S.wh = b.dataset.wh; try { localStorage.setItem('dash-wh', S.wh); } catch (er) {} render(); });
 const openRow = (row, cell = null) => { if (ED && ED.busy) return; ED = null; nav({ row, cell }); };
-const shut = () => { if (ED && ED.busy) return; ED = null; put({ row: null, cell: null }); };
+const shut = () => { if (ED && ED.busy) return; ED = null; SEL = null; put({ row: null, cell: null }); };
 /* 테스트 QR 기록이 있을 때만 맨 위에 알림과 지우기 단추 */
 function tests() {
   const n = Object.values(D.inv).flat().filter(isT).reduce((a, g) => a + g.n, 0), e = $('tst'); e.hidden = !D.tests && !n; if (e.hidden) return;
@@ -797,15 +849,19 @@ const ACT = {
   },
   nav(b) { const v = b.dataset.v, keep = b.dataset.keep; if (keep && v === 'find') S.q = S.pq; if (keep && v === 'plan') S.pq = S.q; nav({ tab: v, row: null, cell: null, ...(keep ? {} : { cat: '', season: '', kind: '', q: '', pq: '', sr: '', zs: [...ZS] }) }, true); boxes(); if (v === 'log' && !LOG) loadLog(); },
   cat(b) { S.cat = b.dataset.v; put({ kind: kindsFor().has(S.kind) ? S.kind : '' }); }, sea(b) { S.season = b.dataset.v; put({ kind: kindsFor().has(S.kind) ? S.kind : '' }); }, kind(b) { put({ kind: S.kind === b.dataset.v ? '' : b.dataset.v }); },
-  zone(b) { const z = b.dataset.v, one = S.zs.length === 3; let L = !z ? [...ZS] : one ? [z] : S.zs.includes(z) ? S.zs.filter(x => x !== z) : ZS.filter(x => x === z || S.zs.includes(x)); if (!L.length) L = [...ZS]; put({ zs: L, sr: '' }); },
+  zone(b) { const z = b.dataset.v, three = S.zs.length === 3, only = S.zs.length === 1 && S.zs[0] === z; // 월문은 늘 혼자, 포천 A와 B는 함께 볼 수 있어요
+    put({ zs: !z || only ? [...ZS] : z === '월문' || three || S.zs.includes('월문') ? [z] : S.zs.includes(z) ? S.zs.filter(x => x !== z) : ['포천A', '포천B'], sr: '' }); },
   sub(b) { S.sub = b.dataset.v; subs(); }, goRow(b) { openRow(b.dataset.v); },
   clear() { put({ cat: '', season: '', kind: '', pq: '' }); boxes(); },
   todo(b) { const v = b.dataset.v; if (v.startsWith('c:')) return openRow(cellOf(v.slice(2)), v.slice(2)); if (v === 'plan') { nav({ tab: 'plan', cat: '', season: '', kind: '', pq: '', sr: '', zs: [...ZS] }, true); return boxes(); } S.sub = v; subs(); },
   mx(b) { const p = { cat: b.dataset.c, season: b.dataset.s, kind: '' }; if (S.tab === 'find') return put(p); nav({ ...p, tab: 'plan', zs: ZS.filter(z => S.wh === '전체' || z.startsWith(S.wh)), sr: '', pq: '' }, true); boxes(); },
   clz(b) { nav({ cat: b.dataset.c, season: '', kind: '', tab: 'plan', zs: ZS.filter(z => b.dataset.z ? z === b.dataset.z : S.wh === '전체' || z.startsWith(S.wh)), sr: '', pq: '' }, true); boxes(); },
   more() { MORE = true; render(); }, lmore() { LMORE = true; logPage(); }, csv, xlsx,
-  row(b) { if (ED && ED.busy) return; ED = null; put({ row: b.dataset.v, cell: null }); }, close: shut,
-  cell(b) { if (ED && ED.busy) return; ED = null; put({ cell: b.dataset.v }); if (!LOG) loadLog().then(() => { if (!ED) put1(); }); $('det').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
+  row(b) { if (ED && ED.busy) return; if (!SEL) ED = null; put({ row: b.dataset.v, cell: null }); if (ED) dialog(); }, close: shut,
+  multi() { if (ED && ED.busy) return; ED = null; SEL = SEL ? null : new Set(S.cell ? [S.cell] : []); dialog(); }, all(b) { startAll(b.dataset.v); }, selNo() { SEL.clear(); dialog(); },
+  selRow() { const I = rowInfo(), L = []; for (let p = 1; p <= I.n; p++) for (let t = 1; t <= I.T; t++) L.push(I.code(p, t)); const has = L.every(c => SEL.has(c)); L.forEach(c => has ? SEL.delete(c) : SEL.add(c)); dialog(); },
+  off(b) { const v = b.dataset.v; ED.off.has(v) ? ED.off.delete(v) : ED.off.add(v); put1(); },
+  cell(b) { if (ED && ED.busy) return; if (SEL) { const c = b.dataset.v; SEL.has(c) ? SEL.delete(c) : SEL.add(c); return dialog(); } ED = null; put({ cell: b.dataset.v }); if (!LOG) loadLog().then(() => { if (!ED) put1(); }); $('det').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
   goCell(b) { openRow(cellOf(b.dataset.v), b.dataset.v); },
   async box(b) { b.disabled = true; b.textContent = '찾는 중…'; const r = await W.api('find', { q: b.dataset.v }); BOX = { ...r, q: b.dataset.v }; if (OLD(r)) BOX.msg = '박스 이력은 준비 중이에요. 저장 서버를 바꾸면 켜져요'; if (S.tab === 'find') find(); },
   adm() { if (ADM && S.row) return; if (ADM) { setAdm(null); render(); toast('관리자를 끝냈어요'); } else login(); },
@@ -833,10 +889,10 @@ document.addEventListener('input', e => { const t = e.target, d = t.dataset;
   if (t.id === 'pq') { S.pq = t.value.trim(); history.replaceState(snap(), '', location.href); if (D) plan(); }
   if (t.id === 'q') { S.q = t.value; MORE = false; history.replaceState(snap(), '', location.href); if (D) find(); }
   if (d.l === 'text') { LF.text = t.value; logPage(); }
-  if (ED && d.f) ED.f[d.f] = t.value; if (ED && d.i) { const i = ED.items[d.i]; i[d.k] = t.value.replace(/[^\d]/g, ''); if (d.k === 'qt') i.own = 1; if (d.k === 'bx' && (ED.type === 'out' || ED.type === 'move') && i.g.bx && i.g.qt && !i.own) { i.qt = Math.round(i.g.qt * Math.min(+i.bx || 0, i.g.bx) / i.g.bx); const q = $('det').querySelector(`[data-i="${d.i}"][data-k=qt]`); if (q) q.value = i.qt; } } if (ED && d.e === 'why') ED.why = t.value; });
+  if (ED && d.f) ED.f[d.f] = t.value; if (ED && d.i) { const i = ED.items[d.i]; i[d.k] = d.k === 'bx' || d.k === 'qt' ? t.value.replace(/[^\d]/g, '') : t.value; if (d.k === 'qt') i.own = 1; if (d.k === 'bx' && (ED.type === 'out' || ED.type === 'move') && i.g.bx && i.g.qt && !i.own) { i.qt = Math.round(i.g.qt * Math.min(+i.bx || 0, i.g.bx) / i.g.bx); const q = $('det').querySelector(`[data-i="${d.i}"][data-k=qt]`); if (q) q.value = i.qt; } } if (ED && d.m) ED.m[d.m] = t.value; if (ED && d.e === 'why') ED.why = t.value; });
 document.addEventListener('change', e => { const t = e.target, d = t.dataset; if ('sr' in d) return put({ sr: t.value }); if (d.l && d.l !== 'text') { LF[d.l] = t.value; LMORE = false; logPage(); }
   if (ED && d.e === 'tw') { ED.to = t.value + '|'; ED.p = ''; put1(); } if (ED && d.e === 'tr') { ED.to = ED.to.split('|')[0] + '|' + t.value; ED.p = ''; put1(); } if (ED && d.e === 'tp') ED.p = t.value; });
-addEventListener('popstate', e => { if (ED && ED.busy) return history.pushState(snap(), '', location.href); ED = null; Object.assign(S, e.state || { tab: 'today', row: null, cell: null, cat: '', season: '', kind: '', q: '', pq: '', sr: '', zs: [...ZS] }); boxes(); render(); if (S.tab === 'log' && !LOG) loadLog(); });
+addEventListener('popstate', e => { if (ED && ED.busy) return history.pushState(snap(), '', location.href); ED = null; SEL = null; Object.assign(S, e.state || { tab: 'today', row: null, cell: null, cat: '', season: '', kind: '', q: '', pq: '', sr: '', zs: [...ZS] }); boxes(); render(); if (S.tab === 'log' && !LOG) loadLog(); });
 history.replaceState(snap(), '', location.href);
 document.getElementById('upd').textContent = '불러오는 중…'; refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 }
