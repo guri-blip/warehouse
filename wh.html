@@ -99,7 +99,7 @@ input,select{font:inherit;font-size:20px;padding:12px;border:2px solid var(--lin
 .cell.f.part{background:#bcd4f1;border-color:#82ade2}
 .cell .n{font-size:12px;font-weight:600;opacity:.85}
 .cell.sel{background:var(--sel);border:1px solid var(--sel);color:#fff;outline:2px solid var(--sel)}
-.cell.sel .em{display:none}.cell.sel:has(.em)::after{content:"✓";font-size:26px}.cell.sel .n{font-size:14px;font-weight:800;opacity:1}.cell.sel .n::before{content:"✓"}
+.cell.sel .em{display:none}.cell.sel:has(.em)::after{content:"✓";font-size:26px}.cell.sel .n{font-weight:800;opacity:1}.cell .n{text-align:center;line-height:1}.cell .n i{font-style:normal;display:inline-block;letter-spacing:-.6px;transform:scaleX(.88);margin:0 -4px}.cell .n i.tw{font-size:10.5px;line-height:.95;transform:scaleX(.8)}.cell.sel .n.more::before{content:"✓"}
 .cell.src{outline:4px dashed var(--mv);outline-offset:1px}
 .cell.dim{opacity:.35}
 .cell.chk{box-shadow:inset 0 0 0 3px #f59e0b}
@@ -160,7 +160,7 @@ p{margin:0}.top .btn.sm{min-height:42px;font-size:16px;padding:0 10px;white-spac
 @media(max-height:760px){#app{padding:6px 10px 8px;gap:7px}.top{min-height:42px}.back{min-height:42px}.guide{padding:6px 10px;font-size:18px}.map{gap:6px;padding:8px}
 .btn{min-height:52px}.btn.sm,.lnk{min-height:44px}.card{padding:8px 12px}.line{padding:5px 0}.stp button{width:48px;height:48px}.box .o{font-size:32px}.box.f{font-size:17px}.warn{padding:8px 12px}
 .sheet.lt{gap:7px;padding-top:10px}.sheet.lt>.hint,.sheet.lt>h3{display:none}.sheet.lt .chips button{min-height:42px}.sheet.lt input{padding:7px 12px}.palette{gap:5px;padding-top:0}.palette .chips{gap:5px;flex-wrap:nowrap}.palette .chips button{min-height:42px;flex:1 1 auto;padding:0 6px}}
-@media(max-height:640px){.place{padding:2px 12px;font-size:14px}.place b{font-size:23px}.guide{font-size:17px;line-height:1.25}.big button{min-height:112px}.two .btn{min-height:60px}.no_{width:21px;height:21px;font-size:11.5px;line-height:18px}.hz>b{font-size:18px}.hz span{font-size:15px}.hz span b,.vz span b{font-size:20px}.vz{padding:3px 0;gap:2px}.vz>b{font-size:15px}.vz span{font-size:15px;line-height:1.1}.lw .in{flex-basis:66px}.dg{flex-basis:74px;gap:2px}.wfl .hz>b{font-size:17px}.wfl .hz span b{font-size:17px}.chs b{font-size:21px;padding:3px 2px}.ask small{font-size:17px}.mini{flex:1 6 96px;max-height:112px;padding:4px}.s-rack .cell{min-height:51px;font-size:14px;gap:1px}.s-rack .cell .em{font-size:12.500px}.s-rack .rack:has(~.card){flex-shrink:0}.s-rack .rack:has(~.palette) .cell{min-height:38px}.s-rack .cell .n{font-size:11px}.dest button{min-height:46px}}
+@media(max-height:640px){.cell.f{gap:0;font-size:14px;line-height:1}.place{padding:2px 12px;font-size:14px}.place b{font-size:23px}.guide{font-size:17px;line-height:1.25}.big button{min-height:112px}.two .btn{min-height:60px}.no_{width:21px;height:21px;font-size:11.5px;line-height:18px}.hz>b{font-size:18px}.hz span{font-size:15px}.hz span b,.vz span b{font-size:20px}.vz{padding:3px 0;gap:2px}.vz>b{font-size:15px}.vz span{font-size:15px;line-height:1.1}.lw .in{flex-basis:66px}.dg{flex-basis:74px;gap:2px}.wfl .hz>b{font-size:17px}.wfl .hz span b{font-size:17px}.chs b{font-size:21px;padding:3px 2px}.ask small{font-size:17px}.mini{flex:1 6 96px;max-height:112px;padding:4px}.s-rack .cell{min-height:51px;font-size:14px;gap:1px}.s-rack .cell .em{font-size:12.500px}.s-rack .rack:has(~.card){flex-shrink:0}.s-rack .rack:has(~.palette) .cell{min-height:38px}.s-rack .cell .n{font-size:11px}.dest button{min-height:46px}}
 .cell .n.more{font-size:15px;font-weight:800;opacity:1;color:#1d4ed8}.cell.sel .n.more{color:#fff}
 @media(min-width:375px){.wfl .hz span b{flex-basis:28px}.wfl{--rm:28px}.wfl .st>b{margin-left:4px;flex-basis:29px}.wfl .st span{font-size:14px;padding-right:1px}.wfl .st em{flex-basis:37px}.wfl .st span b{flex-basis:15px}.room svg{width:25px;height:25px}}@media(max-height:600px){.room{gap:2px}.room b{font-size:13px;letter-spacing:0}}
 @media(prefers-reduced-motion:no-preference){.box.next{animation:p 1.2s infinite}@keyframes p{50%{border-color:#93b4f5}}}
@@ -214,6 +214,8 @@ const code=(r,p,t)=>`${r}${pad2(p)}-${t}`;
 const full=(wh,c)=>`${wh}-${c}`;
 const place=fc=>{const m=/^(.+)-([A-Z]+)(\d+)-(\d)$/.exec(fc);return{wh:WH[m[1]].name,w:m[1],r:m[2],p:+m[3],t:+m[4],at:`${m[2]}열 ${+m[3]}번 ${m[4]}단`}};
 // 저장된 글의 칸 이름(포천A-C03-1, C03-1)을 말로: 포천 A동 C열 3번 1단. 같은 열이 이어지면 열은 한 번만
+// 저장 전 확인 글에서 박스·개수를 빼요(아래에 크게 나와서)
+const noAmt=t=>t.replace(/( [\d,]+박스)?( [\d,]+개)?(?=,|$)/g,'');
 const say2=t=>{let was='';return String(t).replace(/(?:(포천A|포천B|월문)-)?\b([A-Z]{1,2})(\d\d)-(\d)\b/g,(m,w,r,p,n)=>{const h=(w?WH[w].name+' ':'')+r+'열 ',same=h==was;was=h;return (same?'':h)+`${+p}번 ${n}단`})};
 const placeT=fc=>{const p=place(fc);return `${p.wh} ${p.at}`};
 /* 둘로 나뉜 열: AA는 출입문 위 6칸·아래 6칸, BB는 위 8칸·아래 6칸(위가 1번), ZZ(16칸)는 8칸씩 두 줄. dash.html도 같아요 */
@@ -403,7 +405,8 @@ function rackHTML(opt){
  h+=`<div class="nums"><div class="bays" style="border-color:transparent">${bayOf.map(b=>`<div class="bay">${b.map(p=>`<span><i class="no_${S.sel.some(c=>place(c).p==p)?' on':''}">${p}</i></span>`).join('')}</div>`).join('')}</div></div>`;
  return `<div class="rack">${h}</div>`;
 }
-const cellN=a=>{const n=solo(a).length+lotsOf(a).reduce((s,b)=>s+(b.bx||0),0);return n?nf(n):nf(lotsOf(a).reduce((s,b)=>s+(b.qt||0),0))+'개'};
+// 박스 수가 있으면 "54박스"(수량도 적었어도), 수량만 있으면 "54개"(루이 12-29). 좁은 칸에 맞춰 누르거나 두 줄로
+const cellN=a=>{const n=solo(a).length+lotsOf(a).reduce((s,b)=>s+(b.bx||0),0),v=nf(n||lotsOf(a).reduce((s,b)=>s+(b.qt||0),0)),u=n?'박스':'개';return v.length*7+u.length*11>40?`<i class="tw">${v}<br>${u}</i>`:`<i>${v}${u}</i>`};
 function cellHTML(fc,opt){
  const arr=opt.draft?(opt.draft[fc]||[]):boxes(fc);
  const [a,b]=cellLabel(arr,opt.kind);let cls='cell';
@@ -591,10 +594,10 @@ function drawSheet(){
  if(s.kind=='hole')h=`<h3>비어 있는 칸이 있어요</h3><div class="warn">${s.list.map(c=>esc(placeT(c))).join('<br>')}<br>이 칸은 빼고 저장할까요?</div><button class="btn pri" data-a="saveInOk">빼고 저장</button><button class="btn sm" data-a="x">더 넣을게요</button>`;
  if(s.kind=='corp')h=`<h3>기업 기증</h3><input id="co" placeholder="업체 이름 (모르면 비워 두기)"><label style="font-weight:700">유통기한 (있으면)<input id="coX" type="date"></label><div class="line"><div class="l">박스 수<small>${s.left}박스까지</small></div><div class="stp"><button data-a="coN" data-v="-1">−</button><b>${s.n}</b><button data-a="coN" data-v="1">+</button></div></div><div class="row"><button class="btn sm" data-a="x">닫기</button><button class="btn pri" data-a="coOk">넣기</button></div>`;
  if(s.kind=='split'){const tot=Object.values(s.cnt).reduce((a,b)=>a+b,0);
-  h=`<h3>${esc(s.cell)} 나눠 넣기</h3><p class="hint" style="margin:0">${esc(S.job.s)} · 한 칸에 6박스까지</p>
+  h=`<h3>${esc(placeT(s.cell))} 나눠 넣기</h3><p class="hint" style="margin:0">${esc(S.job.s)} · 한 칸에 6박스까지</p>
   ${s.kinds.map(k=>`<div class="line"><div class="l">${esc(longK(k))}</div><div class="stp"><button data-a="spN" data-v="${esc(k)}|-1">−</button><b>${s.cnt[k]||0}</b><button data-a="spN" data-v="${esc(k)}|1">+</button></div></div>`).join('')}
   <div class="row"><button class="btn sm" data-a="x">닫기</button><button class="btn pri" data-a="spOk">${tot}박스로 정하기</button></div>`}
- if(s.kind=='peek'){h=`<h3>${esc(s.cell)}</h3><div class="card" style="font-weight:700">${esc(summary(boxes(s.cell)))}</div><p class="hint" style="margin:0">꽉 찼어요 · 다른 칸을 골라 주세요</p><button class="btn sm" data-a="x">닫기</button>`}
+ if(s.kind=='peek'){h=`<h3>${esc(placeT(s.cell))}</h3><div class="card" style="font-weight:700">${esc(summary(boxes(s.cell)))}</div><p class="hint" style="margin:0">꽉 찼어요 · 다른 칸을 골라 주세요</p><button class="btn sm" data-a="x">닫기</button>`}
  if(s.kind=='overwrite')h=`<h3>이미 기록이 있어요</h3><div class="warn">이 열에 박스 ${s.n}칸 기록이 있어요. 새로 칠한 대로 바꿀까요?</div><div class="row"><button class="btn sm" data-a="x">아니요</button><button class="btn pri" data-a="initForce">바꿀게요</button></div>`;
  $ov.innerHTML=`<div class="mask" data-a="maskx"><div class="sheet${s.kind=='lot'?' lt':''}">${h}</div></div>`;
  const i=$ov.querySelector('input:not([data-lt])');i&&setTimeout(()=>i.focus(),50);
@@ -650,7 +653,7 @@ const A={
   L.forEach((j,i)=>j.add.push({q:null,o:'기업',s:'기업',k:LOT,...lotKey(s.c,s.g),kd:s.kd.replace(/[()|]/g,' ').trim(),co:s.co.trim(),x:s.x,bx:part(bx,i),qt:part(qt,i)}));closeSheet();beep(true);render()},
  saveIn(){const no=S.job.list.flatMap(j=>j.add).filter(needG);if(no.length){openSheet('qrg',{n:no.length});return}
   const hole=S.job.list.filter(j=>!j.add.length).map(j=>j.cell);if(hole.length){openSheet('hole',{list:hole});return}A.saveInOk()},
- saveInOk(){closeSheet();const L=S.job.list.filter(j=>j.add.length),all=L.flatMap(j=>j.add),each=uniq(L.map(j=>amount(j.add))),what=summary(all).replace(/ \d+박스(?=,|$)/g,'');
+ saveInOk(){closeSheet();const L=S.job.list.filter(j=>j.add.length),all=L.flatMap(j=>j.add),each=uniq(L.map(j=>amount(j.add))),what=noAmt(summary(all));
   S.cf={cells:L.map(j=>j.cell),n:amount(all),note:(L.length>1?each.length>1?`${L.length}칸에 · `:`${L.length}칸에 ${each[0]}씩 · `:'')+what,ask:'넣었나요?',args:['in',Object.fromEntries(L.map(j=>[j.cell,[...j.old,...j.add]])),L.length>1?`${L.map(j=>j.cell).join(', ')} · ${summary(L.flatMap(j=>j.add))}`:`${L[0].cell} · ${summary(L[0].add)}`]};go('confirm')},
  qrG(v){S.job.list.forEach(j=>j.add.filter(needG).forEach(b=>b.g=v));closeSheet();A.saveIn()},
  cfOk(){commit(...S.cf.args)},
@@ -663,7 +666,7 @@ const A={
  outNext(){go('outReview')},
  dest(v){S.job.dest=v;render()},
  saveOut(){const J=S.job,L=S.sel.filter(c=>boxes(c).length),got=L.flatMap(boxes);
-  S.cf={cells:L,n:amount(got),note:`${J.dest}${J.dest=='기타'?'':'으'}로 · ${summary(got).replace(/ \d+박스(?=,|$)/g,'')}`,ask:'뺐나요?',args:['out',Object.fromEntries(L.map(c=>[c,[]])),`${summary(got)} (${L.map(c=>`${c.split('-').slice(1).join('-')} ${amount(boxes(c))}`).join(', ')})`,{dest:J.dest}]};go('confirm')},
+  S.cf={cells:L,n:amount(got),note:`${J.dest}${J.dest=='기타'?'':'으'}로 · ${noAmt(summary(got))}`,ask:'뺐나요?',args:['out',Object.fromEntries(L.map(c=>[c,[]])),`${summary(got)} (${L.map(c=>`${c.split('-').slice(1).join('-')} ${amount(boxes(c))}`).join(', ')})`,{dest:J.dest}]};go('confirm')},
  mvCancel(){S.job=null;render()},
  mvOther(){go('map')},
  mvN(v){const j=S.job,fit=CAP-solo(boxes(j.dst)).length+lotsOf(boxes(j.src)).length,src=boxes(j.src).length;j.n=Math.max(1,Math.min(fit,src,j.n+ +v));j.scan=[];render()},
