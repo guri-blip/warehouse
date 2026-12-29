@@ -59,9 +59,9 @@ const S = { who: W.store.get('prod-who') || '', list: [], done: new Set(), label
 // 찍은 것은 먼저 휴대폰에 적어 두고, 시트에 저장되면 지워요 (인터넷이 끊겨도 안 없어짐)
 const keep = () => W.store.set('prod-queue', JSON.stringify(S.q));
 const labelOf = q => { const n = W.num(q); return S.labels.find(l => n >= l.a && n <= l.b); };
-const nameOf = l => { const c = l.k == '의류혼합' || l.k == '외투' ? '의류' : '비의류'; return { s: l.s, c, k: l.k == '의류혼합' ? '혼합' : l.k }; };
-const qtyOf = x => S.qty[['개인', x.s, x.c, x.k].join('|')] || 0;
-function apply(r) { S.list = r.today; S.done = new Set(r.done); S.labels = r.labels; S.workers = r.workers; S.qty = r.qty; S.ready = true; S.err = ''; if (S.who && !S.workers.includes(S.who)) S.who = ''; }
+const nameOf = l => { const c = l.k == '의류혼합' || l.k == '외투' ? '의류' : '비의류'; return { s: l.s, c, k: l.k == '의류혼합' || l.k == '잡화' ? '혼합' : l.k }; };
+const qtyOf = x => S.qty[['개인', x.s, x.c, x.c == '비의류' && x.k == '혼합' ? '잡화' : x.k].join('|')] || 0;
+function apply(r) { S.list = r.today.map(x => x.k == '잡화' ? { ...x, k: '혼합' } : x); S.done = new Set(r.done); S.labels = r.labels; S.workers = r.workers; S.qty = r.qty; S.ready = true; S.err = ''; if (S.who && !S.workers.includes(S.who)) S.who = ''; }
 let sending = false, loading = false;
 async function load() { if (loading) return; loading = true; const r = await W.api('prod'); loading = false; if (r.ok) { if (!sending) apply(r); } else if (!S.ready) S.err = r.msg, S.bad = r.badKey; render(); push(); }
 async function push() {
