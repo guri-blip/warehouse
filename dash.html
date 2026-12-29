@@ -234,6 +234,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .t4{gap:8px}.t4 .v{font-size:34px}.t4 .v small{font-size:15px}.t4 .k{font-size:15px}.t4 .s{font-size:13px}.g55,.g45{gap:10px}.se .bc{display:none}.se td:first-child{font-size:16px}.se button{font-size:16px;padding:6px 3px}.se small{font-size:11.500px}#days .dt{white-space:nowrap;font-size:13px}.dh .bt{white-space:nowrap;padding:6px 4px}#days .dr{grid-template-columns:56px repeat(3,minmax(0,1fr));gap:5px}.wb{font-size:16px}
 .dlg{padding:12px 10px 24px}.dh h2{font-size:23px;width:auto;margin-right:8px}.dh .sp,.dh .tag{margin-right:auto}.dh .bt{flex:1}.vw{font-size:14px;flex-wrap:wrap}.vw i{display:none}.vw .sum{margin:0;width:100%;font-size:14px}.fr{padding:0}.fr+.fr{margin-top:8px}.fr .nos,.fr.flo .nos{padding-left:26px;font-size:16px;margin-bottom:2px}.fr .nos span,.fr.flo .nos span{margin:0 1px;padding:2px 0}.fr .tier>b{width:24px;font-size:13px}.fr .tier{border-bottom-width:5px;padding:4px 0 3px;margin-bottom:3px}.fr .bays,.fr .bay{border-width:2px}.fr .bay{gap:2px;padding:0 1px}.fr.flo .bay{gap:4px;padding:0 2px}.fr.flo::after{margin-left:24px}
 .fr .cl{min-height:82px;font-size:13px;letter-spacing:-.6px;line-height:1.2;padding:3px 1px}.fr .cl em{font-size:12px}.ssn{width:21px;height:21px;margin-bottom:2px}.fr .cl.on{outline-width:3px}.front.two .fr:last-child{width:calc((100% - 26px)*.6667 + 26px)}.loc{padding:10px 12px;gap:2px 12px}.loc b{font-size:27px}.loc span{font-size:16px}.loc .w{margin:0;font-size:16px;width:100%}.det{padding:10px}}
+/* 박스당 평균 수량: 종류마다 작은 칸 */
+.avg .h{font-size:16px;line-height:1.25;width:min-content;white-space:nowrap}.avg{align-items:center;gap:8px 18px}
+.avg #avg>div{display:flex;flex-wrap:nowrap;align-items:stretch;gap:5px;background:#eaf1fa;border-radius:12px;padding:4px}.avg #avg>div+div{background:#eceef2}
+.avg em{display:grid;place-items:center;padding:0 9px 0 8px;font-size:16px;font-weight:900;color:#1f5798}.avg #avg>div+div em{color:#3b4452}
+.avg #avg span{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border-radius:9px;min-width:66px;padding:3px 8px 2px;font-size:14px;font-weight:600;line-height:1.2;color:#454d59;white-space:nowrap}.avg #avg span b{font-size:23px;line-height:1.1;color:var(--ink)}
+@media(max-width:700px){.avg{gap:5px}.avg .h{width:100%;font-size:15px}.avg .h br{display:none}.avg #avg>div{width:100%;padding:3px;gap:3px}.avg em{width:46px;flex:none;padding:0;font-size:14px}.avg #avg span{min-width:0;flex:1 1 0;padding:3px 0 2px;font-size:12.500px;letter-spacing:-.5px}.avg #avg span b{font-size:20px;letter-spacing:0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -429,7 +435,7 @@ function shell() {
 function avg() {
   const m = { 의류: {}, 비의류: {} }; Object.entries(QM).forEach(([k, n]) => { const [o, s, c, d] = k.split('|'); if (o === '개인' && m[c]) (m[c][d] = m[c][d] || []).push([s, n]); });
   const it = (t, n) => `<span>${esc(t)} <b>${nf(n)}</b></span>`;
-  $('avg').innerHTML = `<b class="h">박스당 평균 수량</b>` + ['의류', '비의류'].map(c => `<div><em>${c}</em>${Object.entries(m[c]).flatMap(([d, L]) => { const same1 = L.every(x => x[1] === L[0][1]); return same1 && (L.length > 1 || c === '비의류') ? [it(d, L[0][1])] : L.map(([s, n]) => it(s + (d === '혼합' ? '' : ' ' + d), n)); }).join('') || '<span>아직 없어요</span>'}</div>`).join('');
+  $('avg').innerHTML = `<b class="h">박스당<br> 평균 수량</b>` + ['의류', '비의류'].map(c => `<div><em>${c}</em>${Object.entries(m[c]).flatMap(([d, L]) => { const same1 = L.every(x => x[1] === L[0][1]); return same1 && (L.length > 1 || c === '비의류') ? [it(d, L[0][1])] : L.map(([s, n]) => it(s + (d === '혼합' ? '' : ' ' + d), n)); }).join('') || '<span>아직 없어요</span>'}</div>`).join('');
 }
 
 /* ---------- 오늘 화면에 더한 것 ---------- */
