@@ -401,6 +401,7 @@ const $ = id => document.getElementById(id), SEASONS = ['봄', '여름', '가을
 const KINDS = { 봄: ['의류혼합', '잡화', '신발'], 여름: ['의류혼합', '잡화', '신발', '스카프'], 가을: ['의류혼합', '잡화', '신발', '스카프'], 겨울: ['의류혼합', '외투', '잡화', '신발', '목도리'] };
 /* 합계용 분류(루이 12-29): 신발·목도리·스카프는 잡화, 비의류 혼합(저장 값 '잡화')은 생활, 기업 비의류는 입고할 때 고른 것(g). 규칙은 common.js의 W.grp와 같아요 */
 const CLS = ['의류', '잡화', '생활', '문화', '건강미용', '식품', '기증파트너'], NOC = '분류 없음';
+const corpC = g => { const c = clsOf(g); return c === NOC ? catOf(g) : c; }; // 기업 박스 이름에는 고른 분류를 보여요
 const clsOf = g => W.grp ? W.grp(g) || NOC : catOf(g) === '의류' ? '의류' : g.o === '기업' ? CLS.includes(g.g) ? g.g : NOC : { 신발: '잡화', 목도리: '잡화', 스카프: '잡화', 잡화: '생활', 혼합: '생활' }[g.k] || NOC;
 const isB = g => g.k === '종이박스'; // 기업에서 통보받은 묶음: 박스 수(bx)나 수량(qt)을 모를 수 있어요
 const catOf = g => isB(g) ? g.c : g.k === '기업기증' ? '모름' : g.k === '의류혼합' || g.k === '외투' ? '의류' : '비의류';
@@ -410,7 +411,7 @@ const each = g => { const K = g.k === '잡화' ? ['혼합', '잡화'] : [kindOf(
 const pts1 = g => isB(g) ? (g.qt || 0) * g.n : (+g.qt || each(g)) * g.n;
 const boxN = gs => gs.reduce((a, g) => a + boxes1(g), 0);
 const isT = g => /^T\d/.test(g.q || ''); // 테스트 QR 박스
-const label = g => (isT(g) ? '테스트 ' : '') + label0(g), label0 = g => g.q && !g.k ? g.q : isB(g) || g.o === '기업' && g.kd ? `기업 ${catOf(g)}${g.kd ? ` (${g.kd})` : ''}${g.co ? ' · ' + g.co : ''}` : g.k === '기업기증' ? `기업기증${g.co ? ' · ' + g.co : ''}` : `${g.o === '기업' ? '기업 ' : ''}${g.s} ${catOf(g) === '의류' ? '의류 ' : kindOf(g) === '혼합' ? '비의류 ' : ''}${kindOf(g)}`;
+const label = g => (isT(g) ? '테스트 ' : '') + label0(g), label0 = g => g.q && !g.k ? g.q : isB(g) || g.o === '기업' && g.kd ? `기업 ${corpC(g)}${g.kd ? ` (${g.kd})` : ''}${g.co ? ' · ' + g.co : ''}` : g.k === '기업기증' ? `기업기증${g.co ? ' · ' + g.co : ''}` : `${g.o === '기업' ? '기업 ' : ''}${g.s} ${catOf(g) === '의류' ? '의류 ' : kindOf(g) === '혼합' ? '비의류 ' : ''}${kindOf(g)}`;
 /* Code.gs의 keyOf·sig와 같아야 저장이 돼요 */
 const sig = L => L.map(b => [b.q || '', b.o, b.s, b.k, b.co || '', b.x || '', ...(isB(b) ? [b.c, b.kd || '', b.bx || '', b.qt || ''] : []), b.d || ''].join('|')).sort().join(';');
 const cnt = g => isB(g) && !g.bx ? '박스 수 모름' : nf(boxes1(g)) + '박스';
@@ -553,7 +554,7 @@ document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="
 <symbol id="s-au" viewBox="0 0 32 32"><path d="M16 2.500L18.500 8 22.500 6 21.800 12 28 10.800 25.500 15.500 29 18 22 20.500 22.500 23.500 16 22 9.500 23.500 10 20.500 3 18 6.500 15.500 4 10.800 10.200 12 9.500 6 13.500 8Z" fill="#dd8b4e" stroke="#bd6d33" stroke-width=".9" stroke-linejoin="round"/><path d="M16 9V29.500M16 18L10.500 14M16 18L21.500 14" fill="none" stroke="#a65a26" stroke-width="1.400" stroke-linecap="round"/></symbol>
 <symbol id="s-wi" viewBox="0 0 32 32"><g fill="none" stroke="#5f9ed6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${[0, 60, 120, 180, 240, 300].map(a => `<path d="M16 16V3.500M12.700 5.500L16 8.700 19.300 5.500" transform="rotate(${a} 16 16)"/>`).join('')}</g></symbol></svg>`);
 const ssn = gs => { const L = [...new Set(gs.map(g => SSN[g.s]).filter(Boolean))]; return L.length === 1 ? `<svg class="ssn" aria-hidden="true"><use href="#s-${L[0]}"/></svg>` : ''; };
-function face(gs) { const m = {}; gs.forEach(g => { const k = isB(g) ? '기업 ' + g.c : g.k === '기업기증' ? '기업 기증' : g.s + ' ' + (g.k === '외투' ? '외투' : catOf(g) === '의류' ? '의류' : kindOf(g) === '혼합' ? '비의류' : g.k); m[k] = (m[k] || 0) + 1; }); const K = Object.keys(m); return K.length > 2 ? `<span>섞임</span><span>${K.length}종</span>` : K.map(k => `<span>${esc(k)}</span>`).join(''); }
+function face(gs) { const m = {}; gs.forEach(g => { const k = isB(g) ? '기업 ' + corpC(g) : g.k === '기업기증' ? '기업 기증' : g.s + ' ' + (g.k === '외투' ? '외투' : catOf(g) === '의류' ? '의류' : kindOf(g) === '혼합' ? '비의류' : g.k); m[k] = (m[k] || 0) + 1; }); const K = Object.keys(m); return K.length > 2 ? `<span>섞임</span><span>${K.length}종</span>` : K.map(k => `<span>${esc(k)}</span>`).join(''); }
 function front(I, a, b) {
   const bays = []; for (let p = a; p <= b; p += 2) bays.push(p + 1 <= b ? [p, p + 1] : [p]);
   const sp = S.cell && b >= +(/(\d\d)-\d$/.exec(S.cell) || [])[1] ? +/(\d\d)-\d$/.exec(S.cell)[1] : 0, ht = g => !picked() || g.some(x => hitAt(S.row.replace('|', '-'), x));
