@@ -729,15 +729,17 @@ function result() {
       if (whole) return moved.push(...ex(i.g, i.n0)); if (!tb && !tq) return keep.push(...ex(i.g, i.n0));
       moved.push({ ...strip(i.g), bx: tb || null, qt: tq || null }); keep.push({ ...strip(i.g), bx: i.g.bx - tb || null, qt: i.g.qt - tq || null }, ...ex(i.g, i.n0 - 1)); return;
     }
-    keep.push(...ex(ED.type === 'fix' && isB(i.g) ? { ...i.g, ...asCls(i.g2, i.g), co: i.co.trim(), kd: i.kd.trim(), x: i.x, bx: +i.bx || null, qt: +i.qt || null } : i.g, take ? i.n0 - i.n : i.n)); if (take) moved.push(...ex(i.g, i.n)); });
+    keep.push(...ex(ED.type === 'fix' && isB(i.g) ? { ...i.g, ...asCls(i.g2, i.g), co: i.co.trim(), kd: i.kd.trim(), x: i.x, bx: +i.bx || null, qt: +i.qt || null } : ED.type === 'fix' && qC(i.g) ? { ...i.g, ...asQ(i.g2, i.g), co: i.co.trim(), kd: i.kd.trim(), x: i.x, qt: +i.qt || null } : i.g, take ? i.n0 - i.n : i.n)); if (take) moved.push(...ex(i.g, i.n)); });
   ED.add.forEach(a => { keep.push(...ex(a, a.n)); moved.push(...ex(a, a.n)); });
   const ok = b => !isB(b) || ED.type === 'fix' || b.bx || b.qt; return { keep: keep.filter(ok), moved: moved.filter(ok) };
 }
 const asCls = (v, g) => CLS.includes(v) ? { c: v === '의류' ? '의류' : '비의류', ...(W.grp ? { g: v } : {}) } : { c: g.c };
-const same2 = (a, b) => sig(a) === sig(b) && a.map(clsOf).sort().join() === b.map(clsOf).sort().join();
-const clSel = (at, v, none) => W.grp ? `<label>분류<select ${at}>${none ? `<option value="">${none}</option>` : CLS.includes(v) ? '' : '<option value="">고르기</option>'}${CLS.map(k => `<option ${k === v ? 'selected' : ''}>${k}</option>`).join('')}</select></label>` : '';
+const same2 = (a, b) => { const f = L => L.map(g => [sig([g]), clsOf(g), g.kd || '', g.qt || ''].join('|')).sort().join(';'); return f(a) === f(b); };
+const qC = g => !!(D.qfix && g.q && g.o === '기업'), canE = g => isB(g) || qC(g); // QR이 붙은 기업 박스: 의류·비의류는 라벨대로, 박스수는 늘 1
+const asQ = (v, g) => v && v !== '의류' && clsOf(g) !== '의류' ? { g: v } : {};
+const clSel = (at, v, none, q) => W.grp && !(q && v === '의류') ? `<label>분류<select ${at}>${none ? `<option value="">${none}</option>` : CLS.includes(v) ? '' : '<option value="">고르기</option>'}${CLS.filter(k => !q || k !== '의류').map(k => `<option ${k === v ? 'selected' : ''}>${k}</option>`).join('')}</select></label>` : '';
 /* 업체명·종류·분류·박스수·수량·유통기한. at(이름)은 입력칸에 붙일 표시, ph는 비었을 때 보이는 말 */
-const lotForm = (at, v, ph = {}, none = '') => `<div class="lf"><label>기업명<input ${at('co')} value="${esc(v.co)}" placeholder="${esc(ph.co || '')}"></label><label>종류<input ${at('kd')} value="${esc(v.kd)}" placeholder="${esc(ph.kd || '')}"></label>${clSel(at('g2'), v.g2, none)}<label>박스수<span><input ${at('bx')} inputmode="numeric" value="${esc(v.bx ?? '')}" placeholder="${esc(ph.bx || '')}">박스</span></label><label>수량<span><input ${at('qt')} inputmode="numeric" value="${esc(v.qt ?? '')}" placeholder="${esc(ph.qt || '')}">개</span></label><label>유통기한<input ${at('x')} type="date" value="${esc(v.x)}"></label></div>`;
+const lotForm = (at, v, ph = {}, none = '', q = false) => `<div class="lf"><label>기업명<input ${at('co')} value="${esc(v.co)}" placeholder="${esc(ph.co || '')}"></label><label>종류<input ${at('kd')} value="${esc(v.kd)}" placeholder="${esc(ph.kd || '')}"></label>${clSel(at('g2'), v.g2, none, q)}${q ? '' : `<label>박스수<span><input ${at('bx')} inputmode="numeric" value="${esc(v.bx ?? '')}" placeholder="${esc(ph.bx || '')}">박스</span></label>`}<label>수량<span><input ${at('qt')} inputmode="numeric" value="${esc(v.qt ?? '')}" placeholder="${esc(ph.qt || '')}">개</span></label><label>유통기한<input ${at('x')} type="date" value="${esc(v.x)}"></label></div>`;
 const pack = L => L.map(b => ({ ...b, n: 1 })), big1 = b => isB(b); // 묶음은 6박스 제한에 안 들어가요
 function adderH(E) {
   const f = E.f, ch = (k, v, t, on) => `<button data-a="f" data-k="${k}" data-v="${esc(v)}" class="${on ? 'on' : ''}">${esc(t)}</button>`;
@@ -755,7 +757,7 @@ const whyH = E => `<p class="lb">왜 수정해요? (기록에 남아요)</p><div
 function editor() {
   const E = ED, take = E.type === 'out' || E.type === 'move';
   const items = E.items.map((i, x) => { const B = isB(i.g), lo = E.type === 'in' ? i.n0 : 0, hi = B || i.g.q || take ? i.n0 : 99;
-    if (B && E.type === 'fix') return `<div class="eg"><div class="l">${esc(label(i.g))}<small>${amt(i.g)}</small></div><button class="bt" data-a="tog" data-v="${x}">${i.n ? '빼기' : '뺐어요 · 되돌리기'}</button>${i.n ? lotForm(k => `data-i="${x}" data-k="${k}"`, i) : ''}</div>`;
+    if (canE(i.g) && E.type === 'fix') return `<div class="eg"><div class="l">${esc(label(i.g))}<small>${i.g.q ? i.g.q + ' · ' : ''}${amt(i.g)}</small></div><button class="bt" data-a="tog" data-v="${x}">${i.n ? '빼기' : '뺐어요 · 되돌리기'}</button>${i.n ? lotForm(k => `data-i="${x}" data-k="${k}"`, i, {}, '', !B) : ''}</div>`;
     return `<div class="eg"><div class="l">${esc(label(i.g))}<small>${i.g.q ? i.g.q : B ? one(i.g) : 'QR 없음'}${take && !B ? ` · 지금 ${i.n0}박스` : ''}</small></div>${E.type === 'in' ? `<b>${B ? '한 묶음' : i.n + '박스'}</b>` : B || i.g.q ? `${B && i.n ? (take && !i.g.bx ? '' : `<label>박스수 <input data-i="${x}" data-k="bx" inputmode="numeric" style="width:90px" value="${i.bx ?? ''}"> 박스</label>`) + (take && !i.g.qt ? '' : `<label>수량 <input data-i="${x}" data-k="qt" inputmode="numeric" style="width:100px" value="${i.qt ?? ''}"> 개</label>`) : ''}<button class="bt ${take === !!i.n ? 'pri' : ''}" data-a="tog" data-v="${x}">${take ? i.n ? '✓ 골랐어요' : '고르기' : i.n ? '빼기' : '뺐어요 · 되돌리기'}</button>` : `<div class="stp"><button data-a="st" data-v="${x}" data-d="-1" aria-label="하나 줄이기" ${i.n <= lo ? 'disabled' : ''}>−</button><b>${i.n}<small>박스</small></b><button data-a="st" data-v="${x}" data-d="1" aria-label="하나 늘리기" ${i.n >= hi ? 'disabled' : ''}>+</button>${take ? `<button class="bt" style="width:auto;font-size:15px" data-a="st" data-v="${x}" data-d="99">모두</button>` : ''}</div>`}</div>`; }).join('');
   const adder = take ? '' : adderH(E);
   let more = '';
@@ -769,7 +771,7 @@ function editor() {
 /* 여러 칸 고르기: SEL이 있으면 칸을 누를 때마다 더하고 빼요. 열을 옮겨도 남아요 */
 let SEL = null;
 const selL = () => [...SEL].sort(byCell), lotKey = g => [headC(g), nameC(g)].filter(Boolean).join(' · '), numF = v => Math.floor(+String(v).replace(/[^\d]/g, '')) || null;
-const selLots = () => selL().flatMap(c => (D.inv[c] || []).filter(isB).map(g => ({ c, g })));
+const selLots = () => selL().flatMap(c => (D.inv[c] || []).filter(canE).map(g => ({ c, g })));
 const cellsT = L => `${L[0]}${L.length > 1 ? ` 외 ${L.length - 1}칸` : ''}`;
 function startAll(type) { ED = { all: 1, type, cell: '', items: [], add: [], off: new Set(), m: { co: '', kd: '', g2: '', bx: '', qt: '', x: '' }, f: { src: '기업', cl: '', cat: '', season: '', kind: '', n: 1, co: '', kd: '', bx: '', qt: '', x: '', q: '' }, reason: '', why: '', err: '', rid: '' }; put1(); }
 function selBox() {
@@ -779,8 +781,8 @@ function selBox() {
 function allEditor(L) {
   const E = ED, k = L.length, foot = `${E.err ? `<p class="er" role="alert">${esc(E.err)}</p>` : ''}<div class="chips"><button class="bt pri" data-a="edSave" ${E.busy || !k ? 'disabled' : ''}>${E.busy ? '저장하는 중…' : `${k}칸에 ${E.type === 'in' ? '전체 입력' : '수정'} 저장`}</button><button class="bt" data-a="edNo" ${E.busy ? 'disabled' : ''}>그만두기</button></div></div>`;
   if (E.type === 'in') return `<div class="ed"><h3>전체 입력</h3><p class="lb">고른 칸마다 똑같이 들어가요. 나누지 않아요.</p>${adderH(E)}${E.add.length ? `<p class="tot">${E.add.map(a => { const b = boxes1(a), q = isB(a) ? a.qt || 0 : 0; return `칸마다 ${amt(a)} × ${k}칸 = <b>모두 ${[b ? nf(b * k) + '박스' : '', q ? nf(q * k) + '개' : ''].filter(Boolean).join(' / ')}</b>`; }).join('<br>')}</p>` : ''}${foot}`;
-  const T = selLots(), G = {}; T.forEach(({ g }) => { const x = lotKey(g); G[x] = (G[x] || 0) + 1; }); const on = T.filter(({ g }) => !E.off.has(lotKey(g))), v = f => { const V = [...new Set(on.map(({ g }) => f(g) || ''))]; return V.length === 1 ? V[0] ? '지금 ' + V[0] : '' : '여러 가지'; }, ot = L.flatMap(c => D.inv[c] || []).some(g => !isB(g));
-  return `<div class="ed"><h3>한꺼번에 수정하기</h3><p class="lb">새로 적은 것만 바뀌고, 비워 두면 그대로예요. 박스수나 수량에 0을 적으면 지워져요.</p>${Object.keys(G).length > 1 ? `<div class="chips">${Object.entries(G).map(([x, n]) => `<button data-a="off" data-v="${esc(x)}" class="${E.off.has(x) ? '' : 'on'}">${esc(x)} (${n})</button>`).join('')}</div>` : ''}<div class="box2">${lotForm(x => `data-m="${x}"`, E.m, { co: v(g => g.co), kd: v(g => g.kd), bx: v(g => g.bx && nf(g.bx)), qt: v(g => g.qt && nf(g.qt)) }, '그대로')}</div><p class="tot">기업 물건 <b>${on.length}묶음</b>이 바뀌어요.${ot ? ' 개인기증과 QR 박스는 바뀌지 않아요.' : ''}</p>${whyH(E)}${foot}`;
+  const T = selLots(), G = {}; T.forEach(({ g }) => { const x = lotKey(g); G[x] = (G[x] || 0) + 1; }); const on = T.filter(({ g }) => !E.off.has(lotKey(g))), v = f => { const V = [...new Set(on.map(({ g }) => f(g) || ''))]; return V.length === 1 ? V[0] ? '지금 ' + V[0] : '' : '여러 가지'; }, ot = L.flatMap(c => D.inv[c] || []).some(g => !canE(g));
+  return `<div class="ed"><h3>한꺼번에 수정하기</h3><p class="lb">새로 적은 것만 바뀌고, 비워 두면 그대로예요. 박스수나 수량에 0을 적으면 지워져요.</p>${Object.keys(G).length > 1 ? `<div class="chips">${Object.entries(G).map(([x, n]) => `<button data-a="off" data-v="${esc(x)}" class="${E.off.has(x) ? '' : 'on'}">${esc(x)} (${n})</button>`).join('')}</div>` : ''}<div class="box2">${lotForm(x => `data-m="${x}"`, E.m, { co: v(g => g.co), kd: v(g => g.kd), bx: v(g => g.bx && nf(g.bx)), qt: v(g => g.qt && nf(g.qt)) }, '그대로')}</div><p class="tot">기업 물건 <b>${on.length}묶음</b>이 바뀌어요.${ot ? D.qfix ? ' 개인기증은 바뀌지 않아요.' : ' 개인기증과 QR 박스는 바뀌지 않아요.' : ''}</p>${whyH(E)}${foot}`;
 }
 function allSave() {
   const E = ED, bad = m => { E.err = m; put1(); }, L = selL(), full = c => (D.inv[c] || []).flatMap(g => Array.from({ length: g.n }, () => strip(g))), after = {}; if (!L.length) return bad('칸을 골라 주세요');
@@ -793,7 +795,7 @@ function allSave() {
   }
   const m = E.m, z = k => /^ *0+ *$/.test(m[k]), bx = numF(m.bx), qt = numF(m.qt), x = {}; let n = 0; // 0을 적으면 그 값을 지워요
   if (![m.co.trim(), m.kd.trim(), m.g2, bx, qt, z('bx'), z('qt'), m.x].some(Boolean)) return bad('바꿀 것을 적어 주세요');
-  L.forEach(c => { const was = full(c), now = was.map(g => !isB(g) || E.off.has(lotKey(g)) ? g : { ...g, ...(m.g2 ? asCls(m.g2, g) : {}), co: m.co.trim() || g.co, kd: m.kd.trim() || g.kd, x: m.x || g.x, bx: z('bx') ? null : bx || g.bx, qt: z('qt') ? null : qt || g.qt }); if (now.some(b => isB(b) && !b.bx && !b.qt)) x.no = c; if (!same2(now, was)) { after[c] = now; n++; } });
+  L.forEach(c => { const was = full(c), now = was.map(g => !canE(g) || E.off.has(lotKey(g)) ? g : qC(g) ? { ...g, ...asQ(m.g2, g), co: m.co.trim() || g.co, kd: m.kd.trim() || g.kd, x: m.x || g.x, qt: z('qt') ? null : qt || g.qt } : { ...g, ...(m.g2 ? asCls(m.g2, g) : {}), co: m.co.trim() || g.co, kd: m.kd.trim() || g.kd, x: m.x || g.x, bx: z('bx') ? null : bx || g.bx, qt: z('qt') ? null : qt || g.qt }); if (now.some(b => isB(b) && !b.bx && !b.qt)) x.no = c; if (!same2(now, was)) { after[c] = now; n++; } });
   if (x.no) return bad(`박스수와 수량을 둘 다 지울 수는 없어요: ${say(x.no)}`); if (!n) return bad('바뀐 것이 없어요'); x.reason = E.why.trim() || E.reason; if (!x.reason) return bad('수정하는 이유를 골라 주세요');
   return send(E, after, `${cellsT(Object.keys(after))} · 수정: ${[m.co.trim() && '기업명 ' + m.co.trim(), m.kd.trim() && '종류 ' + m.kd.trim(), m.g2 && '분류 ' + m.g2, bx && nf(bx) + '박스', z('bx') && '박스수 지움', qt && nf(qt) + '개', z('qt') && '수량 지움', m.x && '유통기한 ' + m.x].filter(Boolean).join(', ')}`, x);
 }
