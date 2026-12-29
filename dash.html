@@ -476,7 +476,59 @@ function classes() {
 }
 /* 도면의 열 순서. 화면의 도면과 같은 자리예요 */
 const byCell = (a, b) => { const k = c => { const m = /^(.+)-([A-Z]+)(\d+)-(\d)$/.exec(c); return [ZS.indexOf(m[1]), m[2].length, m[2], +m[3], +m[4]]; }, x = k(a), y = k(b); for (let i = 0; i < 5; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; };
-function book() {
+/* 엑셀 도면 세 장. 사이트의 도면과 같은 자리, 같은 모양. day가 없으면 재고 없는 빈 도면 */
+function maps(ic, day, C0) {
+  const FL = 'DFE2E7', WL = '8D98A8', TX = '1B2430', LN = 'thin:C3CAD4', PS = 'thin:8F99A6', OUT = 'medium:7B8696', MID = 'thick:9AA5B4', DASH = 'mediumDashed:FFFFFF', NM = 'F4F6F8';
+  const color = c => { if (!day || !D.inv[c]) return 'FFFFFF'; const m = {}; D.inv[c].forEach(g => { const k = clsOf(g); m[k] = (m[k] || 0) + (boxes1(g) || .01); }); return C0[Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]]; };
+  const mk = (name, W) => { const g = [], hs = [], M = [], imgs = []; let y = 3;
+    const cell = (y, x) => (g[y] = g[y] || [])[x] = g[y][x] || { v: '', s: {}, bd: {} };
+    const o = { g, hs, M, imgs, W, get y() { return y; }, row(h, bg = FL) { hs[y] = h; if (bg) for (let x = 0; x < W.length; x++) cell(y, x).s.bg = bg; return y++; },
+      set(y, x, y2, x2, v, s) { for (let i = y; i <= y2; i++) for (let j = x; j <= x2; j++) { const c = cell(i, j); c.s = { ...s }; c.v = ''; c.bd = {}; } cell(y, x).v = v; if (y !== y2 || x !== x2) M.push(`${XL.col(x)}${y + 1}:${XL.col(x2)}${y2 + 1}`); },
+      side(y, x, y2, x2, bd) { for (let i = y; i <= y2; i++) for (let j = x; j <= x2; j++) { const b = cell(i, j).bd; if (bd.t && i === y) b.t = bd.t; if (bd.b && i === y2) b.b = bd.b; if (bd.l && j === x) b.l = bd.l; if (bd.r && j === x2) b.r = bd.r; } },
+      box(y, x, y2, x2, l) { o.side(y, x, y2, x2, { t: l, b: l, l, r: l }); },
+      img(k, y, x, w, h, dx = 0, dy = 0) { while (dy > hs[y] * 4 / 3) dy -= hs[y++] * 4 / 3; if (ic && ic[k]) imgs.push({ png: ic[k], x, y, w, h, dx, dy }); },
+      done(cap, used) { const n = W.length - 1, tx = (y, x, v, s) => { const c = cell(y, x); c.v = v; c.s = s; };
+        tx(0, 0, `구리점 창고 도면 · ${name}`, { b: 1, sz: 22 }); hs[0] = 36; tx(1, 0, day ? `재고 기준일: ${day} · 찬 칸 ${used} / ${cap} · 색이 있는 네모가 물건이 있는 단` : `모두 ${cap}칸 · 네모 하나가 한 단`, { sz: 13, fc: '5B6472' }); hs[1] = 24; hs[2] = 8;
+        return { name: name.replace(/ |동/g, ''), land: 1, one: 1, cols: W, merges: M, imgs, rows: Array.from({ length: g.length }, (_, y) => ({ h: hs[y], c: Array.from(g[y] || [], c => c ? { v: c.v, s: { ...c.s, ...(Object.keys(c.bd).length ? { bd: c.bd } : {}) } } : null) })) }; } };
+    return o; };
+  /* 가로 한 열: 이름 + 칸마다 단. top이면 통로(1단)가 위쪽 */
+  const rack = (o, y, x, at, r, a, b, T, top) => { o.set(y, x, y + 2, x, r + '열', { b: 1, sz: 18, al: 'center', bg: NM, fc: TX }); o.side(y, x, y + 2, x, { r: PS });
+    for (let p = a; p <= b; p++) { const X = x + 1 + p - a, num = { v: T === 3 && (p === a || p === b) ? p2(p) : p, s: { b: 1, sz: 14, al: 'center', fc: TX } };
+      (T === 3 ? top ? [1, 2, 3] : [3, 2, 1] : [2, 0, 1]).forEach((t, i) => { const m = i === 1; o.set(y + i, X, y + i, X, m ? num.v : '', { ...num.s, bg: t ? color(`${at}-${r}${p2(p)}-${t}`) : 'FFFFFF' }); o.side(y + i, X, y + i, X, { t: i ? LN : '', b: i < 2 ? LN : '' }); }); if (p < b) o.side(y, X, y + 2, X, { r: PS }); }
+    o.box(y, x, y + 2, x + 1 + b - a, OUT); };
+  const legend = (o, x, st, sz = 13) => { if (day) CLS.forEach((k, i) => { o.set(1, x + i * st, 1, x + i * st, k, { b: 1, sz, al: 'center', bg: C0[k] }); o.box(1, x + i * st, 1, x + i * st, PS); }); };
+  const n2 = (wh, f) => blockFill[wh].filter(f).reduce((a, x) => [a[0] + SL(x.b), a[1] + x.c], [0, 0]);
+  const po = G => { const wa = '포천' + G, low = G === 'A' ? 'AA' : 'BB', f = x => x.b[0] === G + '동', n = SL(blockFill.포천.find(x => x.b[1] === low).b) / 3, X0 = 7, o = mk(`포천 ${G}동`, [1.6, 5, 6, 5, 2.4, 2.4, 10, ...Array(10).fill(16.5), 1.4]);
+    o.row(8); const y0 = o.y, R = [...PAIRS[G], ...(G === 'B' ? [['Z', 'ZZ1'], ['ZZ2']] : [])], at = {};
+    R.forEach((rs, i) => { if (i) { const a = o.row(9); o.row(9); o.side(a, 5, a, 17, { b: DASH }); } rs.forEach(r => { const y = o.row(14); o.row(21); o.row(14); at[r] = y; const z = r === 'ZZ1' ? [1, 8] : r === 'ZZ2' ? [9, 16] : [1, 10]; rack(o, y, 6, wa, z[1] === 10 ? r : 'ZZ', ...z, 3, r === 'ZZ1' ? false : r === 'ZZ2' ? true : !aisleDn(r)); }); if (rs[1]) o.side(at[rs[1]], 6, at[rs[1]], rs[1] === 'ZZ1' ? 14 : 16, { t: MID }); });
+    if (G === 'B') { o.set(at.ZZ1, 15, at.ZZ2 + 2, 16, '화장실', { b: 1, sz: 16, al: 'center', bg: 'EEF0F3', fc: '4B5563' }); o.box(at.ZZ1, 15, at.ZZ2 + 2, 16, OUT); o.img('wc', at.ZZ1, 15, 44, 44, 98, 12); }
+    const y1 = o.y - 1; o.row(8); o.side(y0 - 1, 4, y1 + 1, 4, { r: DASH });
+    // 출입문 옆 세로 열: 가로 열의 줄에 맞춰 고르게 나눠요
+    const V = VPOS(n), S0 = [['h', 1.05], ...V[0].map(p => [p, 1]), ['d', 1.75], ['h', 1.05], ...V[1].map(p => [p, 1])], H = o.hs.slice(y0, y1 + 1).reduce((a, h) => a + h, 0), U = H / S0.reduce((a, s) => a + s[1], 0), ends = [V[0][0], V[0][V[0].length - 1], V[1][0], n]; let q = y0;
+    // 묶는 줄 수를 모두 따져서 칸 높이가 가장 고른 것을 골라요
+    const N = y1 - y0 + 1, h = o.hs.slice(y0, y1 + 1), B = S0.map(() => ({})), best = (i, a) => { if (i === S0.length) return a === N ? [0] : null; if (a in B[i]) return B[i][a]; let H = 0, re = null; const w = S0[i][1] * U;
+      for (let b = a; b < N && H < w * 2; b++) { H += h[b]; const n = best(i + 1, b + 1); if (n && (!re || n[0] + (H - w) ** 2 < re[0])) re = [n[0] + (H - w) ** 2, b]; } return B[i][a] = re; };
+    const ed = []; S0.forEach(([k], i) => { const b = y0 + best(i, q - y0)[1]; ed.push([k, q, b]); q = b + 1; });
+    o.set(y0 - 1, 0, y1 + 1, 0, '', { bg: WL }); let h0 = 0; o.M.pop();
+    ed.forEach(([k, a, b], i) => { if (k === 'h') { h0 = a; o.set(a, 1, b, 3, low + '열', { b: 1, sz: 17, al: 'center', bg: NM, fc: TX }); o.side(a, 1, b, 3, { b: PS }); return; }
+      if (k === 'd') { for (let j = a; j <= b; j++) o.set(j, 0, j, 0, '', { bg: FL }); o.side(a, 0, b, 0, { t: 'thick:D97706', b: 'thick:D97706' }); let m = a, hh = 0; while (hh < 22) hh += o.hs[m++]; o.set(a, 0, m - 1, 3, '출입문', { b: 1, sz: 14, al: 'center', bg: 'B45309', fc: 'FFFFFF' }); o.img('fork', m, 1, 62, 40, 20, 1); return; }
+      [3, 2, 1].forEach((t, j) => { o.set(a, 1 + j, b, 1 + j, j === 1 ? ends.includes(k) ? p2(k) : k : '', { b: 1, sz: 14, al: 'center', fc: TX, bg: color(`${wa}-${low}${p2(k)}-${t}`) }); o.side(a, 1 + j, b, 1 + j, { b: PS, r: j < 2 ? LN : '' }); });
+      if (!ed[i + 1] || ed[i + 1][0] === 'd') o.box(h0, 1, b, 3, OUT); });
+    legend(o, 10, 1); return o.done(...n2('포천', f)); };
+  const wol = () => { const N = r => SL(blockFill.월문.find(x => x.b[1] === r).b) / 2, o = mk('월문', [1, 10, ...Array(10).fill(9), 2.6, 2.6, 10, ...Array(7).fill(9), 1]), at = {}; o.row(8);
+    [...'IHGFE|DCBA'].forEach((r, i) => { if (r === '|') { const a = o.row(10); o.row(10); o.side(a, 0, a, 21, { b: DASH }); return; } if (i && r !== 'D') o.row(6); const y = o.row(21), q = 'QPONM|LKJ'[i]; o.row(22); o.row(21); at[r] = y; rack(o, y, 1, '월문', r, 1, N(r), 2); if (q) { at[q] = y; rack(o, y, 14, '월문', q, 1, N(q), 2); } });
+    const y1 = o.y - 1, room = (a, b, v, k) => { o.set(at[a], 19, at[b] + 2, 21, v, { b: 1, sz: 16, al: 'center', bg: 'EEF0F3', fc: '4B5563' }); o.box(at[a], 19, at[b] + 2, 21, OUT); let h = 0; for (let i = at[a]; i <= at[b] + 2; i++) h += o.hs[i]; o.img(k, at[a], 20, 46, 46, 10, h * 2 / 3 - 66); };
+    o.W.length = 23; room('O', 'K', '사무실', 'office'); room('J', 'A', '화장실', 'wc'); o.row(8); o.side(3, 12, y1 + 1, 12, { r: DASH });
+    const w = o.row(9, WL); o.set(w, 9, w, 11, '', { bg: 'D97706' }); o.M.pop(); for (let x = 12; x < 15; x++) o.set(w, x, w, x, '', { bg: FL }); o.side(w, 14, w, 14, { r: 'thick:D97706' });
+    const d = o.row(26, ''); o.row(40, ''); o.set(d, 9, d, 11, '출입문', { b: 1, sz: 14, al: 'center', bg: 'B45309', fc: 'FFFFFF' }); o.img('forkup', w, 12, 50, 75, 14, 2);
+    legend(o, 15, 1, 11); return o.done(...n2('월문', () => 1)); };
+  return [po('A'), po('B'), wol()];
+}
+/* 도면에 넣을 작은 그림. 못 만들어도 엑셀은 나와요 */
+async function icons() { const o = {}, S1 = (vb, g) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${g}</svg>`, own = s => s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/currentColor/g, '#6b7280');
+  for (const [k, v, w, h] of [['fork', S1('0 0 80 52', FORK), 296, 192], ['forkup', S1('0 0 44 66', FORKUP), 200, 300], ['wc', own(WC), 184, 184], ['office', own(OFFICE), 184, 184]]) try { const i = new Image(w, h); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(v.replace('<svg ', `<svg width="${w}" height="${h}" `)); await i.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(i, 0, 0, w, h); const b = await new Promise(ok => c.toBlob(ok)); o[k] = new Uint8Array(await b.arrayBuffer()); } catch (e) { console.warn(e); }
+  return o; }
+function book(ic) {
   const BD = '9AA3AF', TT = '구리점 창고', day = `${TODAY.getFullYear()}년 ${TODAY.getMonth() + 1}월 ${TODAY.getDate()}일`, YL = 'FFF2A8', TOT = 'F1F5FA', C0 = { 의류: 'CFE2F7', 잡화: 'FBE0C4', 생활: 'D3ECD8', 문화: 'E4D9F5', 건강미용: 'F9D5E0', 식품: 'FBF0B9', 기증파트너: 'CDEBEC', [NOC]: 'E3E6EA' };
   const hd = v => ({ v, s: { b: 1, bg: YL, al: 'center', bd: BD } }), ti = v => ({ v, s: { b: 1, sz: 16 } }), sm = v => ({ v, s: { sz: 10, fc: '5B6472' } }), K = Object.keys(D.inv).sort(byCell);
   // 1. 재고 리스트
@@ -490,24 +542,12 @@ function book() {
   const tab = (key, unit, at) => { const L = XL.col(nc), a = at + 2, b = at + 1 + zr.length; return [{ c: [...Array(nc + 1).fill(null), { v: '단위: ' + unit, s: { sz: 10, al: 'right' } }] }, { h: 23, c: ['구분', ...Q, '합계'].map(hd) }, ...zr.map(([n, m], i) => ({ h: 23, c: [{ v: n, s: { b: 1, al: 'center', bd: BD } }, ...Q.map(q => ({ v: m[q][key] || null, s: nu })), tot(`SUM(B${a + i}:${L}${a + i})`, m[''][key])] })), { h: 23, c: [{ v: '합계', s: { b: 1, al: 'center', bg: TOT, bd: BD } }, ...[...Q, ''].map((q, i) => tot(`SUM(${XL.col(i + 1)}${a}:${XL.col(i + 1)}${b})`, all7[q][key]))] }]; };
   const t1 = tab('q', '개', 4);
   const s2 = { name: '분류별 합계', land: 1, one: 1, cols: [18, ...Q.map(() => 13), 15], merges: [], rows: [{ h: 28, c: [ti(TT + ' 분류별 재고현황')] }, { c: [sm('재고 기준일: ' + day)] }, ...t1, { c: [] }, { c: [sm('개인기증은 박스당 평균 수량으로 계산했어요.' + (G.some(g => !pts1(g)) ? ' 수량을 안 적은 물건은 빠져 있어요.' : ''))] }] };
-  // 3. 도면
-  const pos = (at, p) => { const m = {}; let u = 0; [1, 2, 3].forEach(t => (D.inv[`${at}${p2(p)}-${t}`] || []).forEach(g => { const k = clsOf(g); m[k] = (m[k] || 0) + boxes1(g); if (isB(g) && !g.bx) u = 1; })); const E = Object.entries(m).sort((a, b) => b[1] - a[1]); return { t: E.slice(0, 3).map(([k, n]) => `${k} ${n || '?'}`).join('\n'), bg: E[0] && C0[E[0][0]] }; };
-  const no = p => ({ v: p, s: { sz: 10, al: 'center', fc: '3B4452', bg: 'F4F6F8', bd: BD } }), bx = o => ({ v: o.t, s: { sz: 12, b: 1, al: 'center', wrap: 1, bd: BD, ...(o.bg ? { bg: o.bg } : {}) } }), nmc = (v, x = {}) => ({ v, s: { b: 1, sz: 13, al: 'center', bd: BD, bg: 'E9EDF2', ...x } }), room = v => ({ v, s: { b: 1, al: 'center', bg: 'E3E6EA', bd: BD, wrap: 1 } });
-  const sheet = (name, title, W, build) => { const g = [], M = [], hs = [], put = (y, x, c) => { (g[y] = g[y] || [])[x] = c; }, mg = (y, x, y2, x2, c) => { for (let i = y; i <= y2; i++) for (let j = x; j <= x2; j++) put(i, j, { v: '', s: c.s }); put(y, x, c); M.push(`${XL.col(x)}${y + 1}:${XL.col(x2)}${y2 + 1}`); };
-    put(0, 0, ti(`${TT} 도면 · ${title}`)); hs[0] = 28; put(1, 0, sm(`재고 기준일: ${day} · 칸 안의 숫자는 1단부터 맨 위 단까지 더한 박스 수`)); CLS.forEach((k, i) => put(2, 3 + i, { v: k, s: { sz: 10, al: 'center', bg: C0[k], bd: BD } })); hs[2] = 18; hs[3] = 8;
-    const line = (y, x, at, r, a, b, rev) => { mg(y, x, y + 1, x, nmc(r + '열')); for (let i = 0; i <= b - a; i++) { const p = rev ? b - i : a + i; put(y, x + 1 + i, no(p)); put(y + 1, x + 1 + i, bx(pos(`${at}-${r}`, p))); } hs[y] = 15; hs[y + 1] = 46; };
-    build({ put, mg, line, hs }); return { name, land: name === '도면 월문', one: 1, cols: W, merges: M, rows: Array.from({ length: g.length }, (_, y) => ({ h: hs[y], c: Array.from(g[y] || [], c => c || null) })) }; };
-  const po = g => sheet(`도면 포천${g}`, `포천 ${g}동`, [6, 13, 2.5, 8, ...Array(10).fill(12)], ({ put, mg, line, hs }) => { const wa = '포천' + g, low = g === 'A' ? 'AA' : 'BB', n = SL(blockFill.포천.find(x => x.b[1] === low).b) / 3, ys = []; let y = 4;
-    [...PAIRS[g], ...(g === 'B' ? [['Z', 'ZZ1'], ['ZZ2']] : [])].forEach((rs, i) => { if (i) hs[y++] = 7; rs.forEach(r => { r === 'ZZ1' ? line(y, 3, wa, 'ZZ', 1, 8, !zzDown(1)) : r === 'ZZ2' ? line(y, 3, wa, 'ZZ', 9, 16, !zzDown(2)) : line(y, 3, wa, r, 1, 10, !down(r)); if (r === 'ZZ2') mg(y, 12, y + 1, 13, room('화장실')); ys.push(y); y += 2; }); });
-    const V = [...VPOS(n)[0], 0, ...VPOS(n)[1]]; mg(ys[0], 0, ys[0] + 1, 1, nmc(low + '열')); V.forEach((p, i) => { const q = ys[i + 1]; if (q == null) { const z = y; hs[z] = 14; hs[z + 1] = 44; ys.push(z); y += 2; } const Y = ys[i + 1]; if (!p) return mg(Y, 0, Y + 1, 1, { v: '출입문', s: { b: 1, al: 'center', bg: 'F6C68E', bd: BD } }); mg(Y, 0, Y + 1, 0, no(p)); mg(Y, 1, Y + 1, 1, bx(pos(`${wa}-${low}`, p))); }); });
-  const wo = sheet('도면 월문', '월문', [8, ...Array(10).fill(10.5), 2.5, 8, ...Array(7).fill(10.5)], ({ mg, line, hs, put }) => { let y = 4; const at = {}; [...'IHGFE|DCBA'].forEach((r, i) => { if (r === '|') { hs[y++] = 12; return; } line(y, 0, '월문', r, 1, SL(blockFill.월문.find(x => x.b[1] === r).b) / 2); at[r] = y; const q = 'QPONM|LKJ'[i]; if (q) { line(y, 12, '월문', q, 1, SL(blockFill.월문.find(x => x.b[1] === q).b) / 2); at[q] = y; } y += 2; });
-    mg(at.O, 17, at.K + 1, 19, room('사무실')); mg(at.J, 17, at.A + 1, 19, room('화장실')); hs[y] = 22; mg(y, 7, y, 14, { v: '출입문', s: { b: 1, al: 'center', bg: 'F6C68E', bd: BD } }); });
-  return [s2, s1, po('A'), po('B'), wo];
+  return [s2, s1, ...maps(ic, day, C0)];
 }
 async function xlsx(b) {
   const t = b.lastChild; b.disabled = true; t.textContent = '만드는 중…';
-  try { if (!window.XLJS) window.XLJS = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'excel.js'; s.onload = ok; s.onerror = () => { window.XLJS = null; no(); }; document.head.append(s); }); await window.XLJS; await refresh();
-    const a = document.createElement('a'); a.href = URL.createObjectURL(XL.make(book())); a.download = `구리점_창고재고_${ymd(TODAY)}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); toast('엑셀 파일을 내려받았어요'); }
+  try { if (!window.XLJS) window.XLJS = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'excel.js?2'; s.onload = ok; s.onerror = () => { window.XLJS = null; no(); }; document.head.append(s); }); await window.XLJS; await refresh();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(XL.make(book(await icons()))); a.download = `구리점_창고재고_${ymd(TODAY)}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); toast('엑셀 파일을 내려받았어요'); }
   catch (e) { console.error(e); toast('엑셀 파일을 만들지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'); }
   b.disabled = false; t.textContent = '엑셀 내려받기';
 }
