@@ -51,6 +51,7 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1}
 .L .c{background:#fff;border:solid #000;border-width:0 .45cqw .45cqw 0;display:flex;align-items:center;justify-content:center;overflow:hidden;line-height:1;white-space:nowrap}
 .L .t{grid-column:1/3;font-size:5.6cqw;font-weight:900}
 .L .d{font-size:6cqw;font-weight:900;justify-content:flex-start;padding-left:3cqw;letter-spacing:.3cqw}
+.L .dt{flex:1;display:flex}.L .dt b{flex:0 0 20cqw}.L .dt i{flex:0 0 15cqw;font-style:normal} /* 20 뒤의 연도 두 자리, 월, 일은 매직으로 써요 */
 .L .qc{grid-row:2/4;flex-direction:column;gap:1.5cqw}
 .L .qr{width:22cqw;height:22cqw;display:block}
 .L .no{font-size:3.9cqw;font-weight:900;letter-spacing:.2cqw}
@@ -2380,7 +2381,7 @@ var qrcode = function() {
 <script>
 {
 const KEY = 'label-v2';
-const KINDS = { 봄: ['잡화', '신발'], 여름: ['잡화', '신발', '스카프'], 가을: ['잡화', '신발', '스카프'], 겨울: ['잡화', '신발', '목도리'] };
+const KINDS = { 봄: ['혼합', '신발'], 여름: ['혼합', '신발', '스카프'], 가을: ['혼합', '신발', '스카프'], 겨울: ['혼합', '신발', '목도리'] };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
 const now = t => { const d = new Date(t); return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -2395,6 +2396,7 @@ async function refresh() { const r = await W.api('label'); if (r.ok) { apply(r);
 const corp = () => S.src === '기업'; // 종류와 수량은 라벨에 손으로 써서 '혼합'으로만 저장해요
 const kindOf = () => corp() ? '혼합' : S.cat === '의류' ? (S.season === '겨울' ? S.kind : '혼합') : S.kind;
 const kinds = () => corp() ? ['혼합'] : S.cat === '의류' ? (S.season === '겨울' ? ['혼합', '외투'] : ['혼합']) : KINDS[S.season];
+const inKind = () => !corp() && S.cat === '비의류' && kindOf() === '혼합' ? '잡화' : kindOf(); // 비의류 혼합의 저장 이름은 예전 그대로 '잡화'
 const sheets = () => S.paper === 'A4' ? Math.ceil(S.count / 2) : S.count;
 const btnTxt = () => S.busy ? '번호를 받는 중이에요…' : `라벨 ${S.count}개 인쇄 (${S.paper} ${sheets()}장)`;
 const can = () => S.ready && !S.busy && S.count > 0 && S.who;
@@ -2409,7 +2411,6 @@ function qrSvg(text) {
   return `<svg class="qr" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" aria-label="QR ${esc(text)}" role="img"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
 function label(n, o) {
-  const yr = new Date().getFullYear();
   // 개인과 기업은 칸 자리와 선이 똑같고, 아래 두 줄에 쓰는 내용만 달라요
   const w = t => `<div class="c w">${t}</div>`;
   const low = `<div class="c src"><span>${esc(o.src)}</span></div>
@@ -2418,7 +2419,7 @@ function label(n, o) {
   return `<div class="L"><div class="g">
     <div class="c t"><span>굿윌스토어 구리점</span></div>
     <div class="c qc">${qrSvg(code(n))}<div class="no">${code(n)}</div></div>
-    <div class="c d"><span>${yr}.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.</span></div>
+    <div class="c d"><span class="dt"><b>20</b><i>.</i><i>.</i></span></div>
     <div class="c"><span class="big">${esc(o.season)}</span></div>
     ${low}
   </div></div>`;
@@ -2442,7 +2443,7 @@ function openPrint() {
 function render() {
   fix();
   const from = S.last + 1, to = S.last + S.count, k = kindOf();
-  const q = S.qty[['개인', S.season, S.cat, k].join('|')];
+  const q = S.qty[['개인', S.season, S.cat, S.cat === '비의류' && k === '혼합' ? '잡화' : k].join('|')];
   const B = (key, v, label) => `<button class="opt ${S[key] === v ? 'on' : ''}" data-k="${key}" data-v="${esc(v)}">${esc(label || v)}</button>`;
   document.getElementById('form').innerHTML = `
     <div><span class="lbl">기증</span><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${B('src', '개인')}${B('src', '기업')}</div></div>
@@ -2459,7 +2460,7 @@ function render() {
   // 줄 수가 늘 두 줄이라 무엇을 바꿔도 아래 종이가 움직이지 않아요
   document.getElementById('sum').innerHTML = `이번 번호 <b>${S.ready ? `${code(from)} ~ ${code(to)}` : '…'}</b><br><span class="note">${S.ready ? `라벨 ${S.count}개 · ${S.paper} 종이 ${sheets()}장` : '시트에서 번호를 불러오는 중…'}</span>`;
   document.getElementById('sheet').innerHTML = label(from, { ...S, kind: k });
-  document.getElementById('hist').innerHTML = `<span class="lbl">발행 기록</span>${S.hist.length ? `<div class="scroll"><table><thead><tr><th>일시</th><th>번호</th><th>내용</th><th>개수</th></tr></thead><tbody>${S.hist.map(h => `<tr><td>${now(h.t)}</td><td>${esc(h.a)} ~ ${esc(h.b)}</td><td>${esc(h.what)}</td><td>${h.n}</td></tr>`).join('')}</tbody></table></div>` : '<span class="note">아직 발행한 라벨이 없어요</span>'}`;
+  document.getElementById('hist').innerHTML = `<span class="lbl">발행 기록</span>${S.hist.length ? `<div class="scroll"><table><thead><tr><th>일시</th><th>번호</th><th>내용</th><th>개수</th></tr></thead><tbody>${S.hist.map(h => `<tr><td>${now(h.t)}</td><td>${esc(h.a)} ~ ${esc(h.b)}</td><td>${esc(h.what.replace('비의류 잡화', '비의류 혼합'))}</td><td>${h.n}</td></tr>`).join('')}</tbody></table></div>` : '<span class="note">아직 발행한 라벨이 없어요</span>'}`;
   save();
 }
 
@@ -2477,12 +2478,12 @@ document.addEventListener('click', async e => {
   }
   if (b.id === 'print' && can()) {
     // 시트에 발행 기록이 먼저 저장되고, 거기서 받은 번호로만 인쇄해요
-    const o = { src: S.src, season: S.season, cat: S.cat, kind: kindOf(), paper: S.paper, count: Math.min(500, S.count), who: S.who }, p = JSON.stringify(o);
+    const o = { src: S.src, season: S.season, cat: S.cat, kind: inKind(), paper: S.paper, count: Math.min(500, S.count), who: S.who }, p = JSON.stringify(o);
     if (!pend || pend.p !== p) pend = { p, rid: W.uid() };
     S.busy = true; S.msg = null; render();
     const r = await W.api('issue', { ...o, rid: pend.rid }); S.busy = false;
     if (!r.ok) { S.msg = { k: 'bad', t: r.msg + ' · 인쇄하지 않았어요. 다시 눌러도 번호는 겹치지 않아요.' }; return render(); }
-    S.ask = { rid: pend.rid, from: r.from, to: r.to, o, t: Date.now() }; pend = null; apply(r); render(); openPrint();
+    S.ask = { rid: pend.rid, from: r.from, to: r.to, o: { ...o, kind: kindOf() }, t: Date.now() }; pend = null; apply(r); render(); openPrint();
   }
 });
 let pend = null;

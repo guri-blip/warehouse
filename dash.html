@@ -350,10 +350,10 @@ const p2 = n => String(n).padStart(2, '0');
 /* 도면. big이면 칸 하나를 단별로 나눠 그려요 */
 const WC = '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5" r="3.200"/><path d="M3.500 10h9v9h-2v10H5.500V19h-2Z"/><path d="M16 3v26" stroke="currentColor" stroke-width="1.400"/><circle cx="24" cy="5" r="3.200"/><path d="M21.500 10h5l3.500 11h-3v8h-6v-8h-3Z"/></svg>';
 const OFFICE = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="9" y="4" width="14" height="10" rx="1.500"/><path d="M16 14v4M2.500 18.500h27M5 18.500V28M27 18.500V28M18.500 18.500V25H27"/></svg>';
-/* 칸 번호(포천)는 렉을 정면으로 볼 때 왼쪽이 1번. down이면 도면 왼쪽이 1번. VPOS는 AA·BB의 출입문 위·아래 칸을 위에서부터 */
+/* 칸 번호(루이 12-29): 포천도 월문처럼 도면 왼쪽이 모두 1번, AA·BB는 위쪽이 1번. VPOS는 출입문 위·아래 칸을 위에서부터 */
 const aisleDn = r => r.charCodeAt(0) % 2 === 1; // 통로(1단)가 도면 아래쪽인 열
 const seq = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-const down = r => aisleDn(r), zzDown = i => i === 1, VPOS = n => [seq(7, n).reverse(), seq(1, 6).reverse()];
+const down = () => true, zzDown = () => true, VPOS = n => [seq(1, n - 6), seq(n - 5, n)];
 function planHTML(zs, big) {
   const info = (wh, r) => { const x = blockFill[wh].find(x => x.b[1] === r); return { c: x.c, n: SL(x.b), hot: x.c / SL(x.b) >= 0.9 }; };
   /* 칸 안의 색은 통로 쪽이 1단. 2단만 살짝 다른 농도예요. dir는 1단에서 3단으로 가는 방향 */
@@ -564,11 +564,11 @@ function front(I, a, b) {
 function dialog() {
   if (!S.row) { $('ov').innerHTML = ''; document.body.style.overflow = ''; return; }
   const I = rowInfo(), codes = []; for (let p = 1; p <= I.n; p++) for (let t = 1; t <= I.T; t++) codes.push(I.code(p, t));
-  const gs = codes.flatMap(c => D.inv[c] || []), sum = (n, L) => { const a = agg(L); return L.length ? `<span>${n} <b>${nf(a.b)}박스</b> · ${qtyTxt(a)}${unk(a) ? ` (${unk(a)})` : ''}</span>` : ''; }, half = I.n === 10 || I.r === 'BB' ? 6 : Math.ceil(I.n / 2);
+  const gs = codes.flatMap(c => D.inv[c] || []), sum = (n, L) => { const a = agg(L); return L.length ? `<span>${n} <b>${nf(a.b)}박스</b> · ${qtyTxt(a)}${unk(a) ? ` (${unk(a)})` : ''}</span>` : ''; }, half = I.r === 'BB' ? 8 : I.n === 10 ? 6 : Math.ceil(I.n / 2);
   const used = codes.filter(c => D.inv[c]).length, pane = $('ov').querySelector('.mask'), top = pane ? pane.scrollTop : 0;
   $('ov').innerHTML = `<div class="mask" data-a="shut"><div class="dlg" role="dialog" aria-modal="true" aria-label="${I.r}열 정면 배치도"><div class="dh"><h2>${I.name} ${I.r}열</h2>${used / codes.length >= .9 ? '<span class="tag">90% 넘게 찼어요</span>' : '<i class="sp"></i>'}${I.prev ? `<button class="bt" data-a="row" data-v="${I.w}|${I.prev}">← ${I.prev}열</button>` : ''}${I.next ? `<button class="bt" data-a="row" data-v="${I.w}|${I.next}">${I.next}열 →</button>` : ''}<button class="bt" data-a="close">닫기</button></div>
   <div class="sum"><span>찬 칸 <b>${used} / ${codes.length}</b></span>${sum('의류', gs.filter(g => catOf(g) === '의류'))}${sum('비의류', gs.filter(g => catOf(g) === '비의류'))}${sum('기업기증', gs.filter(g => catOf(g) === '모름'))}</div>
-  <div class="vw"><i></i>${I.wol ? '도면과 같은 방향이에요. 왼쪽이 1번이고, 바닥에 2단으로 쌓은 모습이에요.' : '통로에서 렉을 바라본 모습이에요. 왼쪽이 1번이에요.'}${picked() ? `<div class="sum"><span><b>${esc([S.cat, S.season, S.kind, S.pq && `"${S.pq}"`].filter(Boolean).join(' '))}</b>만 파랗게 보여요</span><button class="bt" style="min-height:34px" data-a="clear">모두 보기</button></div>` : ''}</div><div class="front ${I.n === 10 && innerWidth < 700 ? 'two' : ''}">${I.n > 12 || I.n > 7 && innerWidth < 700 ? front(I, 1, half) + front(I, half + 1, I.n) : front(I, 1, I.n)}</div>
+  <div class="vw"><i></i>${I.wol ? '도면과 같은 방향이에요. 왼쪽이 1번이고, 바닥에 2단으로 쌓은 모습이에요.' : /^(AA|BB)$/.test(I.r) ? '도면에서 위쪽이 1번이에요. 여기서는 왼쪽부터 1번이에요.' : '도면과 같은 방향이에요. 왼쪽이 1번이에요.'}${picked() ? `<div class="sum"><span><b>${esc([S.cat, S.season, S.kind, S.pq && `"${S.pq}"`].filter(Boolean).join(' '))}</b>만 파랗게 보여요</span><button class="bt" style="min-height:34px" data-a="clear">모두 보기</button></div>` : ''}</div><div class="front ${I.n === 10 && innerWidth < 700 ? 'two' : ''}">${I.n > 12 || I.n > 7 && innerWidth < 700 ? front(I, 1, half) + front(I, half + 1, I.n) : front(I, 1, I.n)}</div>
   <div class="det" id="det">${detail()}</div></div></div>`; document.body.style.overflow = 'hidden'; $('ov').querySelector('.mask').scrollTop = top;
 }
 const when = t => { const d = new Date(t); return `${d.getFullYear() === TODAY.getFullYear() ? '' : d.getFullYear() + '.'}${md(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };

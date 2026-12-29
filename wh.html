@@ -200,15 +200,15 @@ const lotAmt=(bx,qt)=>[bx?nf(bx)+'박스':'',qt?nf(qt)+'점':''].filter(Boolean)
 const amount=a=>{const n=solo(a).length+lotsOf(a).reduce((s,b)=>s+(b.bx||0),0),q=lotsOf(a).reduce((s,b)=>s+(b.bx?0:b.qt||0),0);return [n?nf(n)+'박스':'',q?nf(q)+'점':''].filter(Boolean).join(' + ')||'0박스'};
 const kindsOf=(c,s)=>c=='의류'?(s=='겨울'?['의류혼합','외투']:['의류혼합']):KINDS[s].filter(k=>k!='의류혼합'&&k!='외투');
 /* 종류 줄: 하나뿐이어도 늘 보여 줘서 화면이 늘었다 줄었다 하지 않아요 */
-const kindRow=(c,se,k,a)=>`<div class="chips c3">${c&&se?kindsOf(c,se).map(x=>`<button class="${k==x?'on':''}" data-a="${a}" data-v="${x}">${x=='의류혼합'?'혼합':x}</button>`).join(''):'<p>계절을 고르면 종류가 나와요</p>'}</div>`;
+const kindRow=(c,se,k,a)=>`<div class="chips c3">${c&&se?kindsOf(c,se).map(x=>`<button class="${k==x?'on':''}" data-a="${a}" data-v="${x}">${x=='의류혼합'||x=='잡화'?'혼합':x}</button>`).join(''):'<p>계절을 고르면 종류가 나와요</p>'}</div>`;
 const cat=b=>b.o=='기업'?'기업':(b.k=='의류혼합'||b.k=='외투')?'의류':'비의류';
-const shortK=k=>k=='의류혼합'?'의류':k;
+const shortK=k=>k=='의류혼합'?'의류':k=='잡화'?'혼합':k;
 const code=(r,p,t)=>`${r}${pad2(p)}-${t}`;
 const full=(wh,c)=>`${wh}-${c}`;
 const place=fc=>{const m=/^(.+)-([A-Z]+)(\d+)-(\d)$/.exec(fc);return{wh:WH[m[1]].name,w:m[1],r:m[2],p:+m[3],t:+m[4],at:`${m[2]}열 ${+m[3]}번 ${m[4]}단`}};
 const placeT=fc=>{const p=place(fc);return `${p.wh} ${p.at}`};
-/* 둘로 나뉜 열: AA·BB는 출입문이 6번과 7번 사이, ZZ(16칸)는 8칸씩. dash.html도 같아요 */
-const parts=n=>{const h=n<16?6:8;return n>10?[[1,h],[h+1,n]]:[[1,n]]};
+/* 둘로 나뉜 열: AA는 출입문 위 6칸·아래 6칸, BB는 위 8칸·아래 6칸(위가 1번), ZZ(16칸)는 8칸씩 두 줄. dash.html도 같아요 */
+const parts=n=>{const h=n<16?n-6:8;return n>10?[[1,h],[h+1,n]]:[[1,n]]};
 
 /* ---------- 상태 ---------- */
 let S={worker:'',workers:[],labels:[],wh:'포천A',inv:{},log:[],scr:'load',mode:'in',view:null,sel:[],job:null},at=0,busy=false;
@@ -312,8 +312,9 @@ SCR.home=()=>`
  </div>
 `;
 
-/* 칸 번호는 렉을 통로에서 정면으로 볼 때 왼쪽이 1번(포천). 돌린 도면에서 아래쪽 통로를 보는 열(A·C·E…, O·Q…, ZZ01–08)은 1번이 왼쪽, 위쪽 통로를 보는 열(B·D…, ZZ09–16)은 오른쪽, 출입문 벽의 AA·BB는 아래. dash.html도 같아요 */
-const oneDown=(r,from=1)=>r=='ZZ'?from<9:r.length>1||r.charCodeAt(0)%2==1;
+/* 칸 번호는 12-29부터 월문처럼: 모든 열이 도면 왼쪽부터 1번, 출입문 벽의 AA·BB는 위부터 1번. 정면 그림도 늘 왼쪽이 1번. dash.html도 같아요
+   aisleDown = 그 열을 쓰는 통로가 도면에서 아래쪽인 열 (작은 도면의 길 안내용) */
+const aisleDown=(r,from=1)=>r=='ZZ'?from<9:r.length>1||r.charCodeAt(0)%2==1;
 /* 위에서 내려다본 지게차(위로 들어감): 월문 */
 const FORKUP=`<g><path d="M14 16V30M30 16V30" stroke="#374151" stroke-width="4"/><rect x="7" y="1.500" width="30" height="19" rx="2" fill="#c98b4b" stroke="#7c4a14" stroke-width="2"/><path d="M22 2V20" stroke="#7c4a14" stroke-width="2"/><rect x="3" y="33" width="7" height="11" rx="2" fill="#111827"/><rect x="34" y="33" width="7" height="11" rx="2" fill="#111827"/><rect x="3" y="50" width="7" height="11" rx="2" fill="#111827"/><rect x="34" y="50" width="7" height="11" rx="2" fill="#111827"/><path d="M8 31H36V60a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.500"/><path d="M6 28.500H38" stroke="#374151" stroke-width="5"/><rect x="12" y="35" width="20" height="20" rx="3" fill="#fff3d6" stroke="#374151" stroke-width="3"/><path d="M13 41.500H31M13 48.500H31" stroke="#374151" stroke-width="2.500"/></g>`,forkUp=()=>`<svg viewBox="0 0 44 66">${FORKUP}</svg>`;
 const FORK=`<g><path d="M50 3V44M55 3V44" stroke="#374151" stroke-width="3"/><path d="M55 42H78" stroke="#374151" stroke-width="4"/><rect x="58" y="22" width="19" height="17" rx="1.500" fill="#c98b4b" stroke="#7c4a14" stroke-width="1.500"/><path d="M67.500 22V39" stroke="#7c4a14" stroke-width="1.500"/><path d="M14 24V5H37L44 26" fill="none" stroke="#374151" stroke-width="3.500" stroke-linejoin="round"/><path d="M4 24H24L30 28H48V42H4Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.500" stroke-linejoin="round"/><circle cx="26" cy="13" r="4.500" fill="#111827"/><path d="M20 28V21a5 5 0 0 1 10 0V28Z" fill="#1f63b0"/><circle cx="14" cy="43" r="6.500" fill="#111827"/><circle cx="14" cy="43" r="2.500" fill="#e5e7eb"/><circle cx="41" cy="43" r="6.500" fill="#111827"/><circle cx="41" cy="43" r="2.500" fill="#e5e7eb"/></g>`,fork=(a='')=>`<svg viewBox="0 0 80 52" ${a}>${FORK}</svg>`;
@@ -326,16 +327,16 @@ function rowSay(wh,r,a,b){
  if(taking())return f?['찬 칸',f,'no']:['비었음','',''];
  return e?['빈자리',e,'']:['꽉 참','','no'];
 }
-const rowBtn=(wh,r,i,a,b,rev)=>{const [t,n,c]=rowSay(wh,r,a,b),no=p=>`<i class="no_">${pad2(p)}</i>`;
- return `<button class="hz ${c}" data-a="rack" data-v="${r}" data-p="${i}" aria-label="${r}열 ${a}–${b} ${t} ${n}">${no(rev?b:a)}<b>${r}열</b><u></u><span><em>${t}</em><b>${n}</b></span>${no(rev?a:b)}</button>`};
+const rowBtn=(wh,r,i,a,b)=>{const [t,n,c]=rowSay(wh,r,a,b),no=p=>`<i class="no_">${pad2(p)}</i>`;
+ return `<button class="hz ${c}" data-a="rack" data-v="${r}" data-p="${i}" aria-label="${r}열 ${a}–${b} ${t} ${n}">${no(a)}<b>${r}열</b><u></u><span><em>${t}</em><b>${n}</b></span>${no(b)}</button>`};
 /* 포천 도면은 휴대폰에 맞게 오른쪽으로 90도 돌렸어요: 출입문이 왼쪽, A(O)열이 맨 위 */
 function mapPochon(wh){
- const row=(r,i=0,a=1,b=10)=>rowBtn(wh,r,i,a,b,!oneDown(r,a)),pr=L=>`<div class="pr${L.length<2?' one':''}">${L.join('')}</div>`,ai='<div class="ai"></div>',low=wh=='포천A'?'AA':'BB';
+ const row=(r,i=0,a=1,b=10)=>rowBtn(wh,r,i,a,b),pr=L=>`<div class="pr${L.length<2?' one':''}">${L.join('')}</div>`,ai='<div class="ai"></div>',low=wh=='포천A'?'AA':'BB';
  const L=(wh=='포천A'?PAIRS_A:PAIRS_B).map(p=>pr(p.map(r=>row(r))));
  if(wh=='포천B')L.push(`<div class="zr">${pr([row('Z'),row('ZZ',0,1,8)])}${ai}${pr([row('ZZ',1,9,16)])}<div class="wcr">화<br>장<br>실</div></div>`);
  const vz=parts(WH[wh].racks[low]).map(([a,b],i)=>{const [t,n,c]=rowSay(wh,low,a,b);
-  return `<button class="vz ${c}" data-a="rack" data-v="${low}" data-p="${i}" aria-label="${low}열 ${a}–${b} ${t} ${n}"><b>${low}열</b><i class="no_">${pad2(b)}</i><span>${[...t.replace(' ','')].map(x=>`<em>${x}</em>`).join('')}<b>${n}</b></span><i class="no_">${pad2(a)}</i></button>`});
- return `<div class="map flr"><div class="dw"><p></p><div class="dg"><strong>출입문</strong>${fork()}</div><p></p></div><div class="lw">${vz[1]}<div class="in"></div>${vz[0]}</div><div class="va"></div><div class="rows">${L.join(ai)}</div></div>`;
+  return `<button class="vz ${c}" data-a="rack" data-v="${low}" data-p="${i}" aria-label="${low}열 ${a}–${b} ${t} ${n}"><b>${low}열</b><i class="no_">${pad2(a)}</i><span>${[...t.replace(' ','')].map(x=>`<em>${x}</em>`).join('')}<b>${n}</b></span><i class="no_">${pad2(b)}</i></button>`});
+ return `<div class="map flr"><div class="dw"><p></p><div class="dg"><strong>출입문</strong>${fork()}</div><p></p></div><div class="lw">${vz[0]}<div class="in"></div>${vz[1]}</div><div class="va"></div><div class="rows">${L.join(ai)}</div></div>`;
 }
 /* 월문은 출입문이 아래, 번호는 왼쪽부터 1 */
 const WOL=[['I','H','G','F','E','|','D','C','B','A'],['Q','P','O','N','M','|','L','K','J']];
@@ -360,11 +361,11 @@ function mini(wh,r,part,ps){
   const A=wh=='포천A',u=9,X=98,Wd=239,m=H/2,gap=17,low=A?'AA':'BB',cw=Wd/10,vx=83;let y=0,d='';
   o+=`<rect x="44" y="0" width="297" height="${H}" rx="6" fill="${road}"/>`;
   const G2=[...(A?PAIRS_A:PAIRS_B),...(A?[]:[['Z','ZZ0'],['ZZ1']])];
-  G2.forEach(g=>{g.forEach(q=>{const zz=q.startsWith('ZZ'),nm=zz?'ZZ':q,pt=zz?+q[2]:0,on=nm==r&&pt==part,w=zz?cw*8:Wd,dn=oneDown(nm,pt?9:1);o+=box(X,y,w,u,on);
-    if(on){const fx=p=>X+cw*((dn?zz?p:p:zz?17-p:11-p)-.5),ay=dn?y+u*1.500:y-u/2,ex=ps.length?Math.max(...ps.map(fx)):X+w*.5;d=`M66 ${m}H${vx}V${ay}H${ex}`;pins=ps.map(p=>pin(fx(p),y+u/2)).join('');const free=[X+w-20,X+22].find(x=>ps.every(p=>Math.abs(fx(p)-x)>34));pins+=free?tag(free,y+u/2):''}
+  G2.forEach(g=>{g.forEach(q=>{const zz=q.startsWith('ZZ'),nm=zz?'ZZ':q,pt=zz?+q[2]:0,on=nm==r&&pt==part,w=zz?cw*8:Wd,dn=aisleDown(nm,pt?9:1);o+=box(X,y,w,u,on);
+    if(on){const fx=p=>X+cw*(p-(pt?8:0)-.5),ay=dn?y+u*1.500:y-u/2,ex=ps.length?Math.max(...ps.map(fx)):X+w*.5;d=`M66 ${m}H${vx}V${ay}H${ex}`;pins=ps.map(p=>pin(fx(p),y+u/2)).join('');const free=[X+w-20,X+22].find(x=>ps.every(p=>Math.abs(fx(p)-x)>34));pins+=free?tag(free,y+u/2):''}
     y+=u});y+=u});
   if(!A)o+=`<rect x="${X+cw*8+3}" y="${H-u*3}" width="${cw*2-3}" height="${u*3}" rx="2" fill="#e5e7eb"/>`;
-  const vh=m-gap-3;[[1,3],[0,m+gap]].forEach(([pt,y0])=>{const on=r==low&&pt==part;o+=box(50,y0,17,vh,on);if(on){const [a,b]=parts(WH[wh].racks[low])[pt],fy=p=>y0+vh*(b-p+.5)/(b-a+1),ys=ps.map(fy),ey=ys.length?(pt?Math.min(...ys):Math.max(...ys)):y0+vh/2;d=`M66 ${m}H${vx}V${ey}H70`;pins=ps.map(p=>pin(58.500,fy(p))).join('')+tag(vx+34,y0+vh/2)}});
+  const vh=m-gap-3;[[0,3],[1,m+gap]].forEach(([pt,y0])=>{const on=r==low&&pt==part;o+=box(50,y0,17,vh,on);if(on){const [a,b]=parts(WH[wh].racks[low])[pt],fy=p=>y0+vh*(p-a+.5)/(b-a+1),ys=ps.map(fy),ey=ys.length?(pt?Math.max(...ys):Math.min(...ys)):y0+vh/2;d=`M66 ${m}H${vx}V${ey}H70`;pins=ps.map(p=>pin(58.500,fy(p))).join('')+tag(vx+34,y0+vh/2)}});
   o+=`<path d="M42 0V${m-gap}M42 ${m+gap}V${H}" stroke="#4b5563" stroke-width="5"/>${way(d)}${pins}<svg x="26" y="${m-12}" width="36" height="24" viewBox="0 0 80 52">${FORK}</svg><text x="19" y="${m-21}" text-anchor="middle" font-size="13" fill="#b45309">출입문</text>`;
  }
  return `<div class="mini"><svg viewBox="0 -7 341 ${H+14}" role="img" aria-label="${r}열 위치">${o}</svg></div>`;
@@ -431,7 +432,7 @@ SCR.rack=()=>{
   :`<div class="row"><input data-il="co" placeholder="업체 이름 (모르면 비워 두기)" value="${esc(L.co)}"></div>${S.lots?`<div class="row"><div class="chips" style="flex:none;flex-wrap:nowrap">${['의류','비의류'].map(c=>`<button class="${L.c==c?'on':''}" data-a="ilC" data-v="${c}">${c}</button>`).join('')}</div><input data-il="bx" inputmode="numeric" placeholder="박스 수" value="${esc(L.bx)}"><input data-il="qt" inputmode="numeric" placeholder="수량" value="${esc(L.qt)}"></div>`:''}`}
   <button class="btn pri" data-a="initSave">${k}칸 저장 · 나머지 ${tot-k}칸은 빈칸</button></div>`}
  const flip=back?`<button class="btn sm" data-a="flip">${back}열 보기</button>`:'';
- const pg=ps.length>1?`<button class="btn sm" data-a="page">${v.p?'앞쪽':'뒤쪽'} ${pad2(ps[v.p?0:1][0])}–${pad2(ps[v.p?0:1][1])}</button>`:'';
+ const pg=ps.length>1?`<button class="btn sm" data-a="page">${v.p?'위쪽':'아래쪽'} ${pad2(ps[v.p?0:1][0])}–${pad2(ps[v.p?0:1][1])}</button>`:'';
  return `<div class="top"><button class="back" data-go="map">← 도면</button><div class="t">${{move:'옮기기',fix:'고치기',init:'처음 재고'}[S.mode]||mn}</div>${flip}${pg}</div>
  ${huge(v.wh,v.r,n>10?nm.replace(/^[A-Z]+/,''):'')}
  ${S.mode=='init'?'':mini(v.wh,v.r,v.p||0,uniq(S.sel.map(c=>place(c).p)))}
