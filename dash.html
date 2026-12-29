@@ -240,10 +240,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .avg em{display:grid;place-items:center;padding:0 9px 0 8px;font-size:16px;font-weight:900;color:#1f5798}.avg #avg>div+div em{color:#3b4452}
 .avg #avg span{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border-radius:9px;min-width:66px;padding:3px 8px 2px;font-size:14px;font-weight:600;line-height:1.2;color:#454d59;white-space:nowrap}.avg #avg span b{font-size:23px;line-height:1.1;color:var(--ink)}
 @media(max-width:700px){.avg{gap:5px}.avg .h{width:100%;font-size:15px}.avg .h br{display:none}.avg #avg>div{width:100%;padding:3px;gap:3px}.avg em{width:46px;flex:none;padding:0;font-size:14px}.avg #avg span{min-width:0;flex:1 1 0;padding:3px 0 2px;font-size:12.500px;letter-spacing:-.5px}.avg #avg span b{font-size:20px;letter-spacing:0}}
-/* 포천 정면도 아래 통로: 지게차를 타고 렉을 보는 모습 */
-.aisle{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;background:#dfe3e8;border-radius:0 0 12px 12px;margin-top:-14px;padding:6px 22px 8px 74px;color:#334155;font-size:17px;font-weight:700}
-.aisle .fk{height:104px;width:auto;display:block}.aisle .up{height:88px}.aisle b{font-size:19px;font-weight:900;color:#1f2937}.aisle .a{display:flex;align-items:center;gap:10px}.aisle .a.r{justify-content:flex-end}.aisle .a i{flex:1;border-top:3px dashed #fff}.aisle .a svg{width:26px;height:26px;flex:none}
-@media(max-width:700px){.aisle{padding:5px 8px 6px;gap:8px;margin-top:0;border-radius:10px}.aisle b{font-size:15px}.aisle .fk{height:78px}.aisle .up{height:66px}.aisle .a{gap:4px}.aisle .a svg{width:18px;height:18px}}
+/* 분류별 재고 */
+.clh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.clh h2{margin:0}.clh h2 span{font-size:14px;font-weight:500;color:var(--sub)}
+.xl{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 18px;border:0;border-radius:11px;background:#2f7d53;color:#fff;font-size:17px;font-weight:800}.xl:hover{background:#276a46}.xl svg{width:20px;height:20px}
+.clt{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:8px}.clt th,.clt td{padding:6px 8px;border:0;border-top:1px solid var(--line);text-align:right;background:none;vertical-align:middle;font-size:16px}.clt thead th{border-top:0;font-weight:800;color:#334155}.clt th:first-child{text-align:left;white-space:nowrap;font-weight:800;color:var(--ink)}
+.clt b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}.clt small{display:block;font-size:13px;color:var(--sub)}.clt .z b{color:#a3abb7;font-weight:500}.clt .tt{background:#f1f5fa}.clt tr.tt th{background:#f1f5fa}#clN{margin:8px 0 0;font-size:14px}#clN:empty{display:none}
+@media(max-width:700px){.clt th,.clt td{padding:5px 3px;font-size:14px}.clt b{font-size:15px;letter-spacing:-.4px}.clt small{font-size:11.500px}.clt th:first-child{width:72px}.xl{width:100%;justify-content:center}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -255,6 +257,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div data-tab="plan"><div class="pg"><section class="card pk"><div><h2>찾기</h2><input id="pq" type="search" placeholder="QR 번호, 업체, A03" aria-label="도면에서 찾기"></div><div id="planF" style="display:contents"></div></section><section class="card big mp2" id="planB"></section></div></div>
 <div data-tab="today" hidden>
   <div class="t4" id="tiles"></div>
+  <section class="card" id="cls"><div class="clh"><h2>분류별 재고 <span id="clU"></span></h2><button class="xl" data-a="xlsx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V15M6.500 10L12 15.500L17.500 10M4 20.500H20" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>엑셀 내려받기</button></div><div id="clT"></div><p class="d" id="clN"></p></section>
   <div class="g55"><section class="card"><h2>창고별 찬 비율</h2><div id="fillB"></div></section>
   <section class="card" id="mix"><h2>계절별 재고 <span style="font-size:14px;font-weight:500;color:var(--sub)">숫자를 누르면 도면에서 보여요</span></h2><div id="mixT"></div></section>
   <section class="card" id="todo"><h2 id="todoH"></h2><div class="td1" id="todoL"></div></section></div>
@@ -347,10 +350,12 @@ const p2 = n => String(n).padStart(2, '0');
 /* 도면. big이면 칸 하나를 단별로 나눠 그려요 */
 const WC = '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5" r="3.200"/><path d="M3.500 10h9v9h-2v10H5.500V19h-2Z"/><path d="M16 3v26" stroke="currentColor" stroke-width="1.400"/><circle cx="24" cy="5" r="3.200"/><path d="M21.500 10h5l3.500 11h-3v8h-6v-8h-3Z"/></svg>';
 const OFFICE = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="9" y="4" width="14" height="10" rx="1.500"/><path d="M16 14v4M2.500 18.500h27M5 18.500V28M27 18.500V28M18.500 18.500V25H27"/></svg>';
+/* 칸 번호(포천)는 렉을 정면으로 볼 때 왼쪽이 1번. down이면 도면 왼쪽이 1번. VPOS는 AA·BB의 출입문 위·아래 칸을 위에서부터 */
+const aisleDn = r => r.charCodeAt(0) % 2 === 1; // 통로(1단)가 도면 아래쪽인 열
+const seq = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const down = r => aisleDn(r), zzDown = i => i === 1, VPOS = n => [seq(7, n).reverse(), seq(1, 6).reverse()];
 function planHTML(zs, big) {
   const info = (wh, r) => { const x = blockFill[wh].find(x => x.b[1] === r); return { c: x.c, n: SL(x.b), hot: x.c / SL(x.b) >= 0.9 }; };
-  /* 칸 번호는 렉을 정면으로 볼 때 왼쪽이 1번(포천). down이면 돌린 도면에서 1번이 왼쪽이고 통로(1단)가 아래쪽이에요 */
-  const down = r => r.charCodeAt(0) % 2 === 1;
   /* 칸 안의 색은 통로 쪽이 1단. 2단만 살짝 다른 농도예요. dir는 1단에서 3단으로 가는 방향 */
   const strip = (at, tiers, a, b, rev, dir = 'top') => { const L = Array.from({ length: b - a + 1 }, (_, i) => {
     const p = a + i, c = t => `${at}${p2(p)}-${t}`, T = Array.from({ length: tiers }, (_, t) => t + 1), end = tiers > 2 && (p === a || p === b), inn = !S.sr || S.sr === cellOf(c(1));
@@ -361,11 +366,11 @@ function planHTML(zs, big) {
   const nm = (wh, r) => `<b class="${hot(wh, [r])}">${r}<small>열</small></b>`, AI = '<div class="ai"></div>';
   const go = (at, r) => `role="button" tabindex="0" aria-label="${r}열 정면 배치도" data-row="${at}|${r}"`;
   const head = (name, bs) => { const c = bs.reduce((a, x) => a + x.c, 0), n = bs.reduce((a, x) => a + SL(x.b), 0); return `<h3>${name}<span>찬 칸 ${nf(c)} / ${nf(n)} (${Math.round(c / n * 100)}%)</span></h3>`; };
-  const pochon = g => { const wa = '포천' + g, low = g === 'A' ? 'AA' : 'BB', n = SL(blockFill.포천.find(x => x.b[1] === low).b) / 3, half = 6; // 출입문은 AA·BB 모두 6번과 7번 사이
-    const row = (r, a = 1, b = 10, d = down(r)) => `<div class="hz ${dm(wa, r)}" ${go(wa, r)} ${tip('포천', [r])}>${nm('포천', r)}<div class="hr">${strip(`${wa}-${r}`, 3, a, b, !d, d ? 'top' : 'bottom')}${r === 'ZZ' ? '<s></s>' : ''}</div></div>`;
+  const pochon = g => { const wa = '포천' + g, low = g === 'A' ? 'AA' : 'BB', n = SL(blockFill.포천.find(x => x.b[1] === low).b) / 3; // 출입문 아래쪽은 AA·BB 모두 6칸
+    const row = (r, a = 1, b = 10, d = down(r), al = aisleDn(r)) => `<div class="hz ${dm(wa, r)}" ${go(wa, r)} ${tip('포천', [r])}>${nm('포천', r)}<div class="hr">${strip(`${wa}-${r}`, 3, a, b, !d, al ? 'top' : 'bottom')}${r === 'ZZ' ? '<s></s>' : ''}</div></div>`;
     const pr = L => `<div class="pr">${L.join('')}</div>`, L = PAIRS[g].map(rs => pr(rs.map(r => row(r))));
-    if (g === 'B') L.push(`<div class="zr">${pr([row('Z'), row('ZZ', 1, 8, true)])}${AI}${pr([row('ZZ', 9, 16, false)])}<div class="wc"><span>${WC}화장실</span></div></div>`);
-    const [up, dn] = [[half + 1, n], [1, half]].map(([a, b]) => `<div class="vz ${dm(wa, low)}" ${go(wa, low)} ${tip('포천', [low])}>${nm('포천', low)}<div class="vc">${strip(`${wa}-${low}`, 3, a, b, true, 'left')}</div></div>`);
+    if (g === 'B') L.push(`<div class="zr">${pr([row('Z'), row('ZZ', 1, 8, zzDown(1), true)])}${AI}${pr([row('ZZ', 9, 16, zzDown(2), false)])}<div class="wc"><span>${WC}화장실</span></div></div>`);
+    const [up, dn] = VPOS(n).map(v => [Math.min(...v), Math.max(...v), v[0] > v[1]]).map(([a, b, rv]) => `<div class="vz ${dm(wa, low)}" ${go(wa, low)} ${tip('포천', [low])}>${nm('포천', low)}<div class="vc">${strip(`${wa}-${low}`, 3, a, b, rv, 'left')}</div></div>`);
     return `<div class="wh">${head(`포천 ${g}동`, blockFill.포천.filter(x => x.b[0] === g + '동'))}<div class="plan pl3 flr"><div class="dw"><p></p><div class="dg"><strong>출입문</strong><svg viewBox="0 0 80 52" aria-hidden="true">${FORK}</svg></div><p></p></div><div class="lw">${up}<div class="in"></div>${dn}</div><div class="va"></div><div class="rows">${L.join(AI)}</div></div></div>`; };
   const wolmun = () => { const col = (rs, max) => rs.map(r => { if (r === '|') return AI; const n = info('월문', r).n / 2; return `<div class="hk ${dm('월문', r)}" style="width:calc((100% - var(--lb) - 4px)*${n / max} + var(--lb) + 4px)" ${go('월문', r)} ${tip('월문', [r])}>${nm('월문', r)}<div class="hr">${strip('월문-' + r, 2, 1, n)}</div></div>`; }).join('');
     return `<div class="wh">${head('월문', blockFill.월문)}<div class="plan pl3 wmf"><div class="wm"><div class="blk">${col([...'IHGFE|DCBA'], 10)}</div><div class="va"></div><div class="blk">${col([...'QPONM|LKJ'], 7)}<div class="room of">${OFFICE}사무실</div><div class="room tl">${WC}화장실</div></div></div><div class="dgb"><div class="l"><p></p><i></i></div><div class="g"><strong>출입문</strong><svg viewBox="0 0 44 66" aria-hidden="true">${FORKUP}</svg></div><div class="r"><p></p></div></div></div></div>`; };
@@ -394,19 +399,22 @@ function tables() {
 /* ---------- 박스 세기 ---------- */
 const $ = id => document.getElementById(id), SEASONS = ['봄', '여름', '가을', '겨울'];
 const KINDS = { 봄: ['의류혼합', '잡화', '신발'], 여름: ['의류혼합', '잡화', '신발', '스카프'], 가을: ['의류혼합', '잡화', '신발', '스카프'], 겨울: ['의류혼합', '외투', '잡화', '신발', '목도리'] };
+/* 합계용 분류(루이 12-29): 신발·목도리·스카프는 잡화, 비의류 혼합(저장 값 '잡화')은 생활, 기업 비의류는 입고할 때 고른 것(g). 규칙은 common.js의 W.grp와 같아요 */
+const CLS = ['의류', '잡화', '생활', '문화', '건강미용', '식품', '기증파트너'], NOC = '분류 없음';
+const clsOf = g => W.grp ? W.grp(g) || NOC : catOf(g) === '의류' ? '의류' : g.o === '기업' ? CLS.includes(g.g) ? g.g : NOC : { 신발: '잡화', 목도리: '잡화', 스카프: '잡화', 잡화: '생활', 혼합: '생활' }[g.k] || NOC;
 const isB = g => g.k === '종이박스'; // 기업에서 통보받은 묶음: 박스 수(bx)나 수량(qt)을 모를 수 있어요
 const catOf = g => isB(g) ? g.c : g.k === '기업기증' ? '모름' : g.k === '의류혼합' || g.k === '외투' ? '의류' : '비의류';
-const kindOf = g => isB(g) ? g.kd || '종류 안 적음' : g.k === '의류혼합' ? '혼합' : g.k === '기업기증' ? '기업기증' : g.k;
+const kindOf = g => isB(g) ? g.kd || '종류 안 적음' : g.k === '의류혼합' || g.k === '잡화' ? '혼합' : g.k === '기업기증' ? '기업기증' : g.k;
 const boxes1 = g => isB(g) ? (g.bx || 0) * g.n : g.n;
-const each = g => { const t = [g.s, catOf(g), kindOf(g)].join('|'); return QM[g.o + '|' + t] || QM['개인|' + t] || 0; };
-const pts1 = g => isB(g) ? (g.qt || 0) * g.n : each(g) * g.n;
+const each = g => { const K = g.k === '잡화' ? ['혼합', '잡화'] : [kindOf(g)]; for (const o of [g.o, '개인']) for (const k of K) { const n = QM[[o, g.s, catOf(g), k].join('|')]; if (n) return n; } return 0; };
+const pts1 = g => isB(g) ? (g.qt || 0) * g.n : (+g.qt || each(g)) * g.n;
 const boxN = gs => gs.reduce((a, g) => a + boxes1(g), 0);
 const isT = g => /^T\d/.test(g.q || ''); // 테스트 QR 박스
-const label = g => (isT(g) ? '테스트 ' : '') + label0(g), label0 = g => g.q && !g.k ? g.q : isB(g) ? `기업 ${g.c}${g.kd ? ` (${g.kd})` : ''}${g.co ? ' · ' + g.co : ''}` : g.k === '기업기증' ? `기업기증${g.co ? ' · ' + g.co : ''}` : `${g.o === '기업' ? '기업 ' : ''}${g.s} ${catOf(g) === '의류' ? '의류 ' : ''}${kindOf(g)}`;
+const label = g => (isT(g) ? '테스트 ' : '') + label0(g), label0 = g => g.q && !g.k ? g.q : isB(g) || g.o === '기업' && g.kd ? `기업 ${catOf(g)}${g.kd ? ` (${g.kd})` : ''}${g.co ? ' · ' + g.co : ''}` : g.k === '기업기증' ? `기업기증${g.co ? ' · ' + g.co : ''}` : `${g.o === '기업' ? '기업 ' : ''}${g.s} ${catOf(g) === '의류' ? '의류 ' : kindOf(g) === '혼합' ? '비의류 ' : ''}${kindOf(g)}`;
 /* Code.gs의 keyOf·sig와 같아야 저장이 돼요 */
 const sig = L => L.map(b => [b.q || '', b.o, b.s, b.k, b.co || '', b.x || '', ...(isB(b) ? [b.c, b.kd || '', b.bx || '', b.qt || ''] : []), b.d || ''].join('|')).sort().join(';');
 const cnt = g => isB(g) && !g.bx ? '박스 수 모름' : nf(boxes1(g)) + '박스';
-const qty = g => pts1(g) ? (isB(g) ? '' : '약 ') + nf(pts1(g)) + '점' : '수량 모름';
+const qty = g => pts1(g) ? (isB(g) || g.qt ? '' : '약 ') + nf(pts1(g)) + '점' : '수량 모름';
 const brief = gs => { const m = {}; gs.forEach(g => { const k = label(g) + (isB(g) ? '|' + g.bx + g.qt + Math.random() : ''); m[k] ? m[k].n += g.n : m[k] = { ...g }; }); return Object.values(m).map(g => `${label(g)} ${cnt(g)}`).join(', ') || '빈칸'; };
 /* 합계. ub: 박스 수 모르는 묶음, uq: 수량 모르는 박스·묶음 */
 function agg(gs) { const r = { b: 0, q: 0, ub: 0, uq: 0 }; gs.forEach(g => { r.b += boxes1(g); r.q += pts1(g); if (isB(g) && !g.bx) r.ub += g.n; if (!pts1(g)) r.uq += isB(g) ? g.n : g.n; }); return r; }
@@ -437,11 +445,59 @@ function shell() {
 }
 /* 박스당 평균 수량: 시트 기준수량 탭. 어느 화면에서나 보여요 */
 function avg() {
-  const m = { 의류: {}, 비의류: {} }; Object.entries(QM).forEach(([k, n]) => { const [o, s, c, d] = k.split('|'); if (o === '개인' && m[c]) (m[c][d] = m[c][d] || []).push([s, n]); });
+  const m = { 의류: {}, 비의류: {} }; Object.entries(QM).forEach(([k, n]) => { let [o, s, c, d] = k.split('|'); if (c === '비의류' && d === '잡화') d = '혼합'; if (o === '개인' && m[c]) (m[c][d] = m[c][d] || []).push([s, n]); });
   const it = (t, n) => `<span>${esc(t)} <b>${nf(n)}</b></span>`;
   $('avg').innerHTML = `<b class="h">박스당<br> 평균 수량</b>` + ['의류', '비의류'].map(c => `<div><em>${c}</em>${Object.entries(m[c]).flatMap(([d, L]) => { const same1 = L.every(x => x[1] === L[0][1]); return same1 && (L.length > 1 || c === '비의류') ? [it(d, L[0][1])] : L.map(([s, n]) => it(s + (d === '혼합' ? '' : ' ' + d), n)); }).join('') || '<span>아직 없어요</span>'}</div>`).join('');
 }
 
+/* ---------- 분류별 합계와 엑셀 ---------- */
+const clsSum = L => { const m = {}; [...CLS, NOC, ''].forEach(k => { m[k] = agg(L.filter(g => !k || clsOf(g) === k)); }); return m; };
+const clsNote = L => { const a = agg(L), n = clsSum(L)[NOC]; return [a.uq ? '수량을 안 적은 것은 개수에 빠져 있어요' : '', a.ub ? '박스 수를 안 적은 것은 박스에 빠져 있어요' : '', n.b || n.q || n.ub ? `"${NOC}"은 분류를 고르지 않고 넣은 비의류예요` : ''].filter(Boolean).join('. '); };
+function classes() {
+  const zs = ZS.filter(z => whs().includes(z.slice(0, 2))), G = z => Object.entries(D.inv).filter(([c]) => zs.includes(zoneOf(c)) && (!z || zoneOf(c) === z)).flatMap(x => x[1]), R = [...zs.map(z => [ZN[z], clsSum(G(z))]), ...(zs.length > 1 ? [['합계', clsSum(G())]] : [])];
+  const C = CLS.concat((a => a.b || a.q || a.ub ? [NOC] : [])(R[R.length - 1][1][NOC])), td = (a, t) => `<td class="${t ? 'tt' : ''} ${a.b || a.q || a.ub ? '' : 'z'}"><b>${a.q || !a.uq ? nf(a.q) : '모름'}</b><small>${a.b || a.q || a.ub ? (a.b || !a.ub ? nf(a.b) + '박스' : '박스 모름') : '&nbsp;'}</small></td>`;
+  const T = ([n, m]) => n === '합계';
+  $('clU').textContent = '큰 숫자는 개수, 작은 숫자는 박스'; $('clN').textContent = clsNote(G());
+  $('clT').innerHTML = innerWidth < 700 ? `<table class="clt"><thead><tr><th></th>${R.map(x => `<th>${x[0].replace('포천 ', '')}</th>`).join('')}</tr></thead><tbody>${[...C, ''].map(c => `<tr class="${c ? '' : 'tt'}"><th>${c || '합계'}</th>${R.map(x => td(x[1][c], T(x) || !c)).join('')}</tr>`).join('')}</tbody></table>`
+    : `<table class="clt"><thead><tr><th>구분</th>${C.map(c => `<th>${c}</th>`).join('')}<th>합계</th></tr></thead><tbody>${R.map(x => `<tr class="${T(x) ? 'tt' : ''}"><th>${x[0]}</th>${C.map(c => td(x[1][c], T(x))).join('')}${td(x[1][''], 1)}</tr>`).join('')}</tbody></table>`;
+}
+/* 도면의 열 순서. 화면의 도면과 같은 자리예요 */
+const byCell = (a, b) => { const k = c => { const m = /^(.+)-([A-Z]+)(\d+)-(\d)$/.exec(c); return [ZS.indexOf(m[1]), m[2].length, m[2], +m[3], +m[4]]; }, x = k(a), y = k(b); for (let i = 0; i < 5; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; };
+function book() {
+  const BD = '9AA3AF', TT = '구리점 창고', day = `${TODAY.getFullYear()}년 ${TODAY.getMonth() + 1}월 ${TODAY.getDate()}일`, YL = 'FFF2A8', TOT = 'F1F5FA', C0 = { 의류: 'CFE2F7', 잡화: 'FBE0C4', 생활: 'D3ECD8', 문화: 'E4D9F5', 건강미용: 'F9D5E0', 식품: 'FBF0B9', 기증파트너: 'CDEBEC', [NOC]: 'E3E6EA' };
+  const hd = v => ({ v, s: { b: 1, bg: YL, al: 'center', bd: BD } }), ti = v => ({ v, s: { b: 1, sz: 16 } }), sm = v => ({ v, s: { sz: 10, fc: '5B6472' } }), K = Object.keys(D.inv).sort(byCell);
+  // 1. 재고 리스트
+  const list = []; K.forEach(c => { const m = clsSum(D.inv[c]); [...CLS, NOC].forEach(k => { const a = m[k]; if (a.b || a.q || a.ub || a.uq) list.push([c, k, a.b || null, a.q || null]); }); });
+  const ce = { al: 'center', bd: BD }, nu = { num: 1, bd: BD }, e1 = list.length + 3, tot = (f, v) => ({ f, v, s: { b: 1, num: 1, bg: TOT, bd: BD } });
+  const s1 = { name: '재고 리스트', cols: [16, 14, 11, 12, 3, 30], freeze: 3, filter: `A3:D${Math.max(e1, 4)}`, rows: [{ h: 28, c: [ti(TT + ' 재고 리스트')] }, { c: [sm('재고 기준일: ' + day)] }, { h: 21, c: ['위치', '품목', '박스수', 'pcs'].map(hd) }, ...list.map(x => ({ c: [{ v: x[0], s: ce }, { v: x[1], s: { ...ce, bg: C0[x[1]] } }, { v: x[2], s: nu }, { v: x[3], s: nu }] }))], merges: [] };
+  if (!list.length) s1.rows.push({ c: [{ v: '재고 없음', s: ce }, { v: '', s: ce }, { v: '', s: ce }, { v: '', s: ce }] });
+  s1.rows.push({ h: 22, c: [{ v: '합계', s: { b: 1, al: 'center', bg: TOT, bd: BD } }, { v: '', s: { bg: TOT, bd: BD } }, ...[2, 3].map(i => tot(`SUM(${'ABCD'[i]}4:${'ABCD'[i]}${Math.max(e1, 4)})`, list.reduce((a, x) => a + (x[i] || 0), 0)))] });
+  // 2. 분류별 합계 (개수, 박스)
+  const G = Object.values(D.inv).flat(), all7 = clsSum(G), Q = CLS.concat(all7[NOC].b || all7[NOC].q || all7[NOC].ub ? [NOC] : []), nc = Q.length, zr = ZS.map(z => [ZN[z], clsSum(K.filter(c => zoneOf(c) === z).flatMap(c => D.inv[c]))]);
+  const tab = (key, unit, at) => { const L = XL.col(nc), a = at + 2, b = at + 1 + zr.length; return [{ c: [...Array(nc + 1).fill(null), { v: '단위: ' + unit, s: { sz: 10, al: 'right' } }] }, { h: 23, c: ['구분', ...Q, '합계'].map(hd) }, ...zr.map(([n, m], i) => ({ h: 23, c: [{ v: n, s: { b: 1, al: 'center', bd: BD } }, ...Q.map(q => ({ v: m[q][key] || null, s: nu })), tot(`SUM(B${a + i}:${L}${a + i})`, m[''][key])] })), { h: 23, c: [{ v: '합계', s: { b: 1, al: 'center', bg: TOT, bd: BD } }, ...[...Q, ''].map((q, i) => tot(`SUM(${XL.col(i + 1)}${a}:${XL.col(i + 1)}${b})`, all7[q][key]))] }]; };
+  const t1 = tab('q', '개', 4), t2 = tab('b', '박스', 4 + t1.length + 1), nt = clsNote(G);
+  const s2 = { name: '분류별 합계', land: 1, one: 1, cols: [18, ...Q.map(() => 13), 15], merges: [], rows: [{ h: 28, c: [ti(TT + ' 분류별 재고현황')] }, { c: [sm('재고 기준일: ' + day)] }, ...t1, { c: [] }, ...t2, { c: [] }, { c: [sm('개인기증의 개수는 박스당 평균 수량으로 계산했어요.' + (nt ? ' ' + nt + '.' : ''))] }] };
+  // 3. 도면
+  const pos = (at, p) => { const m = {}; let u = 0; [1, 2, 3].forEach(t => (D.inv[`${at}${p2(p)}-${t}`] || []).forEach(g => { const k = clsOf(g); m[k] = (m[k] || 0) + boxes1(g); if (isB(g) && !g.bx) u = 1; })); const E = Object.entries(m).sort((a, b) => b[1] - a[1]); return { t: E.slice(0, 3).map(([k, n]) => `${k} ${n || '?'}`).join('\n'), bg: E[0] && C0[E[0][0]] }; };
+  const no = p => ({ v: p, s: { sz: 10, al: 'center', fc: '3B4452', bg: 'F4F6F8', bd: BD } }), bx = o => ({ v: o.t, s: { sz: 12, b: 1, al: 'center', wrap: 1, bd: BD, ...(o.bg ? { bg: o.bg } : {}) } }), nmc = (v, x = {}) => ({ v, s: { b: 1, sz: 13, al: 'center', bd: BD, bg: 'E9EDF2', ...x } }), room = v => ({ v, s: { b: 1, al: 'center', bg: 'E3E6EA', bd: BD, wrap: 1 } });
+  const sheet = (name, title, W, build) => { const g = [], M = [], hs = [], put = (y, x, c) => { (g[y] = g[y] || [])[x] = c; }, mg = (y, x, y2, x2, c) => { for (let i = y; i <= y2; i++) for (let j = x; j <= x2; j++) put(i, j, { v: '', s: c.s }); put(y, x, c); M.push(`${XL.col(x)}${y + 1}:${XL.col(x2)}${y2 + 1}`); };
+    put(0, 0, ti(`${TT} 도면 · ${title}`)); hs[0] = 28; put(1, 0, sm(`재고 기준일: ${day} · 칸 안의 숫자는 1단부터 맨 위 단까지 더한 박스 수`)); [...CLS, NOC].forEach((k, i) => put(2, 3 + i, { v: k, s: { sz: 10, al: 'center', bg: C0[k], bd: BD } })); hs[2] = 18; hs[3] = 8;
+    const line = (y, x, at, r, a, b, rev) => { mg(y, x, y + 1, x, nmc(r + '열')); for (let i = 0; i <= b - a; i++) { const p = rev ? b - i : a + i; put(y, x + 1 + i, no(p)); put(y + 1, x + 1 + i, bx(pos(`${at}-${r}`, p))); } hs[y] = 15; hs[y + 1] = 46; };
+    build({ put, mg, line, hs }); return { name, land: name === '도면 월문', one: 1, cols: W, merges: M, rows: Array.from({ length: g.length }, (_, y) => ({ h: hs[y], c: Array.from(g[y] || [], c => c || null) })) }; };
+  const po = g => sheet(`도면 포천${g}`, `포천 ${g}동`, [6, 13, 2.5, 8, ...Array(10).fill(12)], ({ put, mg, line, hs }) => { const wa = '포천' + g, low = g === 'A' ? 'AA' : 'BB', n = SL(blockFill.포천.find(x => x.b[1] === low).b) / 3, ys = []; let y = 4;
+    [...PAIRS[g], ...(g === 'B' ? [['Z', 'ZZ1'], ['ZZ2']] : [])].forEach((rs, i) => { if (i) hs[y++] = 7; rs.forEach(r => { r === 'ZZ1' ? line(y, 3, wa, 'ZZ', 1, 8, !zzDown(1)) : r === 'ZZ2' ? line(y, 3, wa, 'ZZ', 9, 16, !zzDown(2)) : line(y, 3, wa, r, 1, 10, !down(r)); if (r === 'ZZ2') mg(y, 12, y + 1, 13, room('화장실')); ys.push(y); y += 2; }); });
+    const V = [...VPOS(n)[0], 0, ...VPOS(n)[1]]; mg(ys[0], 0, ys[0] + 1, 1, nmc(low + '열')); V.forEach((p, i) => { const q = ys[i + 1]; if (q == null) { const z = y; hs[z] = 14; hs[z + 1] = 44; ys.push(z); y += 2; } const Y = ys[i + 1]; if (!p) return mg(Y, 0, Y + 1, 1, { v: '출입문', s: { b: 1, al: 'center', bg: 'F6C68E', bd: BD } }); mg(Y, 0, Y + 1, 0, no(p)); mg(Y, 1, Y + 1, 1, bx(pos(`${wa}-${low}`, p))); }); });
+  const wo = sheet('도면 월문', '월문', [8, ...Array(10).fill(10.5), 2.5, 8, ...Array(7).fill(10.5)], ({ mg, line, hs, put }) => { let y = 4; const at = {}; [...'IHGFE|DCBA'].forEach((r, i) => { if (r === '|') { hs[y++] = 12; return; } line(y, 0, '월문', r, 1, SL(blockFill.월문.find(x => x.b[1] === r).b) / 2); at[r] = y; const q = 'QPONM|LKJ'[i]; if (q) { line(y, 12, '월문', q, 1, SL(blockFill.월문.find(x => x.b[1] === q).b) / 2); at[q] = y; } y += 2; });
+    mg(at.O, 17, at.K + 1, 19, room('사무실')); mg(at.J, 17, at.A + 1, 19, room('화장실')); hs[y] = 22; mg(y, 7, y, 14, { v: '출입문', s: { b: 1, al: 'center', bg: 'F6C68E', bd: BD } }); });
+  return [s1, s2, po('A'), po('B'), wo];
+}
+async function xlsx(b) {
+  const t = b.lastChild; b.disabled = true; t.textContent = '만드는 중…';
+  try { if (!window.XLJS) window.XLJS = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'excel.js'; s.onload = ok; s.onerror = () => { window.XLJS = null; no(); }; document.head.append(s); }); await window.XLJS; await refresh();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(XL.make(book())); a.download = `구리점_창고재고_${ymd(TODAY)}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); toast('엑셀 파일을 내려받았어요'); }
+  catch (e) { console.error(e); toast('엑셀 파일을 만들지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'); }
+  b.disabled = false; t.textContent = '엑셀 내려받기';
+}
 /* ---------- 오늘 화면에 더한 것 ---------- */
 function matrix(base) {
   const L = base.map(x => x.g), C = ['의류', '비의류'].concat(L.some(g => catOf(g) === '모름') ? ['모름'] : []), R = [...SEASONS, '기업'];
@@ -472,7 +528,7 @@ function plan() {
   const name = [S.cat, S.season, S.kind].filter(Boolean).join(' > ') || '모든 재고', per = w => new Set(G.filter(x => zoneOf(x.c) === w).map(x => x.c)).size;
   $('planF').innerHTML = `<div><h2><span>1</span>분류</h2><div class="chips g3">${b('cat', '', '모두', !S.cat)}${b('cat', '의류', '의류', S.cat === '의류')}${b('cat', '비의류', '비의류', S.cat === '비의류')}</div></div>
   <div><h2><span>2</span>계절</h2><div class="chips g3">${b('sea', '', '모두', !S.season)}${[...SEASONS, '기업'].map(x => b('sea', x, x, S.season === x)).join('')}</div></div>
-  <div><h2><span>3</span>종류</h2><div class="chips g3">${['혼합', '외투', '잡화', '신발', '스카프', '목도리'].map(x => b('kind', x, x, S.kind === x, 0, !ok.has(x))).join('')}</div></div>
+  <div><h2><span>3</span>종류</h2><div class="chips g3">${['혼합', '외투', '신발', '스카프', '목도리'].map(x => b('kind', x, x, S.kind === x, 0, !ok.has(x))).join('')}</div></div>
   <div class="rs"><div class="t"><span>${esc(name)}${S.pq ? ` · "${esc(S.pq)}"` : ''}</span><button data-a="nav" data-v="find" data-keep="1">${/^\s*(G\s*)?\d{1,7}\s*$/i.test(S.pq) ? '박스 이력' : '목록'} ›</button></div><div class="n">${nf(a.b)}<small>박스</small></div><p>${qtyTxt(a)}<br>${S.sr ? `${ZN[S.sr.split('|')[0]]} ${S.sr.split('|')[1]}열 ${nf(per(S.sr.split('|')[0]))}칸` : S.zs.map(w => `${ZN[w].replace('포천 ', '')} ${nf(per(w))}칸`).join(' · ')}</p>${picked() ? `<p style="margin:12px 0 5px;font-weight:700">많이 있는 열</p><div class="rl">${R.map(([k, n]) => { const [w, r] = k.split('-'); return `<button data-a="goRow" data-v="${w}|${r}"><span>${ZN[w]} ${r}열</span><span>${nf(n)}박스</span></button>`; }).join('') || '<p>없어요</p>'}</div>` : '<p>위에서 고르면 그 물건이 있는 자리만 진한 파란색으로 바뀌어요.</p>'}</div>`;
   const P = planHTML(S.zs, true), i = P.lastIndexOf('<div class="key">'); $('planB').innerHTML = P.slice(0, i); $('planF').innerHTML += P.slice(i);
 }
@@ -510,11 +566,9 @@ function dialog() {
   const I = rowInfo(), codes = []; for (let p = 1; p <= I.n; p++) for (let t = 1; t <= I.T; t++) codes.push(I.code(p, t));
   const gs = codes.flatMap(c => D.inv[c] || []), sum = (n, L) => { const a = agg(L); return L.length ? `<span>${n} <b>${nf(a.b)}박스</b> · ${qtyTxt(a)}${unk(a) ? ` (${unk(a)})` : ''}</span>` : ''; }, half = I.n === 10 || I.r === 'BB' ? 6 : Math.ceil(I.n / 2);
   const used = codes.filter(c => D.inv[c]).length, pane = $('ov').querySelector('.mask'), top = pane ? pane.scrollTop : 0;
-  /* 1번이 있는 렉 바로 아래에만 그려요 */
-  const aisle = n => I.wol ? '' : `<div class="aisle"><div class="a"><svg viewBox="0 0 24 24"><path d="M20 12H4M10 5L3 12L10 19" fill="none" stroke="#1f2937" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><b>왼쪽 1번</b><i></i></div><svg class="fk" viewBox="0 0 120 112" aria-hidden="true"><path d="M45 4V84M75 4V84" stroke="#374151" stroke-width="5"/><rect x="33" y="3" width="54" height="29" rx="2.500" fill="#c98b4b" stroke="#7c4a14" stroke-width="2"/><path d="M60 3V32" stroke="#7c4a14" stroke-width="2"/><path d="M28 34H92" stroke="#374151" stroke-width="4"/><path d="M27 74L32 41H88L93 74" fill="none" stroke="#374151" stroke-width="5" stroke-linejoin="round"/><path d="M43 80V70a12 12 0 0 1 12-12H65a12 12 0 0 1 12 12V80Z" fill="#1f63b0"/><circle cx="60" cy="52" r="8.500" fill="#3b2a20"/><path d="M50 51a10 10 0 0 1 20 0Z" fill="#facc15" stroke="#a16207" stroke-width="1.200"/><rect x="13" y="80" width="17" height="30" rx="5" fill="#111827"/><rect x="90" y="80" width="17" height="30" rx="5" fill="#111827"/><path d="M24 73H96a5 5 0 0 1 5 5V95a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8V78a5 5 0 0 1 5-5Z" fill="#f59e0b" stroke="#92400e" stroke-width="2"/><rect x="26" y="82" width="9" height="7" rx="2" fill="#dc2626"/><rect x="85" y="82" width="9" height="7" rx="2" fill="#dc2626"/><path d="M46 88H74M46 94H74" stroke="#92400e" stroke-width="2.500"/></svg><div class="a r"><i></i><b>${n}번</b><svg viewBox="0 0 24 24"><path d="M4 12H20M14 5L21 12L14 19" fill="none" stroke="#1f2937" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>`;
   $('ov').innerHTML = `<div class="mask" data-a="shut"><div class="dlg" role="dialog" aria-modal="true" aria-label="${I.r}열 정면 배치도"><div class="dh"><h2>${I.name} ${I.r}열</h2>${used / codes.length >= .9 ? '<span class="tag">90% 넘게 찼어요</span>' : '<i class="sp"></i>'}${I.prev ? `<button class="bt" data-a="row" data-v="${I.w}|${I.prev}">← ${I.prev}열</button>` : ''}${I.next ? `<button class="bt" data-a="row" data-v="${I.w}|${I.next}">${I.next}열 →</button>` : ''}<button class="bt" data-a="close">닫기</button></div>
   <div class="sum"><span>찬 칸 <b>${used} / ${codes.length}</b></span>${sum('의류', gs.filter(g => catOf(g) === '의류'))}${sum('비의류', gs.filter(g => catOf(g) === '비의류'))}${sum('기업기증', gs.filter(g => catOf(g) === '모름'))}</div>
-  <div class="vw"><i></i>${I.wol ? '도면과 같은 방향이에요. 왼쪽이 1번이고, 바닥에 2단으로 쌓은 모습이에요.' : '지게차를 타고 통로에서 렉을 바라본 모습이에요.'}${picked() ? `<div class="sum"><span><b>${esc([S.cat, S.season, S.kind, S.pq && `"${S.pq}"`].filter(Boolean).join(' '))}</b>만 파랗게 보여요</span><button class="bt" style="min-height:34px" data-a="clear">모두 보기</button></div>` : ''}</div><div class="front ${I.n === 10 && innerWidth < 700 ? 'two' : ''}">${I.n > 12 || I.n > 7 && innerWidth < 700 ? front(I, 1, half) + aisle(half) + front(I, half + 1, I.n) : front(I, 1, I.n) + aisle(I.n)}</div>
+  <div class="vw"><i></i>${I.wol ? '도면과 같은 방향이에요. 왼쪽이 1번이고, 바닥에 2단으로 쌓은 모습이에요.' : '통로에서 렉을 바라본 모습이에요. 왼쪽이 1번이에요.'}${picked() ? `<div class="sum"><span><b>${esc([S.cat, S.season, S.kind, S.pq && `"${S.pq}"`].filter(Boolean).join(' '))}</b>만 파랗게 보여요</span><button class="bt" style="min-height:34px" data-a="clear">모두 보기</button></div>` : ''}</div><div class="front ${I.n === 10 && innerWidth < 700 ? 'two' : ''}">${I.n > 12 || I.n > 7 && innerWidth < 700 ? front(I, 1, half) + front(I, half + 1, I.n) : front(I, 1, I.n)}</div>
   <div class="det" id="det">${detail()}</div></div></div>`; document.body.style.overflow = 'hidden'; $('ov').querySelector('.mask').scrollTop = top;
 }
 const when = t => { const d = new Date(t); return `${d.getFullYear() === TODAY.getFullYear() ? '' : d.getFullYear() + '.'}${md(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
@@ -588,7 +642,7 @@ function login(msg = '') {
 }
 const EDN = { in: '입고', out: '출고', fix: '고치기', move: '다른 칸으로 옮기기' }, DESTS = ['구리 작업장', '포천', '월문', '기타'], WHY = ['잘못 입고함', '분류를 잘못 고름', '박스 수가 다름', '파손·폐기'];
 const strip = g => { const { n, ...b } = g; return b; };
-function startEd(type) { ED = { type, cell: S.cell, items: (D.inv[S.cell] || []).map(g => ({ g, n0: g.n, n: type === 'out' || type === 'move' ? 0 : g.n, bx: g.bx, qt: g.qt })), add: [], f: { src: '개인', cat: '', season: '', kind: '', n: 1, co: '', kd: '', bx: '', qt: '', x: '', q: '' }, dest: '', reason: '', why: '', to: S.cell.split('-')[0] + '|', p: '', err: '', rid: '' }; put1(); }
+function startEd(type) { ED = { type, cell: S.cell, items: (D.inv[S.cell] || []).map(g => ({ g, n0: g.n, n: type === 'out' || type === 'move' ? 0 : g.n, bx: g.bx, qt: g.qt })), add: [], f: { src: '개인', cl: '', cat: '', season: '', kind: '', n: 1, co: '', kd: '', bx: '', qt: '', x: '', q: '' }, dest: '', reason: '', why: '', to: S.cell.split('-')[0] + '|', p: '', err: '', rid: '' }; put1(); }
 const put1 = () => { const d = $('det'); if (d) d.innerHTML = detail(); };
 /* 고른 내용대로 바뀐 뒤의 칸들 */
 function result() {
@@ -611,9 +665,10 @@ function editor() {
   const kinds = f.cat && f.season ? KINDS[f.season].filter(k => (k === '의류혼합' || k === '외투') === (f.cat === '의류')) : [];
   const adder = take ? '' : `${E.add.map((a, x) => `<div class="eg"><div class="l">새로 넣기: ${esc(label(a))}<small>${a.q ? 'QR 박스' : isB(a) ? `${cnt(a)} · ${qty(a)}` : a.n + '박스'}</small></div><button class="bt" data-a="delAdd" data-v="${x}">빼기</button></div>`).join('')}
   <div class="box2"><b>새 박스 넣기</b><div class="chips">${['개인', '기업', 'QR'].map(v => ch('src', v, v === 'QR' ? 'QR 번호로' : v === '기업' ? '기업기증' : '개인기증', f.src === v)).join('')}</div>
-  ${f.src === 'QR' ? `<label>QR 번호 <input data-f="q" value="${esc(f.q)}" placeholder="G0000012"></label>` : `<div class="chips">${['의류', '비의류'].map(v => ch('cat', v, v, f.cat === v)).join('')}</div>`}
-  ${f.src === '개인' && f.cat ? `<div class="chips">${SEASONS.map(v => ch('season', v, v, f.season === v)).join('')}</div>` : ''}${f.src === '개인' && kinds.length ? `<div class="chips">${kinds.map(v => ch('kind', v, v === '의류혼합' ? '혼합' : v, f.kind === v)).join('')}</div>` : ''}
+  ${f.src === 'QR' ? `<label>QR 번호 <input data-f="q" value="${esc(f.q)}" placeholder="G0000012"></label>` : `<div class="chips">${['의류', '비의류', ...(W.grp && f.src === '기업' ? ['기증파트너'] : [])].map(v => ch('cat', v, v, f.cat === v)).join('')}</div>`}
+  ${f.src === '개인' && f.cat ? `<div class="chips">${SEASONS.map(v => ch('season', v, v, f.season === v)).join('')}</div>` : ''}${f.src === '개인' && kinds.length ? `<div class="chips">${kinds.map(v => ch('kind', v, v === '의류혼합' || v === '잡화' ? '혼합' : v, f.kind === v)).join('')}</div>` : ''}
   ${f.src === '개인' && f.kind ? `<div class="stp"><button data-a="fn" data-d="-1" aria-label="하나 줄이기">−</button><b>${f.n}</b><button data-a="fn" data-d="1" aria-label="하나 늘리기">+</button><span>박스</span></div>` : ''}
+  ${W.grp && f.src === '기업' && f.cat === '비의류' ? `<div class="chips">${CLS.slice(1, 6).map(v => ch('cl', v, v, f.cl === v)).join('')}</div>` : ''}
   ${f.src === '기업' && f.cat ? `<div class="chips"><input data-f="co" placeholder="업체 이름" value="${esc(f.co)}"><input data-f="kd" placeholder="종류 (예: 양말)" value="${esc(f.kd)}"></div><div class="chips"><label>박스 수 <input data-f="bx" inputmode="numeric" style="width:110px" value="${esc(f.bx)}" placeholder="모르면 비움"></label><label>수량 <input data-f="qt" inputmode="numeric" style="width:120px" value="${esc(f.qt)}" placeholder="모르면 비움"></label><label>유통기한 <input data-f="x" type="date" value="${esc(f.x)}"></label></div>` : ''}
   <button class="bt" data-a="addBox" ${f.src === 'QR' || f.src === '기업' && f.cat || f.kind ? '' : 'disabled'}>이 박스 넣기</button></div>`;
   let more = '';
@@ -648,7 +703,7 @@ async function undo(id, btn) {
 }
 
 function render() {
-  if (!D) return; shell(); tests(); if (S.tab === 'today') { todo(); tiles(); days(); mix(); tables(); subs(); } if (S.tab === 'plan') plan(); if (S.tab === 'find') find(); if (S.tab === 'log') logPage(); if (!ED) dialog();
+  if (!D) return; shell(); tests(); if (S.tab === 'today') { todo(); tiles(); classes(); days(); mix(); tables(); subs(); } if (S.tab === 'plan') plan(); if (S.tab === 'find') find(); if (S.tab === 'log') logPage(); if (!ED) dialog();
   const n = new Date(D.now); document.getElementById('upd').textContent = `${md(TODAY)}(${WD[TODAY.getDay()]}) ${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')} 기준`;
 }
 async function refresh() {
@@ -675,7 +730,7 @@ const ACT = {
   clear() { put({ cat: '', season: '', kind: '', pq: '' }); boxes(); },
   todo(b) { const v = b.dataset.v; if (v === 'plan') { nav({ tab: 'plan', cat: '', season: '', kind: '', pq: '', sr: '', zs: [...ZS] }, true); return boxes(); } S.sub = v; subs(); },
   mx(b) { const p = { cat: b.dataset.c, season: b.dataset.s, kind: '' }; if (S.tab === 'find') return put(p); nav({ ...p, tab: 'plan', zs: ZS.filter(z => S.wh === '전체' || z.startsWith(S.wh)), sr: '', pq: '' }, true); boxes(); },
-  more() { MORE = true; render(); }, lmore() { LMORE = true; logPage(); }, csv,
+  more() { MORE = true; render(); }, lmore() { LMORE = true; logPage(); }, csv, xlsx,
   row(b) { if (ED && ED.busy) return; ED = null; put({ row: b.dataset.v, cell: null }); }, close: shut,
   cell(b) { if (ED && ED.busy) return; ED = null; put({ cell: b.dataset.v }); if (!LOG) loadLog().then(() => { if (!ED) put1(); }); $('det').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
   goCell(b) { openRow(cellOf(b.dataset.v), b.dataset.v); },
@@ -685,13 +740,13 @@ const ACT = {
   ed(b) { startEd(b.dataset.v); }, edNo() { ED = null; put1(); }, edSave,
   st(b) { const i = ED.items[b.dataset.v], hi = ED.type === 'fix' ? 99 : i.n0; i.n = Math.max(0, Math.min(hi, i.n + +b.dataset.d)); put1(); },
   tog(b) { const i = ED.items[b.dataset.v]; i.n = i.n ? 0 : i.n0; put1(); },
-  f(b) { const f = ED.f, { k, v } = b.dataset; f[k] = f[k] === v && k !== 'src' ? '' : v; if (k === 'src') f.cat = ''; if (k !== 'kind') f.kind = ''; if (k === 'cat' || k === 'src') f.season = ''; put1(); },
+  f(b) { const f = ED.f, { k, v } = b.dataset; f[k] = f[k] === v && k !== 'src' ? '' : v; if (k === 'src') f.cat = ''; if (k !== 'kind') f.kind = ''; if (k !== 'cl') f.cl = ''; if (k === 'cat' || k === 'src') f.season = ''; put1(); },
   fn(b) { ED.f.n = Math.max(1, Math.min(6, ED.f.n + +b.dataset.d)); put1(); },
   addBox() { const f = ED.f, d = ymd(new Date()), num = v => Math.floor(+String(v).replace(/[,\s]/g, '')) || null, bad = m => { ED.err = m; put1(); }; let g;
     if (f.src === 'QR') { const m = /^\s*G?\s*(\d{1,7})\s*$/i.exec(f.q); if (!m || !+m[1]) return bad('QR 번호를 확인해 주세요 (예: G0000012)'); const q = 'G' + m[1].padStart(7, '0'); if (ED.add.some(a => a.q === q)) return bad('이미 넣은 번호예요'); g = { q, o: '개인', s: '', k: '', d, n: 1 }; }
-    else if (f.src === '기업') { const bx = num(f.bx), qt = num(f.qt); if (!bx && !qt) return bad('박스 수나 수량 중 하나는 적어 주세요'); g = { q: null, o: '기업', s: '기업', k: '종이박스', c: f.cat, kd: f.kd.trim(), co: f.co.trim(), x: f.x, d, bx, qt, n: 1 }; }
+    else if (f.src === '기업') { const bx = num(f.bx), qt = num(f.qt); if (W.grp && f.cat === '비의류' && !f.cl) return bad('비의류는 분류를 골라 주세요 (잡화, 생활, 문화…)'); if (!bx && !qt) return bad('박스 수나 수량 중 하나는 적어 주세요'); g = { q: null, o: '기업', s: '기업', k: '종이박스', c: f.cat === '의류' ? '의류' : '비의류', ...(W.grp ? { g: f.cat === '비의류' ? f.cl : f.cat } : {}), kd: f.kd.trim(), co: f.co.trim(), x: f.x, d, bx, qt, n: 1 }; }
     else g = { q: null, o: '개인', s: f.season, k: f.kind, co: '', x: '', d, n: f.n };
-    ED.add.push(g); ED.err = ''; ED.f = { src: f.src, cat: '', season: '', kind: '', n: 1, co: '', kd: '', bx: '', qt: '', x: '', q: '' }; put1(); },
+    ED.add.push(g); ED.err = ''; ED.f = { src: f.src, cl: '', cat: '', season: '', kind: '', n: 1, co: '', kd: '', bx: '', qt: '', x: '', q: '' }; put1(); },
   delAdd(b) { ED.add.splice(b.dataset.v, 1); put1(); }, dest(b) { ED.dest = b.dataset.v; ED.err = ''; put1(); }, why(b) { ED.reason = b.dataset.v; ED.why = ''; ED.err = ''; put1(); }
 };
 document.addEventListener('click', e => {
