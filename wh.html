@@ -54,7 +54,7 @@ input,select{font:inherit;font-size:20px;padding:12px;border:2px solid var(--lin
 .lot{flex:none;display:flex;align-items:center;gap:8px;background:var(--pbox);color:#fff;border-radius:12px;padding:6px 6px 6px 12px;font-weight:700;font-size:17px;line-height:1.2}.lot span{flex:1}.lot .btn{color:var(--ink);min-height:40px;padding:0 12px}.lot small{font-size:13px;padding-right:6px}
 .line.lotln{flex-wrap:wrap}.line.lotln .l{flex:1 1 0}.lotln label{flex:1;white-space:nowrap;display:flex;align-items:center;gap:6px;font-weight:700}.lotln input{padding:8px 10px;text-align:right}
 .sheet .row>.btn.sm:first-child{flex:none}.sheet .row>.btn{padding-inline:10px;white-space:nowrap}
-.btn small{display:block;font-size:14px;font-weight:700;line-height:1.1}.btn.pri:has(small){line-height:1.15;flex:1.35}.lf{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}.lf label,.fa>label{display:block;font-weight:700;font-size:15px;min-width:0}.lf input,.lf select,.fa select{display:block;width:100%;min-width:0;box-sizing:border-box;text-align:left!important;padding:7px 10px;font-size:18px;height:42px}.lf select,.fa select{padding-top:0;padding-bottom:0;line-height:1.2}.lf input:disabled,.lf select:disabled{opacity:.45}.fa{display:flex;flex-direction:column;gap:7px}.why{margin-top:6px;flex-wrap:nowrap!important}.why button{flex:1;padding:0 4px;min-height:44px;white-space:nowrap}.fl{flex:1;font-weight:700;font-size:16px}.big2 button{flex:1}
+.btn small{display:block;font-size:14px;font-weight:700;line-height:1.1}.btn.pri:has(small){line-height:1.15;flex:1.35}.lf{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}.l6{grid-template-columns:repeat(6,minmax(0,1fr))}.l6 label{grid-column:span 3}.l6 label:nth-child(3),.l6 label:nth-child(4),.l6 label:nth-child(5){grid-column:span 2}.l6 label:nth-child(3) select,.l6 label:nth-child(4) input,.l6 label:nth-child(5) input{padding-left:7px;padding-right:4px}.l6 input::placeholder{font-size:16px;letter-spacing:-.6px}.lf label,.fa>label{display:block;font-weight:700;font-size:15px;min-width:0}.lf input,.lf select,.fa select{display:block;width:100%;min-width:0;box-sizing:border-box;text-align:left!important;padding:7px 10px;font-size:18px;height:42px}.lf select,.fa select{padding-top:0;padding-bottom:0;line-height:1.2}.lf input:disabled,.lf select:disabled{opacity:.45}.fa{display:flex;flex-direction:column;gap:7px}.why{margin-top:6px;flex-wrap:nowrap!important}.why button{flex:1;padding:0 4px;min-height:44px;white-space:nowrap}.fl{flex:1;font-weight:700;font-size:16px}.big2 button{flex:1}
 /* map */
 .map{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
 /* 도면: 회색은 길, 테두리 한 덩어리가 맞붙은 렉. 노랑은 빈자리 있음, 파랑은 꽉 참, 녹색은 내가 고른 것 */
@@ -130,7 +130,7 @@ input,select{font:inherit;font-size:20px;padding:12px;border:2px solid var(--lin
 .line .l small{display:block;color:var(--mute);font-weight:600;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:50px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:18px}
-.c4,.c3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4 button,.c3 button,.palette .c4 button,.palette .c3 button{padding:0 4px;white-space:nowrap}.chips button:disabled{opacity:.45}.chips p{grid-column:1/-1;margin:0;min-height:50px;border:2px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-weight:700;font-size:16px}
+.c5{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.35fr);gap:5px}.c5 button{padding:0 2px;white-space:nowrap}.c4,.c3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4 button,.c3 button,.palette .c4 button,.palette .c3 button{padding:0 4px;white-space:nowrap}.chips button:disabled{opacity:.45}.chips p{grid-column:1/-1;margin:0;min-height:50px;border:2px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-weight:700;font-size:16px}
 .big2 button{padding:0 4px!important;white-space:nowrap;letter-spacing:-.5px}.chips button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .dest{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .dest button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700}
@@ -160,7 +160,7 @@ p{margin:0}.top .btn.sm{min-height:42px;font-size:16px;padding:0 10px;white-spac
 @media(max-height:760px){#app{padding:6px 10px 8px;gap:7px}.top{min-height:42px}.back{min-height:42px}.guide{padding:6px 10px;font-size:18px}.map{gap:6px;padding:8px}
 .btn{min-height:52px}.btn.sm,.lnk{min-height:44px}.card{padding:8px 12px}.line{padding:5px 0}.stp button{width:48px;height:48px}.box .o{font-size:32px}.box.f{font-size:17px}.warn{padding:8px 12px}
 .sheet.lt{gap:7px;padding-top:10px}.sheet.lt>.hint,.sheet.lt>h3{display:none}.sheet.lt .chips button{min-height:42px}.sheet.lt input{padding:7px 12px}.palette{gap:5px;padding-top:0}.palette .chips{gap:5px;flex-wrap:nowrap}.palette .chips button{min-height:42px;flex:1 1 auto;padding:0 6px}}
-@media(max-height:640px){.s-fill:has(.lot) .pal{gap:5px;padding:5px;border-bottom-width:5px}.s-fill:has(.lot) .box{min-height:0;overflow:hidden;line-height:1.05}.s-fill:has(.lot) .box .o{font-size:24px;line-height:1}.s-fill:has(.lot) .box.f{font-size:14px}.s-fill:has(.lot) .box br{display:none}.s-fix .lf,.s-fixAll .lf{gap:2px 8px}.lf input,.lf select,.fa select{height:39px}.fa{gap:4px}.why{margin-top:3px}.why button{min-height:40px!important}.s-fix .lnk{min-height:36px}.cell.f{gap:0;font-size:14px;line-height:1}.place{padding:2px 12px;font-size:14px}.place b{font-size:23px}.guide{font-size:17px;line-height:1.25}.big button{min-height:112px}.two .btn{min-height:60px}.no_{width:21px;height:21px;font-size:11.5px;line-height:18px}.hz>b{font-size:18px}.hz span{font-size:15px}.hz span b,.vz span b{font-size:20px}.vz{padding:3px 0;gap:2px}.vz>b{font-size:15px}.vz span{font-size:15px;line-height:1.1}.lw .in{flex-basis:66px}.dg{flex-basis:74px;gap:2px}.wfl .hz>b{font-size:17px}.wfl .hz span b{font-size:17px}.chs b{font-size:21px;padding:3px 2px}.ask small{font-size:17px}.mini{flex:1 6 96px;max-height:112px;padding:4px}.s-rack .cell{min-height:51px;font-size:14px;gap:1px}.s-rack .cell .em{font-size:12.500px}.s-rack .rack:has(~.card){flex-shrink:0}.s-rack .rack:has(~.palette) .cell{min-height:38px}.s-rack .cell .n{font-size:11px}.dest button{min-height:46px}}
+@media(max-height:640px){.sheet.lt{gap:5px;padding-top:8px;padding-bottom:8px}.sheet.lt .chips{gap:5px}.sheet.lt .chips button{min-height:38px}.sheet.lt input{padding:5px 12px}.s-fill:has(.lot) .pal{gap:5px;padding:5px;border-bottom-width:5px}.s-fill:has(.lot) .box{min-height:0;overflow:hidden;line-height:1.05}.s-fill:has(.lot) .box .o{font-size:24px;line-height:1}.s-fill:has(.lot) .box.f{font-size:14px}.s-fill:has(.lot) .box br{display:none}.s-fix .lf,.s-fixAll .lf{gap:2px 8px}.lf input,.lf select,.fa select{height:39px}.fa{gap:4px}.why{margin-top:3px}.why button{min-height:40px!important}.s-fix .lnk{min-height:36px}.cell.f{gap:0;font-size:14px;line-height:1}.place{padding:2px 12px;font-size:14px}.place b{font-size:23px}.guide{font-size:17px;line-height:1.25}.big button{min-height:112px}.two .btn{min-height:60px}.no_{width:21px;height:21px;font-size:11.5px;line-height:18px}.hz>b{font-size:18px}.hz span{font-size:15px}.hz span b,.vz span b{font-size:20px}.vz{padding:3px 0;gap:2px}.vz>b{font-size:15px}.vz span{font-size:15px;line-height:1.1}.lw .in{flex-basis:66px}.dg{flex-basis:74px;gap:2px}.wfl .hz>b{font-size:17px}.wfl .hz span b{font-size:17px}.chs b{font-size:21px;padding:3px 2px}.ask small{font-size:17px}.mini{flex:1 6 96px;max-height:112px;padding:4px}.s-rack .cell{min-height:51px;font-size:14px;gap:1px}.s-rack .cell .em{font-size:12.500px}.s-rack .rack:has(~.card){flex-shrink:0}.s-rack .rack:has(~.palette) .cell{min-height:38px}.s-rack .cell .n{font-size:11px}.dest button{min-height:46px}}
 .cell .n.more{font-size:15px;font-weight:800;opacity:1;color:#1d4ed8}.cell.sel .n.more{color:#fff}
 @media(min-width:375px){.wfl .hz span b{flex-basis:28px}.wfl{--rm:28px}.wfl .st>b{margin-left:4px;flex-basis:29px}.wfl .st span{font-size:14px;padding-right:1px}.wfl .st em{flex-basis:37px}.wfl .st span b{flex-basis:15px}.room svg{width:25px;height:25px}}@media(max-height:600px){.room{gap:2px}.room b{font-size:13px;letter-spacing:0}}
 @media(prefers-reduced-motion:no-preference){.box.next{animation:p 1.2s infinite}@keyframes p{50%{border-color:#93b4f5}}}
@@ -198,6 +198,8 @@ const solo=a=>a.filter(b=>!isLot(b)),lotsOf=a=>a.filter(isLot);
 const nf=n=>Number(n).toLocaleString('ko-KR');
 const whole=v=>{const n=parseInt(String(v??'').replace(/[^0-9]/g,''),10);return n>0?n:null};
 const cleanK=v=>String(v||'').replace(/[()|]/g,' ').trim();
+/* 기업기증 묶음의 계절: 저장 서버에는 적을 자리가 따로 없어서 종류(kd) 맨 앞에 붙여 적어요. 예: "봄 스텝밀". dash.html도 같은 규칙으로 읽어요 */
+const LSE=['봄','여름','가을','겨울','사계절'],kdCut=v=>{const m=/^(봄|여름|가을|겨울|사계절)(?: +(.*))?$/.exec(cleanK(v));return m?{se:m[1],kd:m[2]||''}:{se:'',kd:cleanK(v)}},kdJoin=(se,kd)=>[se,cleanK(kd)].filter(Boolean).join(' ');
 const lotAmt=(bx,qt)=>[bx?nf(bx)+'박스':'',qt?nf(qt)+'개':''].filter(Boolean).join(' ');
 const amount=a=>{const n=solo(a).length+lotsOf(a).reduce((s,b)=>s+(b.bx||0),0),q=lotsOf(a).reduce((s,b)=>s+(b.bx?0:b.qt||0),0);return [n?nf(n)+'박스':'',q?nf(q)+'개':''].filter(Boolean).join(' + ')||'0박스'};
 const kindsOf=(c,s)=>c=='의류'?(s=='겨울'?['의류혼합','외투']:['의류혼합']):KINDS[s].filter(k=>k!='의류혼합'&&k!='외투');
@@ -443,7 +445,7 @@ SCR.rack=()=>{
   const j=S.job,L=j.lot;
   bottom=`<div class="palette"><div class="chips">${['의류','비의류','기업'].map(c=>`<button class="${j.c==c?'on':''}" data-a="pC" data-v="${c}">${c}</button>`).join('')}</div>
   ${j.c!='기업'?`<div class="chips c4">${SEASONS.map(x=>`<button class="${j.s==x?'on':''}" data-a="pS" data-v="${x}">${x}</button>`).join('')}</div>${kindRow(j.c,j.s,j.k,'pK')}`
-  :`<div class="row"><input data-il="co" placeholder="업체 이름 (모르면 비워 두기)" value="${esc(L.co)}">${S.lots?`<select data-il="g" aria-label="분류">${W.GROUPS.map(x=>`<option ${L.g==x?'selected':''}>${x}</option>`).join('')}</select>`:''}</div>${S.lots?`<div class="row"><input data-il="bx" inputmode="numeric" placeholder="박스 수" value="${esc(L.bx)}"><input data-il="qt" inputmode="numeric" placeholder="수량" value="${esc(L.qt)}"></div>`:''}`}
+  :`<div class="row"><input data-il="co" placeholder="업체 이름 (모르면 비워 두기)" value="${esc(L.co)}">${S.lots?`<select data-il="g" aria-label="분류">${W.GROUPS.map(x=>`<option ${L.g==x?'selected':''}>${x}</option>`).join('')}</select>`:''}</div>${S.lots?`<div class="row"><select data-il="se" aria-label="계절"><option value="">계절</option>${LSE.map(x=>`<option ${L.se==x?'selected':''}>${x}</option>`).join('')}</select><input data-il="bx" inputmode="numeric" placeholder="박스 수" value="${esc(L.bx)}"><input data-il="qt" inputmode="numeric" placeholder="수량" value="${esc(L.qt)}"></div>`:''}`}
   <button class="btn pri" data-a="initSave">${k}칸 저장 · 나머지 ${tot-k}칸은 빈칸</button></div>`}
  const flip=back?`<button class="btn sm" data-a="flip">${back}열 보기</button>`:'';
  const pg=ps.length>1?`<button class="btn sm" data-a="page">${v.p?'앞쪽':'뒤쪽'} ${pad2(ps[v.p?0:1][0])}–${pad2(ps[v.p?0:1][1])}</button>`:'';
@@ -531,16 +533,22 @@ function moveNeedQR(){const j=S.job,src=boxes(j.src);if(j.n>=src.length)return 0
 
 /* 수정하기: 시트의 구분 이름은 예전 그대로 '박스 수 고치기' */
 const typeT=t=>t=='박스 수 고치기'?'수정':t;
-const lotForm=(x,at,none,ph,qr)=>`<div class="lf"><label>기업명<input ${at('co')} placeholder="${esc(ph.co)}" value="${esc(x.co)}" autocomplete="off"></label><label>종류<input ${at('kd')} placeholder="${esc(ph.kd)}" value="${esc(x.kd)}" autocomplete="off"></label>${qr?'':`<label>박스 수<input ${at('bx')} inputmode="numeric" placeholder="${esc(ph.bx)}" value="${esc(x.bx||'')}"></label>`}<label>수량(개)<input ${at('qt')} inputmode="numeric" placeholder="${esc(ph.qt)}" value="${esc(x.qt||'')}"></label><label>분류<select ${at('g')}>${none?`<option value="">${esc(none)}</option>`:''}${(qr=='의류'?['의류']:qr?W.GROUPS.slice(1):W.GROUPS).map(g=>`<option ${x.g==g?'selected':''}>${g}</option>`).join('')}</select></label><label>유통기한<input ${at('x')} type="date" value="${esc(x.x)}"></label></div>`;
+const lotForm=(x,at,none,ph,qr)=>{
+ const co=`<label>기업명<input ${at('co')} placeholder="${esc(ph.co)}" value="${esc(x.co)}" autocomplete="off"></label>`,kd=`<label>종류<input ${at('kd')} maxlength="36" placeholder="${esc(ph.kd)}" value="${esc(x.kd)}" autocomplete="off"></label>`,
+ num=(f,t)=>`<label>${t}<input ${at(f)} inputmode="numeric" placeholder="${esc(ph[f])}" value="${esc(x[f]||'')}"></label>`,
+ g=`<label>분류<select ${at('g')}>${none?`<option value="">${esc(none)}</option>`:''}${(qr=='의류'?['의류']:qr?W.GROUPS.slice(1):W.GROUPS).map(g=>`<option ${x.g==g?'selected':''}>${g}</option>`).join('')}</select></label>`,
+ se=`<label>계절<select ${at('se')}><option value="">${esc(ph.se||'없음')}</option>${LSE.map(v=>`<option ${x.se==v?'selected':''}>${v}</option>`).join('')}</select></label>`,
+ d=`<label>유통기한<input ${at('x')} type="date" value="${esc(x.x)}"></label>`;
+ return `<div class="lf${qr?'':' l6'}">${qr?co+kd+num('qt','수량(개)')+g+d:co+kd+se+num('bx','박스 수')+num('qt','수량(개)')+g+d}</div>`};
 const isCQ=b=>!!S.qfix&&!!b.q&&b.o=='기업',sideQ=b=>b.k=='의류혼합'||b.k=='외투'?'의류':'비의류';
 const whyHTML=r=>`<div class="card"><b>왜 고치나요?</b><div class="chips why">${REASONS.map(x=>`<button class="${r==x?'on':''}" data-a="fxR" data-v="${x}">${x}</button>`).join('')}</div></div>`;
 SCR.fixAll=()=>{
- const j=S.job,t=j.T[j.i],B=j.b,v=S.view,now=(f,z)=>{const u=uniq(t.bs.map(b=>f=='g'?t.qr?W.grp(b):lotC(b):b[f]||''));return u.length>1?'칸마다 달라요':u[0]?`지금 ${typeof u[0]=='number'?nf(u[0]):u[0]}`:z};
+ const j=S.job,t=j.T[j.i],B=j.b,v=S.view,now=(f,z)=>{const u=uniq(t.bs.map(b=>f=='g'?t.qr?W.grp(b):lotC(b):f=='kd'&&!t.qr?kdCut(b.kd).kd:b[f]||''));return u.length>1?(f=='bx'||f=='qt'?'서로 달라요':'칸마다 달라요'):u[0]?`지금 ${typeof u[0]=='number'?nf(u[0]):u[0]}`:z};
  return `${topbar('수정하기',`${WH[v.wh].name} ${v.r}열 · ${j.cells.length}칸을 한꺼번에`,'back')}
  <div class="card fa"><label>수정할 물건<select data-ft="1">${j.T.map((x,i)=>`<option value="${i}" ${i==j.i?'selected':''}>${esc(x.k)} (${x.cs.size}칸)</option>`).join('')}</select></label>
  ${B?`<div class="chips big2">${CC.map(x=>`<button class="${B.c==x?'on':''}" data-a="faC" data-v="${x}">${x}</button>`).join('')}</div><div class="chips c4">${SEASONS.map(x=>`<button class="${B.s==x?'on':''}" data-a="faS" data-v="${x}">${x}</button>`).join('')}</div>${kindRow(B.c,B.s,B.k,'faK')}
  <div class="line"><div class="l">칸마다 박스 수<small>${B.n?'모든 칸이 같아져요':'지금 그대로'}</small></div><div class="stp"><button data-a="faN" data-v="-1">−</button><b>${B.n||'·'}</b><button data-a="faN" data-v="1">+</button></div></div>`
- :`${lotForm(j.f,f=>`data-fa="${f}"`,now('g','그대로'),{co:now('co','모름'),kd:now('kd','없음'),bx:now('bx','모름'),qt:now('qt','모름')},t.qr)}<p class="hint" style="margin:0;font-size:15px;white-space:nowrap;letter-spacing:-.4px">적은 것만 바뀌어요 · 수는 0을 적으면 지움</p>`}</div>
+ :`${lotForm(j.f,f=>`data-fa="${f}"`,now('g','그대로'),{co:now('co','모름'),kd:now('kd','없음'),se:'그대로',bx:now('bx','모름'),qt:now('qt','모름')},t.qr)}<p class="hint" style="margin:0;font-size:15px;white-space:nowrap;letter-spacing:-.4px">적은 것만 바뀌어요 · 수는 0을 적으면 지움</p>`}</div>
  ${whyHTML(j.reason)}
  <div class="grow"></div>
  <button class="btn pri" data-a="fixAllOk" ${j.reason?'':'disabled'}>${j.reason?`${t.cs.size}칸 수정`:'이유를 골라 주세요'}</button>`;
@@ -602,9 +610,10 @@ function drawSheet(){
  if(s.kind=='lot'){const n=S.job.list.length,bx=whole(s.bx),qt=whole(s.qt);
   h=`<div class="where">${esc(placeT(cur().cell))} 입고</div><h3>기업 기증</h3>
   <div class="chips big2">${CC.map(x=>`<button class="${s.c==x?'on':''}" data-a="ltC" data-v="${x}">${x}</button>`).join('')}</div>
+  <div class="chips c5">${LSE.map(x=>`<button class="${s.se==x?'on':''}" data-a="ltS" data-v="${x}">${x}</button>`).join('')}</div>
   ${grpRow(s.c,s.g,'ltG')}
   <input data-lt="co" placeholder="기업명 (모르면 비워 두기)" value="${esc(s.co)}" autocomplete="off">
-  <div class="row"><label class="fl">종류 (있으면)<input data-lt="kd" placeholder="예: 양말" value="${esc(s.kd)}" autocomplete="off"></label><label class="fl">유통기한 (있으면)<input data-lt="x" type="date" value="${esc(s.x)}"></label></div>
+  <div class="row"><label class="fl">종류 (있으면)<input data-lt="kd" maxlength="36" placeholder="예: 양말" value="${esc(s.kd)}" autocomplete="off"></label><label class="fl">유통기한 (있으면)<input data-lt="x" type="date" value="${esc(s.x)}"></label></div>
   <div class="row"><label class="fl">박스 수<input data-lt="bx" inputmode="numeric" placeholder="모름" value="${esc(s.bx)}"></label><label class="fl">수량(개)<input data-lt="qt" inputmode="numeric" placeholder="모름" value="${esc(s.qt)}"></label></div>
   <p class="hint" style="margin:0;text-align:left">박스 수와 수량은 아는 것만 적어요</p>
   <div class="row"><button class="btn sm" data-a="x">닫기</button>${n>1?`<button class="btn" data-a="ltOk" data-v="one">이 칸만</button><button class="btn pri" data-a="ltOk" data-v="all">전체 입력<small id="ltSum">${ltSum(s)}</small></button>`:'<button class="btn pri" data-a="ltOk" data-v="one">넣기</button>'}</div>`}
@@ -625,7 +634,7 @@ function drawSheet(){
 
 /* ---------- 동작 ---------- */
 function startRack(r,p=0){S.view={wh:S.wh,r,p:+p||0};S.sel=[];
- if(S.mode=='init'){const {from,to,W}=viewCells(),cells={};for(let q=from;q<=to;q++)for(let t=1;t<=W.tiers;t++)cells[full(S.wh,code(r,q,t))]=1;S.job={cells,draft:{},c:'의류',s:'겨울',k:'의류혼합',lot:{co:'',g:'의류',bx:'',qt:''}}}
+ if(S.mode=='init'){const {from,to,W}=viewCells(),cells={};for(let q=from;q<=to;q++)for(let t=1;t<=W.tiers;t++)cells[full(S.wh,code(r,q,t))]=1;S.job={cells,draft:{},c:'의류',s:'겨울',k:'의류혼합',lot:{co:'',se:'',g:'의류',bx:'',qt:''}}}
  if(S.mode=='out')S.job={dest:''};
  go('rack');}
 const POS=['왼쪽 1단','오른쪽 1단','왼쪽 2단','오른쪽 2단','왼쪽 3단','오른쪽 3단'];
@@ -660,15 +669,17 @@ const A={
  nlK(v){sheetState.k=v;drawSheet()},
  nlN(v){const s=sheetState;s.n=Math.max(1,Math.min(s.left,s.n+ +v));drawSheet()},
  nlOk(v){const s=sheetState;if(s.chg>=0){const x=S.job.groups[s.chg];x.to=nameOf(s)==x.label?null:{s:s.s,k:s.k};closeSheet();render();return}if(s.fix){const k=nameOf(s),g=S.job.groups.find(x=>x.label==k);if(g)g.n=Math.min(CAP,g.n+s.n);else S.job.groups.push({label:k,orig:0,n:s.n,bs:[{q:null,s:s.s,k:s.k,o:'개인'}]});closeSheet();render();return}const L=v=='all'?S.job.list:[cur()],no=L.find(j=>room(j)<s.n);if(no){beep(false);toast(`${place(no.cell).p}번 ${place(no.cell).t}단에는 ${room(no)}박스만 더 들어가요`,1);return}L.forEach(j=>{for(let i=s.n;i>0;i--)j.add.push({q:null,s:s.s,k:s.k,o:'개인'})});closeSheet();beep(true);render()},
- corp(){if(S.lots){openSheet('lot',{co:'',c:'의류',g:'',kd:'',bx:'',qt:'',x:''});return}const left=room(cur());openSheet('corp',{left,n:left})},
+ corp(){if(S.lots){openSheet('lot',{co:'',c:'의류',se:'',g:'',kd:'',bx:'',qt:'',x:''});return}const left=room(cur());openSheet('corp',{left,n:left})},
  coN(v){const s=sheetState,co=document.getElementById('co').value,x=document.getElementById('coX').value;s.n=Math.max(1,Math.min(s.left,s.n+ +v));drawSheet();document.getElementById('co').value=co;document.getElementById('coX').value=x},
  coOk(){const s=sheetState,co=document.getElementById('co').value.trim(),x=document.getElementById('coX').value;for(let i=0;i<s.n;i++)cur().add.push({q:null,s:'기업',k:'기업기증',o:'기업',co,x});closeSheet();beep(true);render()},
  ltC(v){sheetState.c=v;drawSheet()},
+ ltS(v){sheetState.se=v;drawSheet()},
  ltG(v){sheetState.g=v;drawSheet()},
  ltOk(v){const s=sheetState,bx=whole(s.bx),qt=whole(s.qt),L=v=='all'?S.job.list:[cur()],n=L.length;
   if(!bx&&!qt){beep(false);toast('박스 수나 수량 중 하나는 적어 주세요',1);return}
+  if(!s.se){beep(false);toast('계절을 골라 주세요',1);return}
   if(s.c=='비의류'&&!s.g){beep(false);toast('분류를 골라 주세요',1);return}
-  const lot={q:null,o:'기업',s:'기업',k:LOT,...lotKey(s.c,s.g),kd:cleanK(s.kd),co:s.co.trim(),x:s.x,bx,qt},same=b=>isLot(b)&&['c','g','kd','co','x'].every(f=>b[f]==lot[f]);
+  const lot={q:null,o:'기업',s:'기업',k:LOT,...lotKey(s.c,s.g),kd:kdJoin(s.se,s.kd),co:s.co.trim(),x:s.x,bx,qt},same=b=>isLot(b)&&['c','g','kd','co','x'].every(f=>b[f]==lot[f]);
   L.forEach(j=>{const i=v=='all'?j.add.findIndex(same):-1;i<0?j.add.push({...lot}):j.add[i]={...lot}}); // 전체 입력을 두 번 눌러도 두 배가 되지 않게
   closeSheet();beep(true);render();if(v=='all')toast(`${n}칸에 똑같이 넣었어요`)},
  saveIn(){const no=S.job.list.flatMap(j=>j.add).filter(needG);if(no.length){openSheet('qrg',{n:no.length});return}
@@ -710,7 +721,7 @@ const A={
  saveFix(){const j=S.job,gone=new Set(j.qr.filter(x=>x.gone).map(x=>x.b)),more=[],old=boxes(j.cell);
   j.groups.forEach(x=>{x.bs.slice(x.orig?x.n:0).forEach(b=>gone.add(b));for(let i=x.orig;i<x.n;i++)more.push({...x.bs[0],...x.to,d:x.orig?x.bs[0].d||'':''})});
   if(j.lots.some(x=>!x.gone&&!x.bx&&!x.qt)){beep(false);toast('박스 수나 수량 중 하나는 적어 주세요',1);return}
-  const arr=[...old.filter(b=>!gone.has(b)).map(b=>{const g=j.groups.find(x=>x.to&&x.bs.includes(b));if(g)return{...b,...g.to};const y=j.qr.find(x=>x.to&&x.b==b);if(y)return{...b,...y.to};const x=j.lots.find(x=>x.b==b);return !x?b:x.gone?null:{...b,co:x.co.trim(),kd:cleanK(x.kd),x:x.x,...(x.g?lotKey(x.g=='의류'?'의류':'비의류',x.g):{}),bx:x.bx,qt:x.qt}}).filter(Boolean),...more];
+  const arr=[...old.filter(b=>!gone.has(b)).map(b=>{const g=j.groups.find(x=>x.to&&x.bs.includes(b));if(g)return{...b,...g.to};const y=j.qr.find(x=>x.to&&x.b==b);if(y)return{...b,...y.to};const x=j.lots.find(x=>x.b==b);return !x?b:x.gone?null:{...b,co:x.co.trim(),kd:kdJoin(x.se,x.kd),x:x.x,...(x.g?lotKey(x.g=='의류'?'의류':'비의류',x.g):{}),bx:x.bx,qt:x.qt}}).filter(Boolean),...more];
   if(fsig(arr)==fsig(old)){beep(false);toast('바뀐 것이 없어요',1);return}
   commit('fix',{[j.cell]:arr},`${j.cell} · ${j.lots.length||j.groups.some(x=>x.to)||j.qr.some(x=>x.to)?`${summary(old)} → ${summary(arr)}`:`${old.length}박스 → ${arr.length}박스`}`,{reason:j.reason})},
  pS(v){const j=S.job;j.s=v;j.k=kindsOf(j.c,v)[0];render()},
@@ -744,7 +755,7 @@ function tapCell(fc){
  if(S.mode=='init'){const j=S.job,d=j.draft[fc]||[];
   let next;
   if(j.c=='기업'&&S.lots){const L=j.lot,bx=whole(L.bx),qt=whole(L.qt);if(!d.length&&!bx&&!qt){beep(false);toast('박스 수나 수량을 먼저 적어 주세요',1);return}
-   next=[{q:null,o:'기업',s:'기업',k:LOT,...lotKey(L.g=='의류'?L.g:'비의류',L.g),kd:'',co:L.co.trim(),x:'',bx,qt}]}
+   next=[{q:null,o:'기업',s:'기업',k:LOT,...lotKey(L.g=='의류'?L.g:'비의류',L.g),kd:kdJoin(L.se,''),co:L.co.trim(),x:'',bx,qt}]}
   else next=Array.from({length:CAP},()=>j.c=='기업'?{q:null,s:'기업',k:'기업기증',o:'기업',co:j.lot.co.trim()}:{q:null,s:j.s,k:j.k,o:'개인'});
   if(d.length&&(sig(d)==sig(next)||j.c=='기업'&&!whole(j.lot.bx)&&!whole(j.lot.qt)))delete j.draft[fc];else j.draft[fc]=next;
   beep(true);render()}
@@ -756,7 +767,7 @@ function longCell(fc){
 }
 
 function openFix(fc){
- const arr=boxes(fc),groups={},qr=[],lots=[];arr.forEach(b=>{if(isLot(b)){lots.push({b,co:b.co||'',kd:b.kd||'',x:b.x||'',g:b.c=='의류'?'의류':b.g||'',bx:b.bx,qt:b.qt,gone:false});return}if(b.q){qr.push({b,gone:false});return}const k=b.o=='기업'?'기업기증'+(b.co?`(${b.co})`:''):nameOf(b);(groups[k]=groups[k]||{label:k,orig:0,n:0,bs:[]}).orig++;groups[k].n++;groups[k].bs.push(b)});
+ const arr=boxes(fc),groups={},qr=[],lots=[];arr.forEach(b=>{if(isLot(b)){lots.push({b,co:b.co||'',...kdCut(b.kd),x:b.x||'',g:b.c=='의류'?'의류':b.g||'',bx:b.bx,qt:b.qt,gone:false});return}if(b.q){qr.push({b,gone:false});return}const k=b.o=='기업'?'기업기증'+(b.co?`(${b.co})`:''):nameOf(b);(groups[k]=groups[k]||{label:k,orig:0,n:0,bs:[]}).orig++;groups[k].n++;groups[k].bs.push(b)});
   S.job={cell:fc,groups:Object.values(groups),qr,lots,reason:''};go('fix')}
 /* 여러 칸 한꺼번에: 고른 칸에 있는 물건 가운데 하나(또는 기업 물건 모두)를 골라, 새로 적은 것만 바꿔요 */
 const lotT=b=>summary([{...b,bx:0,qt:0}]).trim(),fsig=a=>sig(a)+'#'+a.map(b=>[b.q,b.g,b.kd,b.qt].join('/')).sort().join();
@@ -765,20 +776,20 @@ function openFixAll(cells){
  const T=Object.values(m),L=T.filter(t=>t.lot&&!t.qr);if(!T.length){beep(false);toast('QR 박스는 한 칸씩 골라 주세요',1);return}
  if(L.length>1)T.unshift({k:'기업 물건 모두',lot:true,bs:L.flatMap(t=>t.bs),cs:new Set(L.flatMap(t=>[...t.cs]))});
  S.job={cells,T,reason:''};fixPick(0);go('fixAll')}
-function fixPick(i){const j=S.job,t=j.T[i],b=t.bs[0];j.i=i;j.f={co:'',kd:'',g:'',x:'',bx:'',qt:''};j.b=t.lot?null:{c:cat(b),s:b.s,k:b.k,n:0}}
+function fixPick(i){const j=S.job,t=j.T[i],b=t.bs[0];j.i=i;j.f={co:'',kd:'',se:'',g:'',x:'',bx:'',qt:''};j.b=t.lot?null:{c:cat(b),s:b.s,k:b.k,n:0}}
 /* 고친 뒤의 칸들. 문제가 있으면 글자를 돌려줘요 */
 function fixAfter(){
  const {T,i,f,b:B}=S.job,t=T[i],after={};
  for(const c of t.cs){const old=boxes(c),mine=old.filter(b=>t.bs.includes(b));let arr;
   if(t.lot){if(!t.qr&&(f.bx||f.qt)&&mine.length>1)return'한 칸에 물건이 둘 이상 있어요. 수정할 물건을 하나만 골라 주세요';
-   arr=old.map(b=>{if(!mine.includes(b))return b;const n={...b};if(f.co.trim())n.co=f.co.trim();if(cleanK(f.kd))n.kd=cleanK(f.kd);if(t.qr){if(f.g&&t.qr!='의류')n.g=f.g}else if(f.g)Object.assign(n,lotKey(f.g=='의류'?'의류':'비의류',f.g));if(f.x)n.x=f.x;if(f.bx&&!t.qr)n.bx=whole(f.bx);if(f.qt)n.qt=whole(f.qt);return n});
+   arr=old.map(b=>{if(!mine.includes(b))return b;const n={...b};if(f.co.trim())n.co=f.co.trim();if(t.qr){if(cleanK(f.kd))n.kd=cleanK(f.kd)}else if(f.se||cleanK(f.kd)){const o=kdCut(b.kd);n.kd=kdJoin(f.se||o.se,f.kd||o.kd)}if(t.qr){if(f.g&&t.qr!='의류')n.g=f.g}else if(f.g)Object.assign(n,lotKey(f.g=='의류'?'의류':'비의류',f.g));if(f.x)n.x=f.x;if(f.bx&&!t.qr)n.bx=whole(f.bx);if(f.qt)n.qt=whole(f.qt);return n});
    if(arr.some(b=>isLot(b)&&!b.bx&&!b.qt))return'박스 수와 수량을 둘 다 지울 수는 없어요'}
   else{const n=B.n||mine.length,made=Array.from({length:n},(_,k)=>({...(mine[k]||{...mine[0],d:''}),s:B.s,k:B.k}));arr=[...old.filter(b=>!mine.includes(b)),...made];
    if(solo(arr).length>CAP)return`${place(c).p}번 ${place(c).t}단은 ${CAP}박스가 넘어요`}
   if(fsig(arr)!=fsig(old))after[c]=arr}
  return Object.keys(after).length?after:'바뀐 것이 없어요'}
 const fixWhat=()=>{const {f,b,T,i}=S.job;if(b){const o=T[i].bs[0];return [b.s!=o.s||b.k!=o.k?`${b.s} ${longK(b.k)}`:'',b.n?`칸마다 ${b.n}박스`:''].filter(Boolean).join(', ')}
- const n=(v,u,z)=>v?whole(v)?`칸마다 ${nf(whole(v))}${u}`:z:'';return [f.co.trim()&&`기업명 ${f.co.trim()}`,cleanK(f.kd)&&`종류 ${cleanK(f.kd)}`,f.g&&`분류 ${f.g}`,f.x&&`유통기한 ${f.x}`,n(f.bx,'박스','박스 수 지움'),n(f.qt,'개','수량 지움')].filter(Boolean).join(', ')};
+ const n=(v,u,z)=>v?whole(v)?`칸마다 ${nf(whole(v))}${u}`:z:'';return [f.co.trim()&&`기업명 ${f.co.trim()}`,f.se&&`계절 ${f.se}`,cleanK(f.kd)&&`종류 ${cleanK(f.kd)}`,f.g&&`분류 ${f.g}`,f.x&&`유통기한 ${f.x}`,n(f.bx,'박스','박스 수 지움'),n(f.qt,'개','수량 지움')].filter(Boolean).join(', ')};
 
 /* 한 단계 뒤로: 화면의 ← 단추와 휴대폰 뒤로가기 키가 같이 써요 */
 function leave(force){
@@ -819,7 +830,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('input',ev=>{
  const t=ev.target,d=t.dataset,num=()=>{const v=t.value.replace(/[^0-9]/g,'');if(v!=t.value)t.value=v;return v};
  if(d.lt&&sheetState){sheetState[d.lt]=d.lt=='bx'||d.lt=='qt'?num():t.value;const o=document.getElementById('ltSum');if(o)o.textContent=ltSum(sheetState)}
- if(d.il&&S.job)S.job.lot[d.il]=d.il=='co'||d.il=='g'?t.value:num();
+ if(d.il&&S.job)S.job.lot[d.il]=d.il=='co'||d.il=='g'||d.il=='se'?t.value:num();
  if(d.lf){const[i,f]=d.lf.split('|');S.job.lots[i][f]=f=='bx'||f=='qt'?whole(num()):t.value}
  if(d.fa)S.job.f[d.fa]=d.fa=='bx'||d.fa=='qt'?num():t.value;
  if(d.ft){fixPick(+t.value);render()}
