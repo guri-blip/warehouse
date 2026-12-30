@@ -254,6 +254,8 @@ header .xl{min-height:44px;padding:4px 16px;font-size:17px;white-space:nowrap;fl
 .lf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:100%}.lf label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:var(--sub);min-width:0}.lf input,.lf select{width:100%;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:4px 10px;font-size:17px;font-weight:700;color:#1b2430;background:#fff;box-sizing:border-box}.lf input::placeholder{font-weight:500;color:#98a2ae}.lf span{white-space:nowrap;display:flex;align-items:center;gap:6px;font-size:16px;color:#1b2430}
 .cl.sl,.fr .cl.sl{background:#2f7d53!important;border:1.5px solid #2f7d53!important;color:#fff!important}.cl.sl .ssn{filter:brightness(3)}.loc .w.sl{font-size:16px;font-weight:600;line-height:1.5;flex:1 1 60%}.tot{margin:0;background:#e8f3ec;border-radius:10px;padding:10px 14px;font-size:17px}
 .xw button{flex:1 1 auto;white-space:nowrap;min-height:52px!important;font-size:17px}.xt{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end}.xn{word-break:keep-all}.xt b{line-height:48px;font-size:18px;white-space:nowrap}.xt[hidden]{display:none}.xt label{display:flex;flex-direction:column;gap:4px;font-weight:700;min-width:0}.xt input{width:100%;min-width:0;min-height:48px;font-size:17px;box-sizing:border-box}
+.ioh{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}.ioh h2{margin:0}#ioK{margin-left:auto}#ioD input{min-height:42px;font-size:16px;font-weight:700}.ios{margin:12px 0 8px;font-size:18px}.ios strong{display:inline-block;font-size:22px}.io{width:100%;font-size:16px}.io td{vertical-align:top;overflow-wrap:anywhere}.io td:first-child,.io td:last-child{white-space:nowrap}.io small,.io .m{display:block;font-size:15px}.io small{color:var(--sub)}.lk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#1f63b0;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.pill.fx1{background:#fdeadb;color:#9a4510}.pill.no{background:#eceef1;color:#4b5563}tr.un .pill{display:inline-block;text-decoration:none}tr.un .lk{color:inherit;text-decoration:line-through}.t4 [data-a]{cursor:pointer}.t4 .go{font-size:14px;color:#1f63b0}@media(max-width:699px){#ioK{margin-left:0}.ioh .chips{width:100%}.ioh .chips button{flex:1 1 auto;padding:4px 8px}.io td{min-height:0}.t4 .go{font-size:12px}}
+.clt b{display:block;line-height:1.35}.clt b+b{color:#1f5aa0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -265,13 +267,14 @@ header .xl{min-height:44px;padding:4px 16px;font-size:17px;white-space:nowrap;fl
 <div data-tab="plan"><div class="pg"><section class="card pk"><div><h2>찾기</h2><input id="pq" type="search" placeholder="QR 번호, 업체, A03" aria-label="도면에서 찾기"></div><div id="planF" style="display:contents"></div></section><section class="card big mp2" id="planB"></section></div></div>
 <div data-tab="today" hidden>
   <div class="t4" id="tiles"></div>
+  <section class="card" id="io"><div class="ioh"><h2>입출고 내역</h2><div class="chips" id="ioD"></div><div class="chips" id="ioK"></div></div><p class="ios" id="ioS"></p><div class="scroll" id="ioT"></div></section>
   <section class="card" id="cls"><div class="clh"><h2>분류별 재고 <span id="clU"></span></h2></div><div id="clT"></div><p class="d" id="clN"></p></section>
   <div class="g55"><section class="card"><h2>창고별 찬 비율</h2><div id="fillB"></div></section>
   <section class="card" id="mix"><h2>계절별 재고 <span style="font-size:14px;font-weight:500;color:var(--sub)">숫자를 누르면 도면에서 보여요</span></h2><div id="mixT"></div></section>
   <section class="card" id="todo"><h2 id="todoH"></h2><div class="td1" id="todoL"></div></section></div>
   <div class="g45"><section class="card" id="flow"><h2>최근 7일 <span style="font-size:14px;font-weight:500;color:var(--sub)">박스 수</span></h2><div class="days" id="days"></div></section>
   <section class="card"><div class="chips sb" id="subs"></div>
-      <div data-sub="recent" id="recent"><div class="scroll fx" id="recT"></div></div><div data-sub="dest" id="dest"><div id="destT"></div></div><div data-sub="corp" id="corp"><div class="scroll fx" id="corpT"></div></div><div data-sub="aging" id="aging"><div class="scroll fx" id="agingT"></div></div><div data-sub="expiry" id="expiry"><div class="scroll fx" id="expT"></div></div><div data-sub="ledger" id="ledger"><div class="scroll fx" id="ledT"></div></div></section></div>
+      <div data-sub="dest" id="dest"><div id="destT"></div></div><div data-sub="corp" id="corp"><div class="scroll fx" id="corpT"></div></div><div data-sub="aging" id="aging"><div class="scroll fx" id="agingT"></div></div><div data-sub="expiry" id="expiry"><div class="scroll fx" id="expT"></div></div><div data-sub="ledger" id="ledger"><div class="scroll fx" id="ledT"></div></div></section></div>
 </div>
 <div data-tab="find" hidden>
   <section class="card"><h2>재고 찾기</h2><p class="d">칸 번호(A03), QR 번호(G0000012), 업체 이름, 종류로 찾아요.</p><input id="q" type="search" placeholder="예: A열 · A03 · 외투 · G0000012 · 업체 이름" aria-label="찾을 말" style="width:100%;font-size:18px"></section>
@@ -312,7 +315,8 @@ const cellsUsed = wh => blockFill[wh].reduce((a, x) => a + x.c, 0);
 
 /* ---------- 계산 ---------- */
 const ZN = { 포천A: '포천 A동', 포천B: '포천 B동', 월문: '월문' }, ZS = Object.keys(ZN), zoneOf = c => c.split('-')[0];
-const S = { wh: '전체', tab: 'today', sub: 'recent', zs: [...ZS], sr: '', pq: '', row: null, cell: null, cat: '', season: '', kind: '', q: '' };
+document.addEventListener('change', e => { if (e.target.id === 'ioDate') { IO.date = e.target.value; IO.all = false; ioDraw(); } });
+const S = { wh: '전체', tab: 'today', sub: 'dest', zs: [...ZS], sr: '', pq: '', row: null, cell: null, cat: '', season: '', kind: '', q: '' };
 try { S.wh = localStorage.getItem('dash-wh') || '전체'; } catch (e) {}
 /* 칸 이름: 포천A-C03-1 → 포천 A동 C열 3번 1단. 글 안에 여러 칸이 이어지면 같은 열은 한 번만 (wh.html의 say2와 같게) */
 const at2 = c => { const m = /^(.+)-([A-Z]+)(\d+)-(\d)$/.exec(c || ''); return m ? `${ZN[m[1]] || m[1]} ${m[2]}열 ${+m[3]}번 ${m[4]}단` : c || ''; };
@@ -349,7 +353,7 @@ function todo() {
   $('todoL').innerHTML = out.length ? out.map(x => `<${x.go ? `button data-a="todo" data-v="${x.go}"` : 'div'} class="${x.lv}"><em>!</em><span>${esc(x.k)}</span><u>${esc(x.v)}${x.go ? ' ›' : ''}</u></${x.go ? 'button' : 'div'}>`).join('') : '<div class="ok"><em>✓</em><span>맞지 않는 곳이 없어요</span></div>';
 }
 function tiles() {
-  const mon = TODAY.getDay() === 1, y = ago(mon ? 2 : 1), yn = mon ? '토요일' : '어제', G = all(whs()).map(x => x.g), n = c => boxN(G.filter(g => okCat(g, c))), t = (k, v, c, s, u = '박스') => `<section class="card"><div class="k">${k}</div><div class="v ${c}">${nf(v)}<small>${u}</small></div><div class="s">${s}</div></section>`;
+  const mon = TODAY.getDay() === 1, y = ago(mon ? 2 : 1), yn = mon ? '토요일' : '어제', G = all(whs()).map(x => x.g), n = c => boxN(G.filter(g => okCat(g, c))), t = (k, v, c, s, u = '박스') => `<section class="card"${c === 'ci' || c === 'co' ? ` data-a="ioGo" data-v="${c === 'ci' ? 'in' : 'out'}" role="button" tabindex="0" title="누르면 내역을 보여요"` : ''}><div class="k">${k}${c === 'ci' || c === 'co' ? ' <span class="go">내역 ›</span>' : ''}</div><div class="v ${c}">${nf(v)}<small>${u}</small></div><div class="s">${s}</div></section>`;
   const A0 = agg(G), noB = !A0.b && A0.ub, inQ = d => EV.filter(e => e.type === '입고' && same(e.d, d) && whs().includes(e.wh)).reduce((a, e) => a + e.q, 0);
   $('tiles').innerHTML = t(S.wh === '전체' ? '전체 재고' : S.wh + ' 재고', noB ? A0.q : A0.b, '', noB ? `${nf(A0.ub)}묶음 · 박스 수는 안 적었어요` : `의류 ${nf(n('의류'))} · 비의류 ${nf(n('비의류'))}${A0.qo ? `<br>수량만 적은 것 ${nf(A0.qo)}개` : ''}`, noB ? '개' : '박스') + (!sumDay('입고', TODAY) && inQ(TODAY) ? t('오늘 입고', inQ(TODAY), 'ci', '박스 수는 안 적었어요', '개') : t('오늘 입고', sumDay('입고', TODAY), 'ci', `${yn} ${nf(sumDay('입고', y))}`)) + t('오늘 출고', sumDay('출고', TODAY), 'co', `${yn} ${nf(sumDay('출고', y))}`) + t('오늘 생산', prodOn(TODAY), 'cp', `${yn} ${nf(prodOn(y))} · 안 쓴 라벨 ${nf(LABEL_LEFT)}장`);
   const zs = ZS.filter(z => whs().includes(z.slice(0, 2))), K = Object.keys(D.inv), cap = z => z === '월문' ? CAP.월문 : blockFill.포천.filter(x => x.b[0] === z[2] + '동').reduce((a, x) => a + SL(x.b), 0), pc = (a, b) => Math.round(a / b * 100);
@@ -396,13 +400,39 @@ function days() {
   const max = Math.max(...rows.flatMap(r => [r.i, r.o, r.p]), 1), b = (c, n) => `<span class="bw ${c}"><i style="width:${n / max * 72}%"></i><b>${n}</b></span>`;
   $('days').innerHTML = '<div class="dr hd2"><span></span><span class="ci">입고</span><span class="co">출고</span><span class="cp">생산</span></div>' + rows.reverse().map(r => `<div class="dr"><span class="dt ${same(r.d, TODAY) ? 'today' : ''}">${same(r.d, TODAY) ? '오늘' : `${md(r.d)} ${WD[r.d.getDay()]}`}</span>${b('in', r.i)}${b('out', r.o)}${b('pp', r.p)}</div>`).join('');
 }
+/* 입출고 내역: 하루치를 한 줄씩. 합계는 시트의 입출고기록에서 온 값(EV), 줄의 내용은 저장할 때 적힌 글 */
+const IO = { d: 0, date: '', k: 'in', all: false }, IOK = { in: ['입고', ['입고']], out: ['출고', ['출고']], etc: ['수정·옮기기', ['박스 수 고치기', '자리 옮기기', '처음 재고 등록']] };
+const ioDay = () => IO.d === 2 ? IO.date ? at(IO.date) : null : ago(IO.d);
+/* 여러 칸을 짧게: 포천 A동 D열 1~10번 3단 */
+function cellsC(L) {
+  const G = {}; L.forEach(c => { const m = /^(.+)-([A-Z]+)(\d+)-(\d)$/.exec(c); if (m) (G[`${ZN[m[1]] || m[1]} ${m[2]}열|${m[4]}`] = G[`${ZN[m[1]] || m[1]} ${m[2]}열|${m[4]}`] || []).push(+m[3]); });
+  let was = ''; return Object.entries(G).map(([k, n]) => { const [h, t] = k.split('|'), R = []; n.sort((a, b) => a - b).forEach(p => { const l = R[R.length - 1]; if (l && l[1] === p - 1) l[1] = p; else R.push([p, p]); }); const o = `${h === was ? '' : h + ' '}${R.map(([a, b]) => a === b ? a : `${a}~${b}`).join(', ')}번 ${t}단`; was = h; return o; }).join(' · ');
+}
+/* 글에서 칸 이름을 떼고 물건만. 여러 칸이면 모두 합친 수도 */
+function ioWhat(e) {
+  const C = '(?:포천A|포천B|월문)-[A-Z]{1,2}\\d\\d-\\d', raw = String(e.text || ''); let t = raw.replace(new RegExp(`^${C}(?:(?:, | → )${C})*(?: 외 \\d+칸)? · `), '').replace(/ \((?:(?:포천A-|포천B-|월문-)?[A-Z]{1,2}\d\d-\d [^()]*)\)$/, '');
+  const each = /^칸마다 /.test(t), n = e.cells.length, sum = u => [...t.matchAll(new RegExp(`(?:^| )([\\d,]+)${u}`, 'g'))].reduce((a, m) => a + +m[1].replace(/,/g, ''), 0) * (each ? n : 1), b = sum('박스'), q = sum('개');
+  return [say(t), n > 1 && (e.type === '입고' || e.type === '출고') && raw.length < 500 && (b || q) ? `${n}칸 모두 ${[b ? nf(b) + '박스' : '', q ? nf(q) + '개' : ''].filter(Boolean).join(' / ')}` : ''];
+}
+function ioDraw() {
+  if (!$('ioD').contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') $('ioD').innerHTML = [['오늘', 0], ['어제', 1], ['날짜 고르기', 2]].map(([t, v]) => chip('ioD', v, t, IO.d === v)).join('') + (IO.d === 2 ? `<input type="date" id="ioDate" aria-label="날짜" max="${ymd(TODAY)}" value="${IO.date}">` : '');
+  const d = ioDay(), t0 = d ? +d : 0, src = LOG && D.log.length >= 300 ? [...D.log, ...LOG.filter(e => e.t < D.log[D.log.length - 1].t)] : D.log, old1 = src.length ? src[src.length - 1].t : 0;
+  if (!d) { $('ioK').innerHTML = $('ioT').innerHTML = ''; $('ioS').textContent = '날짜를 골라 주세요.'; return; }
+  if (D.log.length >= 300 && old1 > t0 && !LOG) { $('ioT').innerHTML = ''; $('ioS').textContent = '불러오는 중…'; loadLog().then(() => { if (LOG) ioDraw(); else $('ioS').textContent = '기록을 불러오지 못했어요. 다시 눌러 주세요.'; }); return; }
+  const A = src.filter(e => whs().includes(e.wh) && same(new Date(e.t), d)), of = k => A.filter(e => IOK[k][1].includes(e.type)), L = of(IO.k), live = L.filter(e => !e.undone), day = `${md(d)}(${WD[d.getDay()]})`;
+  $('ioK').innerHTML = Object.keys(IOK).map(k => chip('ioK', k, `${IOK[k][0]} ${nf(of(k).filter(e => !e.undone).length)}건`, IO.k === k)).join('');
+  const E = EV.filter(e => same(e.d, d) && whs().includes(e.wh)), sum = (ty, f) => E.filter(e => e.type === ty).reduce((a, e) => a + e[f], 0), ty = IOK[IO.k][0], b = sum(ty, 'b'), q = Math.abs(sum(ty, 'q')), fx = sum('조정', 'g'), some = live.some(e => !/기업/.test(e.text));
+  const known = E.length || +d >= Date.now() - 38 * DAY, amt1 = [b ? nf(b) + '박스' : '', q ? (some ? '약 ' : '') + nf(q) + '개' : ''].filter(Boolean).join(' / ');
+  $('ioS').innerHTML = IO.k === 'etc' ? `<b>${day}</b> ${nf(live.length)}건${known && fx ? ` · 수정해서 ${fx > 0 ? '늘어난' : '줄어든'} 박스 ${nf(Math.abs(fx))}` : ''}` : `<b>${day} ${ty}</b> ${nf(live.length)}건${known && amt1 ? ` · <strong>${amt1}</strong>` : ''}`;
+  if (LOG && LOG.length >= 2000 && old1 > t0) $('ioS').innerHTML += '<br>너무 오래된 날이라 일부만 보일 수 있어요.';
+  const fixed = e => IO.k === 'in' && !e.undone && src.some(x => x.t > e.t && !x.undone && x.type === '박스 수 고치기' && x.cells.some(c => e.cells.includes(c))), show = IO.all ? L : L.slice(0, innerWidth < 700 ? 5 : 10);
+  $('ioT').innerHTML = L.length ? `<table class="stack io"><thead><tr><th>시각</th>${IO.k === 'etc' ? '<th>구분</th>' : ''}<th>칸</th><th>물건</th>${IO.k === 'out' ? '<th>보낸 곳</th>' : ''}<th>누가</th></tr></thead><tbody>${show.map(e => { const [w, m] = ioWhat(e), h = new Date(e.t); return `<tr class="${e.undone ? 'un' : ''}"><td>${p2(h.getHours())}:${p2(h.getMinutes())}</td>${IO.k === 'etc' ? `<td>${esc(e.type === '박스 수 고치기' ? '수정' : e.type)}</td>` : ''}<td><button class="lk" data-a="goCell" data-v="${esc(e.cells[0])}">${esc(e.type === '자리 옮기기' ? e.cells.map(at2).join(' → ') : cellsC(e.cells))}</button></td><td>${esc(w)}${m ? `<b class="m">${esc(m)}</b>` : ''}${e.reason ? `<small>${esc(e.reason)}</small>` : ''}${fixed(e) ? '<span class="pill fx1">나중에 수정함</span>' : ''}</td>${IO.k === 'out' ? `<td>${esc(e.dest)}</td>` : ''}<td>${esc(e.who)}${e.undone ? ' <span class="pill no">취소됨</span>' : ''}</td></tr>`; }).join('')}</tbody></table>${L.length > show.length ? `<button class="bt" style="margin-top:12px" data-a="ioAll">나머지 ${nf(L.length - show.length)}건 더 보기</button>` : ''}` : `<p class="d">${IO.k === 'etc' ? '수정하거나 옮긴' : ty + '한'} 기록이 없어요.</p>`;
+}
 function tables() {
   const ag = AGING.filter(x => whs().includes(x.wh));
   document.getElementById('agingT').innerHTML = ag.length ? `<table class="stack"><thead><tr><th>칸</th><th>내용</th><th class="n">박스</th><th class="n">입고</th></tr></thead><tbody>${ag.map(x => `<tr><td><b>${esc(at2(x.at))}</b></td><td>${esc(x.name)}</td><td class="n">${x.b}</td><td class="n">${md(x.d)} · <b>${x.days}일</b></td></tr>`).join('')}</tbody></table>` : '<p class="d">없어요.</p>';
   const ex = EXP.filter(x => whs().includes(x.wh));
   document.getElementById('expT').innerHTML = ex.length ? `<table class="stack"><thead><tr><th>업체</th><th>칸</th><th class="n">박스</th><th class="n">유통기한</th></tr></thead><tbody>${ex.map(x => { const dd = Math.round((x.exp - TODAY) / DAY); return `<tr><td>${esc(x.co)}</td><td>${esc(at2(x.at))}</td><td class="n">${x.b}</td><td class="n ${dd < 0 ? 'late' : 'soon'}">${md(x.exp)} · ${dd < 0 ? `${-dd}일 지남` : `${dd}일 남음`}</td></tr>`; }).join('')}</tbody></table>` : '<p class="d">없어요.</p>';
-  const rec = REC.filter(e => whs().includes(e.wh)).slice(0, 10), hm = t => { const d = new Date(t); return `${same(d, TODAY) ? '오늘' : md(d)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  document.getElementById('recT').innerHTML = rec.length ? `<table class="stack"><thead><tr><th>언제</th><th>구분</th><th>내용</th><th>누가</th></tr></thead><tbody>${rec.map(e => `<tr><td>${hm(e.t)}</td><td><span class="pill ${e.type === '출고' ? 'out' : 'in'}">${esc(TN(e.type))}</span></td><td>${esc(say(e.text))}${e.dest ? ` → ${esc(e.dest)}` : ''}</td><td>${esc(e.who)}</td></tr>`).join('')}</tbody></table>` : '<p class="d">없어요.</p>';
   if (!D.stockQ) { // 저장 서버가 예전 것이면 박스로 세는 예전 표
   const rows = []; last7().reverse().forEach(d => whs().forEach(wh => { const f = e => e.wh === wh; const prev = stockAt(wh, new Date(d.getTime() - DAY));
     const i = EV.filter(e => e.type === '입고' && f(e) && same(e.d, d)).reduce((a, e) => a + e.b, 0), o = EV.filter(e => e.type === '출고' && f(e) && same(e.d, d)).reduce((a, e) => a + e.b, 0);
@@ -479,12 +509,12 @@ function avg() {
 
 /* ---------- 분류별 합계와 엑셀 ---------- */
 const clsSum = L => { const m = {}; [...CLS, NOC, ''].forEach(k => { m[k] = agg(L.filter(g => !k || clsOf(g) === k)); }); return m; };
-const clsNote = L => { const a = agg(L); return [a.uq ? '수량을 안 적은 것은 개수에 빠져 있어요' : '', a.ub ? '박스 수를 안 적은 것은 박스에 빠져 있어요' : ''].filter(Boolean).join('. '); };
+const clsNote = L => { const nb = L.filter(g => !pts1(g)).reduce((a, g) => a + boxes1(g), 0), nq = L.filter(g => isB(g) && !g.bx).reduce((a, g) => a + pts1(g), 0); return [nb ? `수량을 안 적은 ${nf(nb)}박스는 개수에 빠져 있어요.` : '', nq ? `박스수를 안 적은 ${nf(nq)}개는 박스수에 빠져 있어요.` : ''].filter(Boolean).join(' '); };
 function classes() {
   const zs = ZS.filter(z => whs().includes(z.slice(0, 2))), G = z => Object.entries(D.inv).filter(([c]) => zs.includes(zoneOf(c)) && (!z || zoneOf(c) === z)).flatMap(x => x[1]), R = [...zs.map(z => [ZN[z], clsSum(G(z)), z]), ...(zs.length > 1 ? [['합계', clsSum(G()), '']] : [])];
-  const C = CLS, td = (a, t, z, c) => { const on = a.b || a.q || a.ub, x = a.q || !a.uq ? `<b>${nf(a.q)}${a.q ? U('개') : ''}</b><small>${on && (a.b || !a.ub) ? nf(a.b) + '박스' : '&nbsp;'}</small>` : `<b>${a.b ? nf(a.b) + '박스' : '-'}</b><small>&nbsp;</small>`; return `<td class="${t ? 'tt' : ''} ${on ? '' : 'z'}">${on ? `<button data-a="clz" data-c="${c}" data-z="${z}" aria-label="${z ? ZN[z] : '모든 창고'} ${c || '합계'} 도면에서 보기">${x}</button>` : x}</td>`; };
+  const C = CLS, td = (a, t, z, c) => { const on = a.b || a.q || a.ub, x = on ? `<b>${a.b ? nf(a.b) + U('박스') : '-'}</b><b>${a.q ? nf(a.q) + U('개') : '-'}</b>` : '<b>0</b>'; return `<td class="${t ? 'tt' : ''} ${on ? '' : 'z'}">${on ? `<button data-a="clz" data-c="${c}" data-z="${z}" aria-label="${z ? ZN[z] : '모든 창고'} ${c || '합계'} 도면에서 보기">${x}</button>` : x}</td>`; };
   const T = ([n, m]) => n === '합계';
-  $('clU').textContent = '큰 숫자는 개수. 누르면 도면에서 보여요'; $('clN').textContent = clsNote(G());
+  $('clU').textContent = '위는 박스수, 아래는 개수. 누르면 도면에서 보여요'; $('clN').textContent = clsNote(G());
   $('clT').innerHTML = innerWidth < 700 ? `<table class="clt"><thead><tr><th></th>${R.map(x => `<th>${x[0].replace('포천 ', '')}</th>`).join('')}</tr></thead><tbody>${[...C, ''].map(c => `<tr class="${c ? '' : 'tt'}"><th>${c || '합계'}</th>${R.map(x => td(x[1][c], T(x) || !c, x[2], c)).join('')}</tr>`).join('')}</tbody></table>`
     : `<table class="clt"><thead><tr><th>구분</th>${C.map(c => `<th>${c}</th>`).join('')}<th>합계</th></tr></thead><tbody>${R.map(x => `<tr class="${T(x) ? 'tt' : ''}"><th>${x[0]}</th>${C.map(c => td(x[1][c], T(x), x[2], c)).join('')}${td(x[1][''], 1, x[2], '')}</tr>`).join('')}</tbody></table>`;
 }
@@ -620,7 +650,7 @@ const rowsOf = z => z === '월문' ? [...'ABCDEFGHIJKLMNOPQ'] : z === '포천A' 
 function scope() { const all3 = S.zs.length === 3;
   $('scp').innerHTML = `<span class="lb">찾을 곳</span><div class="chips">${chip('zone', '', '전체', all3 && !S.sr)}${ZS.map(z => chip('zone', z, ZN[z], !all3 && S.zs.includes(z))).join('')}</div><select data-sr class="${S.sr ? 'on' : ''}" aria-label="한 열만 고르기"><option value="">모든 열</option>${S.zs.map(z => `<optgroup label="${ZN[z]}">${rowsOf(z).map(r => `<option value="${z}|${r}" ${S.sr === z + '|' + r ? 'selected' : ''}>${ZN[z]} ${r}열만</option>`).join('')}</optgroup>`).join('')}</select>`; }
 const boxes = () => { $('q').value = S.q; $('pq').value = S.pq || ''; };
-const SUBS = { recent: '최근 기록', dest: '출고한 곳', corp: '업체별', aging: '오래된 재고', expiry: '유통기한', ledger: '수불부' };
+const SUBS = { dest: '출고한 곳', corp: '업체별', aging: '오래된 재고', expiry: '유통기한', ledger: '수불부' };
 function subs() { $('subs').innerHTML = Object.entries(SUBS).map(([k, t]) => chip('sub', k, t, S.sub === k)).join('') + chip('nav', 'log', '기록 모두 보기', 0); document.querySelectorAll('[data-sub]').forEach(e => { e.hidden = e.dataset.sub !== S.sub; }); }
 
 /* ---------- 열 정면 배치도 ---------- */
@@ -844,7 +874,7 @@ async function undo(id, btn) {
 }
 
 function render() {
-  if (!D) return; shell(); tests(); if (S.tab === 'today') { todo(); tiles(); classes(); days(); mix(); tables(); subs(); } if (S.tab === 'plan') plan(); if (S.tab === 'find') find(); if (S.tab === 'log') logPage(); if (!ED) dialog();
+  if (!D) return; shell(); tests(); if (S.tab === 'today') { todo(); tiles(); ioDraw(); classes(); days(); mix(); tables(); subs(); } if (S.tab === 'plan') plan(); if (S.tab === 'find') find(); if (S.tab === 'log') logPage(); if (!ED) dialog();
   const n = new Date(D.now); document.getElementById('upd').textContent = `${md(TODAY)}(${WD[TODAY.getDay()]}) ${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')} 기준`;
 }
 async function refresh() {
@@ -868,7 +898,9 @@ const ACT = {
   cat(b) { S.cat = b.dataset.v; put({ kind: kindsFor().has(S.kind) ? S.kind : '' }); }, sea(b) { S.season = b.dataset.v; put({ kind: kindsFor().has(S.kind) ? S.kind : '' }); }, kind(b) { put({ kind: S.kind === b.dataset.v ? '' : b.dataset.v }); },
   zone(b) { const z = b.dataset.v, three = S.zs.length === 3, only = S.zs.length === 1 && S.zs[0] === z; // 월문은 늘 혼자, 포천 A와 B는 함께 볼 수 있어요
     put({ zs: !z || only ? [...ZS] : z === '월문' || three || S.zs.includes('월문') ? [z] : S.zs.includes(z) ? S.zs.filter(x => x !== z) : ['포천A', '포천B'], sr: '' }); },
-  sub(b) { S.sub = b.dataset.v; subs(); }, goRow(b) { openRow(b.dataset.v); },
+  sub(b) { S.sub = b.dataset.v; subs(); },
+  ioD(b) { IO.d = +b.dataset.v; IO.all = false; if (IO.d === 2 && !IO.date) IO.date = ymd(ago(2)); b.blur(); ioDraw(); }, ioK(b) { IO.k = b.dataset.v; IO.all = false; ioDraw(); }, ioAll() { IO.all = true; ioDraw(); },
+  ioGo(b) { IO.d = 0; IO.k = b.dataset.v; IO.all = false; ioDraw(); $('io').scrollIntoView({ block: 'start', behavior: 'smooth' }); }, goRow(b) { openRow(b.dataset.v); },
   clear() { put({ cat: '', season: '', kind: '', pq: '' }); boxes(); },
   todo(b) { const v = b.dataset.v; if (v.startsWith('c:')) return openRow(cellOf(v.slice(2)), v.slice(2)); if (v === 'plan') { nav({ tab: 'plan', cat: '', season: '', kind: '', pq: '', sr: '', zs: [...ZS] }, true); return boxes(); } S.sub = v; subs(); },
   mx(b) { const p = { cat: b.dataset.c, season: b.dataset.s, kind: '' }; if (S.tab === 'find') return put(p); nav({ ...p, tab: 'plan', zs: ZS.filter(z => S.wh === '전체' || z.startsWith(S.wh)), sr: '', pq: '' }, true); boxes(); },
@@ -901,7 +933,7 @@ document.addEventListener('click', e => {
   const r = e.target.closest('[data-row]'); if (r) { const c = S.tab === 'plan' && e.target.closest('[data-c]'); return openRow(r.dataset.row, c && innerWidth > 700 ? c.dataset.c : null); }
   const g = e.target.closest('[data-go]'); if (g) { if (g.dataset.go === 'cell') openRow(cellOf(g.dataset.v), g.dataset.v); else { nav({ tab: 'find', q: g.dataset.v === '업체 이름 없음' ? '기업' : g.dataset.v, cat: '', season: '', kind: '', sr: '', zs: ZS.filter(z => S.wh === '전체' || z.startsWith(S.wh)) }, true); $('q').value = S.q; } }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { const l = document.getElementById('lg'); if (l) l.remove(); else if (S.row && !ED) shut(); } if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-row],[data-go]')) { e.preventDefault(); e.target.click(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const l = document.getElementById('lg'); if (l) l.remove(); else if (S.row && !ED) shut(); } if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-row],[data-go],section[data-a]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('input', e => { const t = e.target, d = t.dataset;
   if (t.id === 'pq') { S.pq = t.value.trim(); history.replaceState(snap(), '', location.href); if (D) plan(); }
   if (t.id === 'q') { S.q = t.value; MORE = false; history.replaceState(snap(), '', location.href); if (D) find(); }
