@@ -66,14 +66,14 @@ input,select{font:inherit;font-size:20px;padding:12px;border:2px solid var(--lin
 .rows{flex:1;background:var(--road);display:flex;flex-direction:column;padding:4px 5px 4px 0;border-radius:0 8px 8px 0}
 .pr{flex:2 1 0;min-height:0;display:flex;flex-direction:column;border:2px solid #374151;border-radius:6px;overflow:hidden;background:#fff4d6}.pr.one{flex:1 1 0}
 .ai{flex:0 0 clamp(8px,2vh,16px);position:relative;margin-left:-13px}.ai::before{content:'';position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);border-top:3px dashed #fff}
-.hz,.vz{border:0;border-radius:0;background:#fff4d6;color:var(--ink);padding:0}.hz.no,.vz.no{background:#82ade2;color:#10294d}.hz:active,.vz:active{background:#bfe3ca}
-.hz{flex:1 1 0;min-height:0;display:flex;align-items:center;width:100%;padding:0 5px;line-height:1}.hz+.hz{border-top:1px solid #b9b39f}
+.hz,.vz{border:0;border-radius:0;background:linear-gradient(var(--to,90deg),#b3cff2 var(--f,0%),#fff4d6 0);color:var(--ink);padding:0}.hz.no,.vz.no{background:#82ade2;color:#10294d}.hz:active,.vz:active{background:#bfe3ca}
+.vz{--to:0deg}.hz{flex:1 1 0;min-height:0;display:flex;align-items:center;width:100%;padding:0 5px;line-height:1}.hz+.hz{border-top:1px solid #b9b39f}
 .hz>b,.vz>b{font-weight:800;white-space:nowrap}.hz>b{flex:0 0 49px;margin-left:7px;text-align:left;font-size:21px;letter-spacing:-.5px}
 .hz u{flex:none;width:1px;height:16px;background:#c9c3b0}.hz.no u{background:#6893cb}
 .hz span{flex:1;display:flex;align-items:baseline;justify-content:space-between;padding:0 12px 0 8px;font-size:17px;font-weight:700;letter-spacing:-.5px;white-space:nowrap}.hz em,.vz em{font-style:normal}.hz span b,.vz span b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
 .no_{flex:none;width:25px;height:25px;border-radius:50%;background:#fff;border:1.5px solid #6b7280;color:#1f2937;font:800 13px/22px 'Noto Sans KR',system-ui,sans-serif;text-align:center;letter-spacing:0}
 .vz{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;border:2px solid #374151;border-radius:6px;padding:5px 0;gap:4px;line-height:1.2}.vz>b{font-size:17px;letter-spacing:-1px}.vz span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;font-weight:700}
-.zr{flex:3 1 clamp(8px,2vh,16px);min-height:0;position:relative;display:flex;flex-direction:column}.zr .hz[data-v=ZZ]{padding-right:38px}.zr .hz[data-v=ZZ]>b{flex-basis:42px;margin-left:5px;font-size:18px}.zr .hz[data-v=ZZ] span{padding:0 5px;font-size:16px}.zr .pr.one{margin-right:33px}.zr .pr.one .hz{padding-right:5px}
+.zr{flex:3 1 clamp(8px,2vh,16px);min-height:0;position:relative;display:flex;flex-direction:column}.zr .hz[data-v=ZZ]{padding-right:38px}.zr .hz[data-v=ZZ]>b{flex-basis:42px;margin-left:5px;font-size:18px}.zr .hz[data-v=ZZ] span{padding:0 5px;font-size:16px}.zr .pr:not(.one) .hz[data-v=ZZ]{background-size:calc(100% - 33px) 100%;background-repeat:no-repeat}.zr .pr.one{margin-right:33px}.zr .pr.one .hz{padding-right:5px}
 .wcr{position:absolute;right:0;bottom:0;top:calc((100% - clamp(8px,2vh,16px))/3);width:33px;border:2px solid #6b7280;border-radius:6px;background:#e5e7eb;color:#374151;font-size:14px;font-weight:700;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
 /* 월문: 출입문이 아래 */
 .map.wmf{flex:1 1 auto;min-height:0;max-height:640px;gap:0;padding:6px 3px}.wfl{flex:1;min-height:0;display:flex;background:var(--road);border-radius:8px 8px 0 0;padding:4px 3px}.wfl .blk{flex:1 1 0;display:flex;flex-direction:column;gap:4px}.wfl .hz{border:2px solid #374151;border-radius:6px;padding:0 2px}.wfl .va{flex-basis:21px}.wfl .ai{margin:0 -11px 0 -3px}.wfl .va~.blk .ai{margin:0 -3px 0 -11px}.wfl .hz>b{flex-basis:29px;margin-left:3px;font-size:18px;letter-spacing:-1px}.wfl .hz u{display:none}.wfl .hz span{padding:0 7px 0 0;justify-content:center;font-size:14px;letter-spacing:-.8px}.wfl .hz em{flex:0 0 38px;text-align:left}.wfl .hz span b{flex:0 0 23px;text-align:right;font-size:19px;letter-spacing:-.5px}.wfl .no_{width:20px;height:20px;font-size:10.5px;line-height:17px}.wfl{--rm:22px;--a:clamp(8px,2vh,16px);--r:calc((100% - 36px - var(--a))/9)}.wfl .blk{position:relative}.wfl .st{width:calc(100% - var(--rm) - 3px);padding:0 1px}.wfl .st .no_{width:18px;height:18px;font-size:10px;line-height:15px}.wfl .st span{padding:0 5px 0 0;font-size:13px}.wfl .st>b{margin-left:2px;flex-basis:27px;letter-spacing:-1.5px}.wfl .st em{flex-basis:34px}.wfl .st span b{flex-basis:13px}.wfl .va~.blk .ai{margin-right:calc(var(--rm) + 3px)}
@@ -338,18 +338,19 @@ const isPart=a=>a.length>0&&a.length<CAP&&!lotsOf(a).length;
 function rowSay(wh,r,a,b){
  let e=0,f=0;// 빈자리 = 더 넣을 수 있는 칸: 빈칸 + 6박스가 안 찬 칸
  for(let p=a;p<=b;p++)for(let t=1;t<=WH[wh].tiers;t++){const x=boxes(full(wh,code(r,p,t)));if(x.length)f++;if(!x.length||isPart(x))e++}
- if(taking())return f?['찬 칸',f,'no']:['비었음','',''];
- return e?['빈자리',e,'']:['꽉 참','','no'];
+ const all=(b-a+1)*WH[wh].tiers,bar=n=>n>=all?['no','']:['',n?` style="--f:${(n/all*100).toFixed(1)}%"`:'']; // 찬 만큼 막대그래프처럼 채워요. 옆에 적힌 수와 같은 셈
+ if(taking())return f?['찬 칸',f,...bar(f)]:['비었음','','',''];
+ return e?['빈자리',e,...bar(all-e)]:['꽉 참','','no',''];
 }
-const rowBtn=(wh,r,i,a,b,rev)=>{const [t,n,c]=rowSay(wh,r,a,b),no=p=>`<i class="no_">${pad2(p)}</i>`;
- return `<button class="hz ${c}" data-a="rack" data-v="${r}" data-p="${i}" aria-label="${r}열 ${a}–${b} ${t} ${n}">${no(rev?b:a)}<b>${r}열</b><u></u><span><em>${t}</em><b>${n}</b></span>${no(rev?a:b)}</button>`};
+const rowBtn=(wh,r,i,a,b,rev)=>{const [t,n,c,st]=rowSay(wh,r,a,b),no=p=>`<i class="no_">${pad2(p)}</i>`;
+ return `<button class="hz ${c}"${st} data-a="rack" data-v="${r}" data-p="${i}" aria-label="${r}열 ${a}–${b} ${t} ${n}">${no(rev?b:a)}<b>${r}열</b><u></u><span><em>${t}</em><b>${n}</b></span>${no(rev?a:b)}</button>`};
 /* 포천 도면은 휴대폰에 맞게 오른쪽으로 90도 돌렸어요: 출입문이 왼쪽, A(O)열이 맨 위 */
 function mapPochon(wh){
  const row=(r,i=0,a=1,b=10)=>rowBtn(wh,r,i,a,b,!aisleDown(r,a)),pr=L=>`<div class="pr${L.length<2?' one':''}">${L.join('')}</div>`,ai='<div class="ai"></div>',low=wh=='포천A'?'AA':'BB';
  const L=(wh=='포천A'?PAIRS_A:PAIRS_B).map(p=>pr(p.map(r=>row(r))));
  if(wh=='포천B')L.push(`<div class="zr">${pr([row('Z'),row('ZZ',0,1,8)])}${ai}${pr([row('ZZ',1,9,16)])}<div class="wcr">화<br>장<br>실</div></div>`);
- const vz=parts(WH[wh].racks[low]).map(([a,b],i)=>{const [t,n,c]=rowSay(wh,low,a,b);
-  return `<button class="vz ${c}" data-a="rack" data-v="${low}" data-p="${i}" aria-label="${low}열 ${a}–${b} ${t} ${n}"><b>${low}열</b><i class="no_">${pad2(b)}</i><span>${[...t.replace(' ','')].map(x=>`<em>${x}</em>`).join('')}<b>${n}</b></span><i class="no_">${pad2(a)}</i></button>`});
+ const vz=parts(WH[wh].racks[low]).map(([a,b],i)=>{const [t,n,c,st]=rowSay(wh,low,a,b);
+  return `<button class="vz ${c}"${st} data-a="rack" data-v="${low}" data-p="${i}" aria-label="${low}열 ${a}–${b} ${t} ${n}"><b>${low}열</b><i class="no_">${pad2(b)}</i><span>${[...t.replace(' ','')].map(x=>`<em>${x}</em>`).join('')}<b>${n}</b></span><i class="no_">${pad2(a)}</i></button>`});
  return `<div class="map flr"><div class="dw"><p></p><div class="dg"><strong>출입문</strong>${fork()}</div><p></p></div><div class="lw">${vz[1]}<div class="in"></div>${vz[0]}</div><div class="va"></div><div class="rows">${L.join(ai)}</div></div>`;
 }
 /* 월문은 출입문이 아래, 번호는 왼쪽부터 1 */
