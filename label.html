@@ -2376,11 +2376,10 @@ var qrcode = function() {
 }));
 
 </script>
-<script src="config.js"></script><script src="common.js"></script>
+<script src="config.js"></script><script src="common.js?v=11"></script>
 <script>
 {
 const KEY = 'label-v2';
-const KINDS = { 봄: ['혼합', '신발', '스카프'], 여름: ['혼합', '신발', '스카프'], 가을: ['혼합', '신발', '스카프'], 겨울: ['혼합', '신발', '목도리'] };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
 const now = t => { const d = new Date(t); return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -2390,18 +2389,18 @@ const fresh = () => ({ src: '개인', season: '봄', cat: '의류', kind: '혼�
 const KEEP = ['src', 'season', 'cat', 'kind', 'count', 'paper', 'ask'];
 function load() { try { const t = JSON.parse(W.store.get(KEY)); if (t) return Object.assign(fresh(), t); } catch (e) {} return fresh(); }
 function save() { W.store.set(KEY, JSON.stringify(Object.fromEntries(KEEP.map(k => [k, S[k]])))); }
-function apply(r) { S.last = r.last; S.hist = r.hist; S.qty = r.qty; S.ready = true; }
+function apply(r) { W.setKinds(r.qty, r.cloth); S.last = r.last; S.hist = r.hist; S.qty = r.qty; S.ready = true; }
 async function refresh() { const r = await W.api('label'); if (r.ok) { apply(r); if (S.msg && S.msg.load) S.msg = null; } else S.msg = { k: 'bad', t: r.msg, load: 1 }; render(); }
 const corp = () => S.src === '기업'; // 종류와 수량은 라벨에 손으로 써서 '혼합'으로만 저장해요
-const kindOf = () => corp() ? '혼합' : S.cat === '의류' ? (S.season === '겨울' ? S.kind : '혼합') : S.kind;
-const kinds = () => corp() ? ['혼합'] : S.cat === '의류' ? (S.season === '겨울' ? ['혼합', '외투'] : ['혼합']) : KINDS[S.season];
+const kindOf = () => corp() ? '혼합' : S.kind;
+const kinds = () => corp() ? ['혼합'] : W.kindsOf(S.cat, S.season).map(W.kindShow); // 시트 기준수량에서 와요(common.js)
 const inKind = () => !corp() && S.cat === '비의류' && kindOf() === '혼합' ? '잡화' : kindOf(); // 비의류 혼합의 저장 이름은 예전 그대로 '잡화'
 const sheets = () => S.paper === 'A4' ? Math.ceil(S.count / 2) : S.count;
 const btnTxt = () => S.busy ? '번호를 받는 중이에요…' : `라벨 ${S.count}개 인쇄 (${S.paper} ${sheets()}장)`;
 const can = () => S.ready && !S.busy && S.count > 0;
 // 방금 전 발행 한 건만, 한 시간 안에만 되돌릴 수 있어요
 const undoable = () => S.ask && S.last === S.ask.to && Date.now() - S.ask.t < 36e5;
-function fix() { if (!corp() && !kinds().includes(S.kind)) S.kind = kinds()[0]; }
+function fix() { if (!corp() && S.season === '사계절') S.season = '봄'; if (!corp() && !kinds().includes(S.kind)) S.kind = kinds()[0]; }
 
 function qrSvg(text) {
   const q = qrcode(0, 'M'); q.addData(text); q.make();
@@ -2443,12 +2442,12 @@ function render() {
   fix();
   const from = S.last + 1, to = S.last + S.count, k = kindOf();
   const q = S.qty[['개인', S.season, S.cat, S.cat === '비의류' && k === '혼합' ? '잡화' : k].join('|')];
-  const B = (key, v, label) => `<button class="opt ${S[key] === v ? 'on' : ''}" data-k="${key}" data-v="${esc(v)}">${esc(label || v)}</button>`;
+  const B = (key, v, label, off) => `<button class="opt ${S[key] === v ? 'on' : ''}" ${off ? 'disabled style="opacity:.4"' : ''} data-k="${key}" data-v="${esc(v)}">${esc(label || v)}</button>`;
   document.getElementById('form').innerHTML = `
     <div><span class="lbl">기증</span><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${B('src', '개인')}${B('src', '기업')}</div></div>
     <div><span class="lbl">구분</span><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${B('cat', '의류')}${B('cat', '비의류')}</div></div>
-    <div><span class="lbl">계절</span><div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr))">${['봄', '여름', '가을', '겨울'].map(v => B('season', v)).join('')}</div></div>
-    <div><span class="lbl">종류</span>${corp() ? '<div class="note" style="height:54px;display:flex;align-items:center;line-height:1.3">기업명, 종류, 수량은 라벨에 매직으로 쓰는 칸으로 나와요</div>' : `<div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${kinds().map(v => B('kind', v)).join('')}</div>`}</div>
+    <div><span class="lbl">계절</span><div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr)">${['봄', '여름', '가을', '겨울'].map(v => B('season', v)).join('')}${B('season', '사계절', '', !corp())}</div></div>
+    <div><span class="lbl">종류</span>${corp() ? '<div class="note" style="height:54px;display:flex;align-items:center;line-height:1.3">기업명, 종류, 수량은 라벨에 매직으로 쓰는 칸으로 나와요</div>' : `<div class="opts" style="grid-template-columns:repeat(${W.kindMax() === 4 ? 4 : 3},minmax(0,1fr));${W.kindMax() > 4 ? `min-height:${Math.ceil(W.kindMax() / 3) * 62 - 8}px;align-content:start` : ''}">${kinds().map(v => B('kind', v)).join('')}</div>`}</div>
     <div><label class="lbl" for="cnt">라벨 개수 (= QR 개수)</label><div class="row" style="flex-wrap:wrap"><input id="cnt" class="field" inputmode="numeric" value="${S.count}" style="flex:1 1 100%">${[10, 20, 50].map(n => `<button class="opt" data-add="${n}" style="flex:1">+${n}</button>`).join('')}<button class="opt" data-add="0" style="flex:1;font-size:17px">0으로</button></div></div>
     <div><span class="lbl">용지</span><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${B('paper', 'A5', 'A5 한 장에 1개')}${B('paper', 'A4', 'A4 한 장에 2개')}</div><div class="row" style="margin-top:8px;height:54px"><span class="note" style="flex:1;line-height:1.25">${S.paper === 'A4' && S.count % 2 ? `홀수라서 마지막 종이의 반이 비어요</span><button class="opt" data-add="1" style="flex:none;padding:0 14px;font-size:17px">${S.count + 1}개로</button>` : `라벨 ${S.count}개는 ${S.paper} 종이 ${sheets()}장이에요</span>`}</div></div>
     ${S.msg ? `<div class="msg ${S.msg.k}">${esc(S.msg.t)}</div>` : ''}

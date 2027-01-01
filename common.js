@@ -156,10 +156,23 @@
     });
   }
 
+  /* 종류 목록은 시트 "기준수량" 한 곳에서 와요(루이 12-31). 줄을 하나 적으면 라벨·입출고·대시보드에 모두 나와요. KB는 시트를 읽기 전에 쓰는 처음 값.
+     의류에 새 종류를 적어도 의류로 세도록 이름을 CLOTH에 모아요 (Code.gs 의 clothSet 과 같게). 미분류는 늘 하나씩 */
+  const SEAS = ['봄', '여름', '가을', '겨울'], KORD = ['의류혼합', '잡화', '외투', '신발', '스카프', '목도리'], nonC = s => ['잡화', '신발', s == '겨울' ? '목도리' : '스카프'];
+  const KB = { ...Object.fromEntries(SEAS.map(s => [s, { 의류: s == '겨울' ? ['의류혼합', '외투'] : ['의류혼합'], 비의류: nonC(s) }])), 미분류: { 의류: ['의류혼합'], 비의류: ['잡화'] } };
+  let KN = KB; const CLOTH = new Set(['의류혼합', '외투']), cloth = k => CLOTH.has(k);
+  function setKinds(qty, more) {
+    const R = Object.keys(qty || {}).map(k => k.split('|')).filter(r => r.length == 4 && r[0] == '개인' && SEAS.includes(r[1]) && ['의류', '비의류'].includes(r[2]) && r[3] && !/[()]/.test(r[3])), non = new Set(R.filter(r => r[2] == '비의류').map(r => r[3]));
+    (more || []).concat(R.filter(r => r[2] == '의류' && r[3] != '혼합').map(r => r[3])).forEach(k => { if (!non.has(k)) CLOTH.add(k); }); if (!R.length) return;
+    const at = k => KORD.includes(k) ? KORD.indexOf(k) : 99;
+    KN = { 미분류: KB.미분류 }; SEAS.forEach(s => { KN[s] = {}; ['의류', '비의류'].forEach(c => { const L = R.filter(r => r[1] == s && r[2] == c && (c == '비의류' || r[3] == '혼합' || !non.has(r[3]))).map(r => kindIn(c, r[3])); KN[s][c] = [...new Set([kindIn(c, '혼합'), ...L])].sort((a, b) => at(a) - at(b)); }); });
+  }
+  const kindsOf = (c, s) => ((KN[s] || {})[c] || []).slice(), kindMax = () => Math.max(3, ...Object.values(KN).flatMap(x => [x.의류.length, x.비의류.length])); // kindMax: 계절을 바꿔도 줄 수가 안 변하게
+  const allKinds = () => ['혼합', ...[...new Set(SEAS.flatMap(s => ['의류', '비의류'].flatMap(c => KN[s][c])))].filter(k => k != '의류혼합' && k != '잡화').sort((a, b) => (KORD.indexOf(a) + 1 || 99) - (KORD.indexOf(b) + 1 || 99))];
   const kindIn = (c, k) => k == '혼합' ? c == '의류' ? '의류혼합' : '잡화' : k;
   /* 합계용 분류 (Code.gs 의 grp 와 같게). 비의류 혼합의 안쪽 이름은 '잡화'지만 화면에는 "혼합"으로 적고, 분류는 "생활"이에요. 기증파트너는 의류·비의류와 나란한 별도 분류예요 */
   const GROUPS = ['의류', '잡화', '생활', '문화', '건강미용', '식품', '기증파트너'];
-  const grp = b => b.g == '기증파트너' || b.o == '기업' && b.k != '종이박스' && GROUPS.includes(b.g) ? b.g : b.k == '의류혼합' || b.k == '외투' || b.k == '종이박스' && b.c == '의류' ? '의류' : b.o == '기업' ? GROUPS.slice(1).includes(b.g) ? b.g : '' : ['신발', '목도리', '스카프'].includes(b.k) ? '잡화' : '생활';
+  const grp = b => b.g == '기증파트너' || b.o == '기업' && b.k != '종이박스' && GROUPS.includes(b.g) ? b.g : cloth(b.k) || b.k == '종이박스' && b.c == '의류' ? '의류' : b.o == '기업' ? GROUPS.slice(1).includes(b.g) ? b.g : '' : ['신발', '목도리', '스카프'].includes(b.k) ? '잡화' : '생활';
   const kindShow = k => k == '의류혼합' || k == '잡화' ? '혼합' : k;
-  window.W = { GROUPS, grp, kindShow, api, uid, beep, wake, scan, keypad, backKey, store, KEY, kindIn, num: q => +String(q).slice(1) + (String(q)[0] == 'T' ? 9e7 : 0), /* T = 테스트 QR, Code.gs 의 num 과 같게 */ code: n => 'G' + String(n).padStart(7, '0') };
+  window.W = { setKinds, kindsOf, kindMax, allKinds, cloth, GROUPS, grp, kindShow, api, uid, beep, wake, scan, keypad, backKey, store, KEY, kindIn, num: q => +String(q).slice(1) + (String(q)[0] == 'T' ? 9e7 : 0), /* T = 테스트 QR, Code.gs 의 num 과 같게 */ code: n => 'G' + String(n).padStart(7, '0') };
 })();

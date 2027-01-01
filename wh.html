@@ -169,7 +169,7 @@ p{margin:0}.top .btn.sm{min-height:42px;font-size:16px;padding:0 10px;white-spac
 <body>
 <div id="app"><p class="hint">불러오는 중…</p></div>
 <div id="ov"></div>
-<script src="config.js"></script><script src="jsQR.js"></script><script src="common.js"></script>
+<script src="config.js"></script><script src="jsQR.js"></script><script src="common.js?v=11"></script>
 <script>
 {
 /* ---------- 기준 ---------- */
@@ -182,9 +182,7 @@ const WH={
 };
 const BACK={};[...PAIRS_A,...PAIRS_B].forEach(p=>{if(p.length==2){BACK[p[0]]=p[1];BACK[p[1]]=p[0]}});BACK.Z='ZZ';
 const backOf=v=>v.r=='ZZ'?v.p?'':'Z':BACK[v.r];
-const SEASONS=['봄','여름','가을','겨울'];
-const KINDS={봄:['의류혼합','잡화','신발','스카프'],여름:['의류혼합','잡화','신발','스카프'],가을:['의류혼합','잡화','신발','스카프'],겨울:['의류혼합','외투','잡화','신발','목도리']};
-const QTY={봄:{의류혼합:120},여름:{의류혼합:150},가을:{의류혼합:80},겨울:{의류혼합:60,외투:30}};
+const RAW='미분류',SEASONS=['봄','여름','가을','겨울',RAW]; // 미분류(루이 12-31): 1차 분류 전에 창고로 바로 온 개인기증. 종류는 혼합으로 저장하고 화면에는 '미분류 의류'처럼 보여요
 const DESTS=['구리 작업장','포천','월문','기타'];
 const REASONS=['잘못 적음','모르고 뺌','파손·폐기'];
 const ORDER=[[2,0],[2,1],[1,0],[1,1],[0,0],[0,1]]; // [위에서 몇째 줄, 칸] 1~6번 = 1단 왼쪽·오른쪽, 2단 왼쪽·오른쪽, 3단 왼쪽·오른쪽. 뺄 때는 6번부터
@@ -202,16 +200,16 @@ const cleanK=v=>String(v||'').replace(/[()|]/g,' ').trim();
 const LSE=['봄','여름','가을','겨울','사계절'],kdCut=v=>{const m=/^(봄|여름|가을|겨울|사계절)(?: +(.*))?$/.exec(cleanK(v));return m?{se:m[1],kd:m[2]||''}:{se:'',kd:cleanK(v)}},kdJoin=(se,kd)=>[se,cleanK(kd)].filter(Boolean).join(' ');
 const lotAmt=(bx,qt)=>[bx?nf(bx)+'박스':'',qt?nf(qt)+'개':''].filter(Boolean).join(' ');
 const amount=a=>{const n=solo(a).length+lotsOf(a).reduce((s,b)=>s+(b.bx||0),0),q=lotsOf(a).reduce((s,b)=>s+(b.bx?0:b.qt||0),0);return [n?nf(n)+'박스':'',q?nf(q)+'개':''].filter(Boolean).join(' + ')||'0박스'};
-const kindsOf=(c,s)=>c=='의류'?(s=='겨울'?['의류혼합','외투']:['의류혼합']):KINDS[s].filter(k=>k!='의류혼합'&&k!='외투');
+const kindsOf=W.kindsOf,kindC=()=>{const n=W.kindMax();return n==4?'c4':'c3'},kindH=()=>W.kindMax()>4?` style="min-height:${Math.ceil(W.kindMax()/3)*56-6}px;align-content:start"`:''; // 종류는 시트 기준수량에서 와요(common.js)
 /* 종류 줄: 하나뿐이어도 늘 보여 줘서 화면이 늘었다 줄었다 하지 않아요 */
-const kindRow=(c,se,k,a)=>`<div class="chips c3">${c&&se?kindsOf(c,se).map(x=>`<button class="${k==x?'on':''}" data-a="${a}" data-v="${x}">${W.kindShow(x)}</button>`).join(''):'<p>계절을 고르면 종류가 나와요</p>'}</div>`;
+const kindRow=(c,se,k,a)=>`<div class="chips ${kindC()}"${kindH()}>${c&&se?kindsOf(c,se).map(x=>`<button class="${k==x?'on':''}" data-a="${a}" data-v="${x}">${se==RAW?RAW:W.kindShow(x)}</button>`).join(''):'<p>계절을 고르면 종류가 나와요</p>'}</div>`;
 /* 기업 비의류의 분류: 비의류가 아닐 때는 자리만 지키고 못 누르게. 합계에서 기증파트너는 별도 분류 */
 const CC=['의류','비의류'];
 const grpRow=(c,g,a)=>`<div class="chips c3">${W.GROUPS.slice(1).map(x=>`<button class="${c=='비의류'&&g==x?'on':''}" data-a="${a}" data-v="${x}" ${c=='비의류'?'':'disabled'}>${x}</button>`).join('')}</div>`;
-const cat=b=>b.o=='기업'?'기업':(b.k=='의류혼합'||b.k=='외투')?'의류':'비의류';
+const cat=b=>b.o=='기업'?'기업':W.cloth(b.k)?'의류':'비의류';
 const shortK=k=>k=='의류혼합'?'의류':W.kindShow(k),longK=k=>k=='잡화'?'비의류혼합':k; // 칸 안에는 짧게, 글에는 의류·비의류를 붙여서
 const lotKey=(c,g)=>({c,g:c=='의류'?'':g});
-const nameOf=b=>`${b.s} ${longK(b.k)}`,lotC=b=>b.c=='비의류'&&b.g||b.c;
+const nameOf=b=>`${b.s} ${b.s==RAW?cat(b):longK(b.k)}`,lotC=b=>b.c=='비의류'&&b.g||b.c;
 const corpOf=b=>`기업기증${b.co?'('+b.co+')':''}${b.q?` ${W.grp(b)||'비의류'}${b.kd?' '+b.kd:''}`:''}`,needG=b=>b.o=='기업'&&!!b.q&&!W.grp(b);
 const code=(r,p,t)=>`${r}${pad2(p)}-${t}`;
 const full=(wh,c)=>`${wh}-${c}`;
@@ -228,7 +226,7 @@ const parts=n=>{const h=n<16?6:8;return n>10?[[1,h],[h+1,n]]:[[1,n]]};
 let S={worker:'',workers:[],labels:[],made:{},wh:'포천A',inv:{},log:[],scr:'load',mode:'in',view:null,sel:[],job:null},at=0,busy=false;
 function save(){W.store.set(KEY,JSON.stringify({worker:S.worker,wh:S.wh}))}
 const unpack=inv=>{const o={};for(const c in inv)o[c]=inv[c].flatMap(({n,...b})=>Array.from({length:n},()=>({...b})));return o};
-function apply(r){S.inv=unpack(r.inv);S.log=r.log;S.labels=r.labels;S.workers=r.workers;S.lots=!!r.lots;S.qfix=!!r.qfix;S.made=r.made||{};WH['포천B'].racks.BB=r.bb||14;at=Date.now()}
+function apply(r){W.setKinds(r.qty,r.cloth);S.inv=unpack(r.inv);S.log=r.log;S.labels=r.labels;S.workers=r.workers;S.lots=!!r.lots;S.qfix=!!r.qfix;S.made=r.made||{};WH['포천B'].racks.BB=r.bb||14;at=Date.now()}
 async function refresh(){
  const r=await W.api('wh');
  if(!r.ok){if(S.scr=='load')loadFail(r);return}
@@ -256,10 +254,10 @@ function summary(arr){
 }
 function cellLabel(arr,kind){
  if(!arr.length)return['',''];
- const g=new Set(arr.map(b=>b.o=='기업'?'기업':b.s+'|'+(kind?shortK(b.k):cat(b))));
+ const g=new Set(arr.map(b=>b.o=='기업'?'기업':b.s+'|'+(kind&&b.s!=RAW?shortK(b.k):cat(b))));
  if(g.size>1)return['섞임',`${g.size}종`];
  const b=arr[0];if(b.o=='기업')return['기업','기증'];
- return[b.s,kind?shortK(b.k):cat(b)];
+ return[b.s,kind&&b.s!=RAW?shortK(b.k):cat(b)];
 }
 function whereQ(q){for(const fc in S.inv)if(S.inv[fc].some(b=>b.q==q))return fc;return null}
 
@@ -419,7 +417,7 @@ function cellHTML(fc,opt){
  if(S.job&&S.job.src==fc)cls+=' src';
  if(opt.dim&&opt.dim(fc,arr))cls+=' dim';
  if(S.log.some(e=>e.check&&!e.undone&&e.cells.includes(fc)&&e.checkCell==fc))cls+=' chk';
- return `<button class="${cls}" data-cell="${fc}">${arr.length?`<span>${a}</span><span class="${b.length>2?'sq':''}">${b}</span><span class="n${part&&!opt.draft&&!taking()?` more">+${CAP-arr.length}`:`">${cellN(arr)}`}</span>`:opt.draft?'':'<span class="em">빈칸</span>'}</button>`;
+ return `<button class="${cls}" data-cell="${fc}">${arr.length?`<span class="${a.length>2?'sq':''}">${a}</span><span class="${b.length>2?'sq':''}">${b}</span><span class="n${part&&!opt.draft&&!taking()?` more">+${CAP-arr.length}`:`">${cellN(arr)}`}</span>`:opt.draft?'':'<span class="em">빈칸</span>'}</button>`;
 }
 function rackTitle(){
  const v=S.view,{from,to}=viewCells(),n=WH[v.wh].racks[v.r];
@@ -445,7 +443,7 @@ SCR.rack=()=>{
   const k=Object.keys(S.job.draft).filter(c=>S.job.draft[c].length).length,tot=Object.keys(S.job.cells).length;
   const j=S.job,L=j.lot;
   bottom=`<div class="palette"><div class="chips">${['의류','비의류','기업'].map(c=>`<button class="${j.c==c?'on':''}" data-a="pC" data-v="${c}">${c}</button>`).join('')}</div>
-  ${j.c!='기업'?`<div class="chips c4">${SEASONS.map(x=>`<button class="${j.s==x?'on':''}" data-a="pS" data-v="${x}">${x}</button>`).join('')}</div>${kindRow(j.c,j.s,j.k,'pK')}`
+  ${j.c!='기업'?`<div class="chips c5">${SEASONS.map(x=>`<button class="${j.s==x?'on':''}" data-a="pS" data-v="${x}">${x}</button>`).join('')}</div>${kindRow(j.c,j.s,j.k,'pK')}`
   :`<div class="row"><input data-il="co" placeholder="업체 이름 (모르면 비워 두기)" value="${esc(L.co)}">${S.lots?`<select data-il="g" aria-label="분류">${W.GROUPS.map(x=>`<option ${L.g==x?'selected':''}>${x}</option>`).join('')}</select>`:''}</div>${S.lots?`<div class="row"><select data-il="se" aria-label="계절"><option value="">계절</option>${LSE.map(x=>`<option ${L.se==x?'selected':''}>${x}</option>`).join('')}</select><input data-il="bx" inputmode="numeric" placeholder="박스 수" value="${esc(L.bx)}"><input data-il="qt" inputmode="numeric" placeholder="수량" value="${esc(L.qt)}"></div>`:''}`}
   <button class="btn pri" data-a="initSave">${k}칸 저장 · 나머지 ${tot-k}칸은 빈칸</button></div>`}
  const flip=back?`<button class="btn sm" data-a="flip">${back}열 보기</button>`:'';
@@ -461,7 +459,7 @@ SCR.rack=()=>{
 /* 입고: 고른 칸을 하나씩 채우고, 저장은 한 번에. S.job={list:[{cell,old,add}],i} */
 const cur=()=>S.job.list[S.job.i],room=j=>CAP-solo(j.old).length-solo(j.add).length;
 // 박스 그림의 글씨: 개인은 계절·의류/비의류·종류, 기업은 분류와 적은 종류(없으면 기업명)
-const boxT=b=>b.o=='기업'?`기업 ${esc(W.grp(b)||'비의류')}<br>${esc((b.kd||b.co||'기증').slice(0,7))}`:`${b.s} ${b.k=='의류혼합'||b.k=='외투'?'의류':'비의류'}<br>${W.kindShow(b.k)}`;
+const boxT=b=>b.o=='기업'?`기업 ${esc(W.grp(b)||'비의류')}<br>${esc((b.kd||b.co||'기증').slice(0,7))}`:b.s==RAW?`${RAW}<br>${cat(b)}`:`${b.s} ${W.cloth(b.k)?'의류':'비의류'}<br>${W.kindShow(b.k)}`;
 function palHTML(j){
  const grid=[[],[],[]],arr=solo([...j.old,...j.add]);
  ORDER.forEach(([r,c],i)=>{grid[r][c]=i});
@@ -541,13 +539,13 @@ const lotForm=(x,at,none,ph,qr)=>{
  se=`<label>계절<select ${at('se')}><option value="">${esc(ph.se||'없음')}</option>${LSE.map(v=>`<option ${x.se==v?'selected':''}>${v}</option>`).join('')}</select></label>`,
  d=`<label>유통기한<input ${at('x')} type="date" value="${esc(x.x)}"></label>`;
  return `<div class="lf${qr?'':' l6'}">${qr?co+kd+num('qt','수량(개)')+g+d:co+kd+se+num('bx','박스 수')+num('qt','수량(개)')+g+d}</div>`};
-const isCQ=b=>!!S.qfix&&!!b.q&&b.o=='기업',sideQ=b=>b.k=='의류혼합'||b.k=='외투'?'의류':'비의류';
+const isCQ=b=>!!S.qfix&&!!b.q&&b.o=='기업',sideQ=b=>W.cloth(b.k)?'의류':'비의류';
 const whyHTML=r=>`<div class="card"><b>왜 고치나요?</b><div class="chips why">${REASONS.map(x=>`<button class="${r==x?'on':''}" data-a="fxR" data-v="${x}">${x}</button>`).join('')}</div></div>`;
 SCR.fixAll=()=>{
  const j=S.job,t=j.T[j.i],B=j.b,v=S.view,now=(f,z)=>{const u=uniq(t.bs.map(b=>f=='g'?t.qr?W.grp(b):lotC(b):f=='kd'&&!t.qr?kdCut(b.kd).kd:b[f]||''));return u.length>1?(f=='bx'||f=='qt'?'서로 달라요':'칸마다 달라요'):u[0]?`지금 ${typeof u[0]=='number'?nf(u[0]):u[0]}`:z};
  return `${topbar('수정하기',`${WH[v.wh].name} ${v.r}열 · ${j.cells.length}칸을 한꺼번에`,'back')}
  <div class="card fa"><label>수정할 물건<select data-ft="1">${j.T.map((x,i)=>`<option value="${i}" ${i==j.i?'selected':''}>${esc(x.k)} (${x.cs.size}칸)</option>`).join('')}</select></label>
- ${B?`<div class="chips big2">${CC.map(x=>`<button class="${B.c==x?'on':''}" data-a="faC" data-v="${x}">${x}</button>`).join('')}</div><div class="chips c4">${SEASONS.map(x=>`<button class="${B.s==x?'on':''}" data-a="faS" data-v="${x}">${x}</button>`).join('')}</div>${kindRow(B.c,B.s,B.k,'faK')}
+ ${B?`<div class="chips big2">${CC.map(x=>`<button class="${B.c==x?'on':''}" data-a="faC" data-v="${x}">${x}</button>`).join('')}</div><div class="chips c5">${SEASONS.map(x=>`<button class="${B.s==x?'on':''}" data-a="faS" data-v="${x}">${x}</button>`).join('')}</div>${kindRow(B.c,B.s,B.k,'faK')}
  <div class="line"><div class="l">칸마다 박스 수<small>${B.n?'모든 칸이 같아져요':'지금 그대로'}</small></div><div class="stp"><button data-a="faN" data-v="-1">−</button><b>${B.n||'·'}</b><button data-a="faN" data-v="1">+</button></div></div>`
  :`${lotForm(j.f,f=>`data-fa="${f}"`,now('g','그대로'),{co:now('co','모름'),kd:now('kd','없음'),se:'그대로',bx:now('bx','모름'),qt:now('qt','모름')},t.qr)}<p class="hint" style="margin:0;font-size:15px;white-space:nowrap;letter-spacing:-.4px">적은 것만 바뀌어요 · 수는 0을 적으면 지움</p>`}</div>
  ${whyHTML(j.reason)}
@@ -604,7 +602,7 @@ function drawSheet(){
  if(s.kind=='keypad')h=`<h3>QR 아래 번호 치기</h3><div class="disp">G${s.v.padEnd(7,'·')}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'지움',0,'확인'].map(k=>`<button data-a="kp" data-v="${k}" ${k=='확인'?'style="background:var(--ac);color:#fff;font-size:22px"':typeof k=='string'?'style="font-size:20px"':''}>${k}</button>`).join('')}</div><button class="btn sm" data-a="x">닫기</button>`;
  if(s.kind=='nolabel'){const left=s.left;
   h=`${s.fix?'':`<div class="where">${esc(placeT(cur().cell))} 입고</div>`}<h3>${s.chg>=0?'종류 바꾸기':'QR 없는 박스'}</h3><div class="chips big2">${['의류','비의류'].map(x=>`<button class="${s.c==x?'on':''}" data-a="nlC" data-v="${x}">${x}</button>`).join('')}</div>
-  <div class="chips c4">${SEASONS.map(x=>`<button class="${s.s==x?'on':''}" data-a="nlS" data-v="${x}" ${s.c?'':'disabled'}>${x}</button>`).join('')}</div>
+  <div class="chips c5">${SEASONS.map(x=>`<button class="${s.s==x?'on':''}" data-a="nlS" data-v="${x}" ${s.c?'':'disabled'}>${x}</button>`).join('')}</div>
   ${kindRow(s.c,s.s,s.k,'nlK')}
   ${s.chg>=0?'':`<div class="line"><div class="l">박스 수<small>${left}박스까지</small></div><div class="stp"><button data-a="nlN" data-v="-1">−</button><b>${s.n}</b><button data-a="nlN" data-v="1">+</button></div></div>`}
   <div class="row"><button class="btn sm" data-a="x">닫기</button>${moreCells(s)?`<button class="btn" data-a="nlOk" data-v="one" ${s.s&&s.k?'':'disabled'}>이 칸만</button><button class="btn pri" data-a="nlOk" data-v="all" ${s.s&&s.k?'':'disabled'}>전체 입력<small>${S.job.list.length}칸 · 모두 ${nf(S.job.list.length*s.n)}박스</small></button>`:`<button class="btn pri" data-a="nlOk" data-v="one" ${s.s&&s.k?'':'disabled'}>${s.chg>=0?'바꾸기':'넣기'}</button>`}</div>`}
@@ -625,7 +623,7 @@ function drawSheet(){
  if(s.kind=='corp')h=`<h3>기업 기증</h3><input id="co" placeholder="업체 이름 (모르면 비워 두기)"><label style="font-weight:700">유통기한 (있으면)<input id="coX" type="date"></label><div class="line"><div class="l">박스 수<small>${s.left}박스까지</small></div><div class="stp"><button data-a="coN" data-v="-1">−</button><b>${s.n}</b><button data-a="coN" data-v="1">+</button></div></div><div class="row"><button class="btn sm" data-a="x">닫기</button><button class="btn pri" data-a="coOk">넣기</button></div>`;
  if(s.kind=='split'){const tot=Object.values(s.cnt).reduce((a,b)=>a+b,0);
   h=`<h3>${esc(placeT(s.cell))} 나눠 넣기</h3><p class="hint" style="margin:0">${esc(S.job.s)} · 한 칸에 6박스까지</p>
-  ${s.kinds.map(k=>`<div class="line"><div class="l">${esc(longK(k))}</div><div class="stp"><button data-a="spN" data-v="${esc(k)}|-1">−</button><b>${s.cnt[k]||0}</b><button data-a="spN" data-v="${esc(k)}|1">+</button></div></div>`).join('')}
+  ${s.kinds.map(k=>`<div class="line"><div class="l">${esc(S.job.s==RAW?nameOf({s:RAW,k}):longK(k))}</div><div class="stp"><button data-a="spN" data-v="${esc(k)}|-1">−</button><b>${s.cnt[k]||0}</b><button data-a="spN" data-v="${esc(k)}|1">+</button></div></div>`).join('')}
   <div class="row"><button class="btn sm" data-a="x">닫기</button><button class="btn pri" data-a="spOk">${tot}박스로 정하기</button></div>`}
  if(s.kind=='peek'){h=`<h3>${esc(placeT(s.cell))}</h3><div class="card" style="font-weight:700">${esc(summary(boxes(s.cell)))}</div><p class="hint" style="margin:0">꽉 찼어요 · 다른 칸을 골라 주세요</p><button class="btn sm" data-a="x">닫기</button>`}
  if(s.kind=='overwrite')h=`<h3>이미 기록이 있어요</h3><div class="warn">이 열에 박스 ${s.n}칸 기록이 있어요. 새로 칠한 대로 바꿀까요?</div><div class="row"><button class="btn sm" data-a="x">아니요</button><button class="btn pri" data-a="initForce">바꿀게요</button></div>`;
@@ -645,7 +643,7 @@ function scanNew(q){
  const j=cur(),n=CAP-room(j),inJob=J.list.find(x=>x.add.some(b=>b.q==q));
  const w=inJob?inJob.cell:whereQ(q);if(w)return{ok:false,msg:w==j.cell?'이미 찍은 박스예요':`이미 ${placeT(w)}에 있는 박스예요`};
  const l=labelOf(q);if(!l)return{ok:false,msg:`${q} 번호는 라벨 발행 기록에 없어요`};
- const m=l.o=='기업'?S.made[q]||{}:{},b={q,s:l.s,k:l.k,o:l.o};['co','g','kd','qt'].forEach(f=>{if(m[f])b[f]=m[f]});if(l.o=='기업'&&(l.k=='의류혼합'||l.k=='외투'))b.g='의류';else if(b.g=='의류')delete b.g; /* 의류·비의류는 라벨대로 */j.add.push(b);const at=n+1;if(room(j)<=0){const k=J.list.findIndex((x,i)=>i>J.i&&room(x)>0);if(k>=0)J.i=k}
+ const m=l.o=='기업'?S.made[q]||{}:{},b={q,s:l.s,k:l.k,o:l.o};['co','g','kd','qt'].forEach(f=>{if(m[f])b[f]=m[f]});if(l.o=='기업'&&W.cloth(l.k))b.g='의류';else if(b.g=='의류')delete b.g; /* 의류·비의류는 라벨대로 */j.add.push(b);const at=n+1;if(room(j)<=0){const k=J.list.findIndex((x,i)=>i>J.i&&room(x)>0);if(k>=0)J.i=k}
  render();return{ok:true,msg:`${at}번 · ${l.o=='기업'?corpOf(b):nameOf(l)}`+(j!=cur()?` · 다음은 ${place(cur().cell).at}`:'')};
 }
 const say=r=>{beep(r.ok);toast(r.msg,!r.ok)};
@@ -762,7 +760,7 @@ function tapCell(fc){
   beep(true);render()}
 }
 function longCell(fc){
- if(S.mode!='init')return;const j=S.job;if(j.c=='기업')return;const kinds=KINDS[j.s],cnt={};
+ if(S.mode!='init')return;const j=S.job;if(j.c=='기업')return;const kinds=[...kindsOf('의류',j.s),...kindsOf('비의류',j.s)],cnt={};
  (j.draft[fc]||[]).forEach(b=>{if(kinds.includes(b.k))cnt[b.k]=(cnt[b.k]||0)+1});
  openSheet('split',{cell:fc,kinds,cnt});
 }
@@ -789,7 +787,7 @@ function fixAfter(){
    if(solo(arr).length>CAP)return`${place(c).p}번 ${place(c).t}단은 ${CAP}박스가 넘어요`}
   if(fsig(arr)!=fsig(old))after[c]=arr}
  return Object.keys(after).length?after:'바뀐 것이 없어요'}
-const fixWhat=()=>{const {f,b,T,i}=S.job;if(b){const o=T[i].bs[0];return [b.s!=o.s||b.k!=o.k?`${b.s} ${longK(b.k)}`:'',b.n?`칸마다 ${b.n}박스`:''].filter(Boolean).join(', ')}
+const fixWhat=()=>{const {f,b,T,i}=S.job;if(b){const o=T[i].bs[0];return [b.s!=o.s||b.k!=o.k?nameOf(b):'',b.n?`칸마다 ${b.n}박스`:''].filter(Boolean).join(', ')}
  const n=(v,u,z)=>v?whole(v)?`칸마다 ${nf(whole(v))}${u}`:z:'';return [f.co.trim()&&`기업명 ${f.co.trim()}`,f.se&&`계절 ${f.se}`,cleanK(f.kd)&&`종류 ${cleanK(f.kd)}`,f.g&&`분류 ${f.g}`,f.x&&`유통기한 ${f.x}`,n(f.bx,'박스','박스 수 지움'),n(f.qt,'개','수량 지움')].filter(Boolean).join(', ')};
 
 /* 한 단계 뒤로: 화면의 ← 단추와 휴대폰 뒤로가기 키가 같이 써요 */
